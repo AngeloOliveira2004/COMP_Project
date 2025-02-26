@@ -14,16 +14,29 @@ importDecl
     ;
 
 classDecl
-    : 'classID' ID ('extends' ID)? '{' varDecl* methodDecl* '}'
+    : 'class' ID ('extends' ID)? '{' varDecl* methodDecl* '}'
+    ;
+
+// Allow varDecl as a statement
+stmt
+    : '{' stmt* '}'
+    | 'if' '(' expr ')' stmt 'else' stmt
+    | 'while' '(' expr ')' stmt
+    | expr ';'
+    | varDecl  // Include variable declaration as a statement
+    | ID '=' expr ';'
+    | ID '[' expr ']' '=' expr ';'
+    | 'return' expr? ';'  // Allow return with optional expression for void methods
     ;
 
 varDecl
-    : type ID ';'
+    : type ID ('=' expr)? ';'  // Optional assignment on declaration
     ;
 
 methodDecl
-    : ('public')? type ID '(' (type ID (',' type ID)*)? ')' '{' varDecl* stmt* 'return' expr ';' '}'
-    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' ID ')' '{' varDecl* stmt* '}'
+    : ('public')? type ID '(' (type ID (',' type ID)*)? ')' '{' varDecl* stmt* 'return' expr ';' '}'  // Methods with return value
+    | ('public')? 'void' ID '(' (type ID (',' type ID)*)? ')' '{' varDecl* stmt* '}'  // Void methods without return value
+    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' ID ')' '{' varDecl* stmt* '}'  // Main method
     ;
 
 type
@@ -33,20 +46,12 @@ type
     | 'int'
     | 'String'
     | 'char'
+    | 'void'  // Added void as a valid type (though it's only used in method return types)
     | ID
     ;
 
-stmt
-    : '{' stmt* '}'
-    | 'if' '(' expr ')' stmt 'else' stmt
-    | 'while' '(' expr ')' stmt
-    | expr ';'
-    | ID '=' expr ';'
-    | ID '[' expr ']' '=' expr ';'
-    ;
 expr
     : '(' expr ')' #ParenthesizedExpr
-    //| '.' expr #MethodSelection
     | expr '[' expr ']' #ArrayAccess
     | 'new' 'int' '[' expr ']' #NewArray
     | 'new' ID '(' ')' #NewObject
@@ -57,6 +62,7 @@ expr
     | expr '&&' expr #LogicalAnd
     | expr '||' expr #LogicalOr
     | expr '.' 'length' #LengthAccess
+    | ID '(' (expr (',' expr)*)? ')' #FunctionCall  // function call
     | expr '.' ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | INT #IntegerLiteral

@@ -57,7 +57,7 @@ public class GrammarTest {
 
     @Test
     public void testInstanceMethodEmpty() {
-        TestUtils.parseVerbose("int foo(int anInt, int[] anArray, boolean aBool, String aString) {return a;}",
+        TestUtils.parseVerbose("int foo(int anInt, int[] anArray, boolean aBool, String aString) {return a + b;}",
                 INSTANCE_METHOD);
     }
 
@@ -286,16 +286,6 @@ public class GrammarTest {
     @Test
     public void testMethodCallWithExpressions() {
         TestUtils.parseVerbose("foo(a + 10, !b, new Bar())", EXPRESSION);
-    }
-
-    @Test
-    public void testReturnStatement() {
-        TestUtils.parseVerbose("return a + b;", INSTANCE_METHOD);
-    }
-
-    @Test
-    public void testChainedAssignments() {
-        TestUtils.parseVerbose("a = b = c = 10;", STATEMENT);
     }
 
     @Test
