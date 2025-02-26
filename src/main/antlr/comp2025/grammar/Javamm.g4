@@ -15,14 +15,18 @@ ID : [a-zA-Z]+ ;
 WS : [ \t\n\r\f]+ -> skip ;
 
 program
-    : classDecl EOF
+    : (impDecl)* classDecl EOF
     ;
 
+impDecl
+    : 'import' ID ('.' ID)* ';'
+    ;
 
 classDecl
-    : CLASS name=ID
+    : CLASS name=ID ('extends' ID)?
         '{'
-        methodDecl*
+        (varDecl)*
+        (methodDecl)*
         '}'
     ;
 
@@ -31,7 +35,12 @@ varDecl
     ;
 
 type
-    : name= INT ;
+    : 'int' '['']'
+    | 'int' '...'
+    | 'boolean'
+    | 'int'
+    | ID
+    ;
 
 methodDecl locals[boolean isPublic=false]
     : (PUBLIC {$isPublic=true;})?
@@ -47,11 +56,28 @@ param
 stmt
     : expr '=' expr ';' #AssignStmt //
     | RETURN expr ';' #ReturnStmt
+    | '{' ( stmt )* '}' #BracketStmt
+    | 'if' '(' expr ')' stmt 'else' stmt #IfStmt
+    | 'while' '(' expr ')' stmt #WhileStmt
+    | expr ';' #EndLine
+    | ID '=' expr ';' #AssignStmt
+    | ID '[' expr ']' '=' expr ';' #AssignArray
     ;
 
 expr
-    : expr op= '*' expr #BinaryExpr //
-    | expr op= '+' expr #BinaryExpr //
+    : expr op=  ('&&' | '<' | '+' | '-' | '*' | '/' )  expr #BinaryExpr //
+    | expr '[' expr ']' #exprBrackets
+    | expr '.' 'length' #Length
+    | expr '.' ID '(' ( expr ( ',' expr )* )? ')' #Label1
+    | 'new' 'int' '[' expr ']' #Label2
+    | 'new' ID '(' ')' #Label3
+    | '!' expr #Label4
+    | '(' expr ')' #Label5
+    | '[' ( expr ( ',' expr )* )? ']' #Label6
+    | INT #Label7
+    | 'true' #Label8
+    | 'false' #Label9
+    | ID #Label10
     | value=INTEGER #IntegerLiteral //
     | name=ID #VarRefExpr //
     ;
