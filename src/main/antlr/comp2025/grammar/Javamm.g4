@@ -4,81 +4,66 @@ grammar Javamm;
     package pt.up.fe.comp2025;
 }
 
-CLASS : 'class' ;
-INT : 'int' ;
-PUBLIC : 'public' ;
-RETURN : 'return' ;
-
-INTEGER : [0-9] ;
-ID : [a-zA-Z]+ ;
-
-WS : [ \t\n\r\f]+ -> skip ;
-
+// Parser Rules
 program
-    : (impDecl)* classDecl EOF
+    : importDecl* classDecl EOF
     ;
 
-impDecl
+importDecl
     : 'import' ID ('.' ID)* ';'
     ;
 
 classDecl
-    : CLASS name=ID ('extends' ID)?
-        '{'
-        (varDecl)*
-        (methodDecl)*
-        '}'
+    : 'class' ID ('extends' ID)? '{' varDecl* methodDecl* '}'
     ;
 
 varDecl
-    : type name=ID ';'
+    : type ID ';'
+    ;
+
+methodDecl
+    : ('public')? type ID '(' (type ID (',' type ID)*)? ')' '{' varDecl* stmt* 'return' expr ';' '}'
+    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' ID ')' '{' varDecl* stmt* '}'
     ;
 
 type
-    : 'int' '['']'
+    : 'int' '[' ']'
     | 'int' '...'
     | 'boolean'
     | 'int'
+    | 'String'
     | ID
     ;
 
-methodDecl locals[boolean isPublic=false]
-    : (PUBLIC {$isPublic=true;})?
-        type name=ID
-        '(' param ')'
-        '{' varDecl* stmt* '}'
-    ;
-
-param
-    : type name=ID
-    ;
-
 stmt
-    : expr '=' expr ';' #AssignStmt //
-    | RETURN expr ';' #ReturnStmt
-    | '{' ( stmt )* '}' #BracketStmt
-    | 'if' '(' expr ')' stmt 'else' stmt #IfStmt
-    | 'while' '(' expr ')' stmt #WhileStmt
-    | expr ';' #EndLine
-    | ID '=' expr ';' #AssignStmt
-    | ID '[' expr ']' '=' expr ';' #AssignArray
+    : '{' stmt* '}'
+    | 'if' '(' expr ')' stmt 'else' stmt
+    | 'while' '(' expr ')' stmt
+    | expr ';'
+    | ID '=' expr ';'
+    | ID '[' expr ']' '=' expr ';'
     ;
 
 expr
-    : expr op=  ('&&' | '<' | '+' | '-' | '*' | '/' )  expr #BinaryExpr //
-    | expr '[' expr ']' #exprBrackets
-    | expr '.' 'length' #Length
-    | expr '.' ID '(' ( expr ( ',' expr )* )? ')' #Label1
-    | 'new' 'int' '[' expr ']' #Label2
-    | 'new' ID '(' ')' #Label3
-    | '!' expr #Label4
-    | '(' expr ')' #Label5
-    | '[' ( expr ( ',' expr )* )? ']' #Label6
-    | INT #Label7
-    | 'true' #Label8
-    | 'false' #Label9
-    | ID #Label10
-    | value=INTEGER #IntegerLiteral //
-    | name=ID #VarRefExpr //
+    : expr op=('&&' | '<' | '+' | '-' | '*' | '/') expr
+    | expr '[' expr ']'
+    | expr '.' 'length'
+    | expr '.' ID '(' (expr (',' expr)*)? ')'
+    | 'new' 'int' '[' expr ']'
+    | 'new' ID '(' ')'
+    | '!' expr
+    | '(' expr ')'
+    | '[' (expr (',' expr)*)? ']'
+    | INT
+    | 'true'
+    | 'false'
+    | ID
+    | 'this'
     ;
 
+// Lexer Rules
+ID : [a-zA-Z][a-zA-Z0-9_]* ;
+INT : [0-9]+ ;
+WS : [ \t\r\n\f]+ -> skip ;
+COMMENT : '/*' .*? '*/' -> skip ;
+LINE_COMMENT : '//' ~[\r\n]* -> skip ;
