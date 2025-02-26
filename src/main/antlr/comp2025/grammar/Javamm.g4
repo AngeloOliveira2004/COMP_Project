@@ -74,7 +74,7 @@ expr
 
 // Lexer Rules
 ID : [a-zA-Z_$][a-zA-Z0-9_$]* ;
-INT : [0-9]+ ;
+INT : '-'? ( [0-9] | [1-9][0-9]*);
 WS : [ \t\r\n\f]+ -> skip ;
 COMMENT : '/*' .*? '*/' -> skip ;
 LINE_COMMENT : '//' ~[\r\n]* -> skip ;
