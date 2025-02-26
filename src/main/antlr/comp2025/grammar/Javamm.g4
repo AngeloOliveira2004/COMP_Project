@@ -10,20 +10,20 @@ program
     ;
 
 importDecl
-    : 'import' VAR ('.' VAR)* ';'
+    : 'import' ID ('.' ID)* ';'
     ;
 
 classDecl
-    : 'class' VAR ('extends' VAR)? '{' varDecl* methodDecl* '}'
+    : 'classID' ID ('extends' ID)? '{' varDecl* methodDecl* '}'
     ;
 
 varDecl
-    : type VAR ';'
+    : type ID ';'
     ;
 
 methodDecl
-    : ('public')? type VAR '(' (type VAR (',' type VAR)*)? ')' '{' varDecl* stmt* 'return' expr ';' '}'
-    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' VAR ')' '{' varDecl* stmt* '}'
+    : ('public')? type ID '(' (type ID (',' type ID)*)? ')' '{' varDecl* stmt* 'return' expr ';' '}'
+    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' ID ')' '{' varDecl* stmt* '}'
     ;
 
 type
@@ -33,7 +33,7 @@ type
     | 'int'
     | 'String'
     | 'char'
-    | VAR
+    | ID
     ;
 
 stmt
@@ -41,32 +41,33 @@ stmt
     | 'if' '(' expr ')' stmt 'else' stmt
     | 'while' '(' expr ')' stmt
     | expr ';'
-    | VAR '=' expr ';'
-    | VAR '[' expr ']' '=' expr ';'
+    | ID '=' expr ';'
+    | ID '[' expr ']' '=' expr ';'
     ;
 expr
     : '(' expr ')' #ParenthesizedExpr
     //| '.' expr #MethodSelection
     | expr '[' expr ']' #ArrayAccess
+    | 'new' 'int' '[' expr ']' #NewArray
+    | 'new' ID '(' ')' #NewObject
     | '!' expr #NotExpr
     | expr op=('*' | '/') expr #BinaryOpMultDiv
     | expr op=('+' | '-') expr #BinaryOpAddSub
-    | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=') expr #LogicalComparator
+    | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
     | expr '&&' expr #LogicalAnd
+    | expr '||' expr #LogicalOr
     | expr '.' 'length' #LengthAccess
-    | expr '.' VAR '(' (expr (',' expr)*)? ')' #MethodCall
+    | expr '.' ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
-    | 'new' 'int' '[' expr ']' #NewArray
-    | 'new' VAR '(' ')' #NewObject
     | INT #IntegerLiteral
     | 'true' #BooleanTrue
     | 'false' #BooleanFalse
-    | VAR #VarRef
+    | ID #VarRef
     | 'this' #ThisRef
     ;
 
 // Lexer Rules
-VAR : [a-zA-Z_$][a-zA-Z0-9_$]* ;
+ID : [a-zA-Z_$][a-zA-Z0-9_$]* ;
 INT : [0-9]+ ;
 WS : [ \t\r\n\f]+ -> skip ;
 COMMENT : '/*' .*? '*/' -> skip ;
