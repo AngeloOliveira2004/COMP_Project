@@ -10,20 +10,20 @@ program
     ;
 
 importDecl
-    : 'import' ID ('.' ID)* ';'
+    : 'import' VAR ('.' VAR)* ';'
     ;
 
 classDecl
-    : 'class' ID ('extends' ID)? '{' varDecl* methodDecl* '}'
+    : 'class' VAR ('extends' VAR)? '{' varDecl* methodDecl* '}'
     ;
 
 varDecl
-    : type ID ';'
+    : type VAR ';'
     ;
 
 methodDecl
-    : ('public')? type ID '(' (type ID (',' type ID)*)? ')' '{' varDecl* stmt* 'return' expr ';' '}'
-    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' ID ')' '{' varDecl* stmt* '}'
+    : ('public')? type VAR '(' (type VAR (',' type VAR)*)? ')' '{' varDecl* stmt* 'return' expr ';' '}'
+    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' VAR ')' '{' varDecl* stmt* '}'
     ;
 
 type
@@ -32,7 +32,8 @@ type
     | 'boolean'
     | 'int'
     | 'String'
-    | ID
+    | 'char'
+    | VAR
     ;
 
 stmt
@@ -40,29 +41,32 @@ stmt
     | 'if' '(' expr ')' stmt 'else' stmt
     | 'while' '(' expr ')' stmt
     | expr ';'
-    | ID '=' expr ';'
-    | ID '[' expr ']' '=' expr ';'
+    | VAR '=' expr ';'
+    | VAR '[' expr ']' '=' expr ';'
     ;
-
 expr
-    : expr op=('&&' | '<' | '+' | '-' | '*' | '/') expr
-    | expr '[' expr ']'
-    | expr '.' 'length'
-    | expr '.' ID '(' (expr (',' expr)*)? ')'
-    | 'new' 'int' '[' expr ']'
-    | 'new' ID '(' ')'
-    | '!' expr
-    | '(' expr ')'
-    | '[' (expr (',' expr)*)? ']'
-    | INT
-    | 'true'
-    | 'false'
-    | ID
-    | 'this'
+    : '(' expr ')' #ParenthesizedExpr
+    //| '.' expr #MethodSelection
+    | expr '[' expr ']' #ArrayAccess
+    | '!' expr #NotExpr
+    | expr op=('*' | '/') expr #BinaryOpMultDiv
+    | expr op=('+' | '-') expr #BinaryOpAddSub
+    | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=') expr #LogicalComparator
+    | expr '&&' expr #LogicalAnd
+    | expr '.' 'length' #LengthAccess
+    | expr '.' VAR '(' (expr (',' expr)*)? ')' #MethodCall
+    | '[' (expr (',' expr)*)? ']' #ArrayInit
+    | 'new' 'int' '[' expr ']' #NewArray
+    | 'new' VAR '(' ')' #NewObject
+    | INT #IntegerLiteral
+    | 'true' #BooleanTrue
+    | 'false' #BooleanFalse
+    | VAR #VarRef
+    | 'this' #ThisRef
     ;
 
 // Lexer Rules
-ID : [a-zA-Z][a-zA-Z0-9_]* ;
+VAR : [a-zA-Z_$][a-zA-Z0-9_$]* ;
 INT : [0-9]+ ;
 WS : [ \t\r\n\f]+ -> skip ;
 COMMENT : '/*' .*? '*/' -> skip ;

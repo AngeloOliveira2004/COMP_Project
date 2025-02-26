@@ -252,4 +252,63 @@ public class GrammarTest {
         TestUtils.parseVerbose("[10, 20, 30]", EXPRESSION);
     }
 
+    //New Tests
+    @Test
+    public void testClassWithFieldsAndMethod() {
+        TestUtils.parseVerbose("class Foo { int a; boolean b; int[] arr; void bar() {} }");
+    }
+
+    @Test
+    public void testMethodReturningObject() {
+        TestUtils.parseVerbose("class Foo { Bar method() { return new Bar(); } }");
+    }
+
+    @Test
+    public void testNestedIfElse() {
+        TestUtils.parseVerbose("if(a) { if(b) { x = 1; } else { x = 2; } } else { x = 3; }", STATEMENT);
+    }
+
+    @Test
+    public void testWhileLoopWithAssignment() {
+        TestUtils.parseVerbose("while(a < 10) { a = a + 1; }", STATEMENT);
+    }
+
+    @Test
+    public void testBooleanExpressionWithNegation() {
+        TestUtils.parseVerbose("!(a && b) || (c < d)", EXPRESSION);
+    }
+
+    @Test
+    public void testArrayCreationAndAccess() {
+        TestUtils.parseVerbose("int[] arr = new int[10]; arr[0] = 5;", STATEMENT);
+    }
+
+    @Test
+    public void testMethodCallWithExpressions() {
+        TestUtils.parseVerbose("foo(a + 10, !b, new Bar())", EXPRESSION);
+    }
+
+    @Test
+    public void testReturnStatement() {
+        TestUtils.parseVerbose("return a + b;", INSTANCE_METHOD);
+    }
+
+    @Test
+    public void testChainedAssignments() {
+        TestUtils.parseVerbose("a = b = c = 10;", STATEMENT);
+    }
+
+    @Test
+    public void testNewObjectInstantiation() {
+        TestUtils.parseVerbose("new Foo()", EXPRESSION);
+    }
+
+    @Test
+    public void testNewVarName1() {
+        TestUtils.parseVerbose("_abcde$fg$$$$", EXPRESSION);
+    }
+
+    @Test
+    public void testNewVarName2() {TestUtils.parseVerbose("$$a_b_c_defg$", EXPRESSION);}
+
 }
