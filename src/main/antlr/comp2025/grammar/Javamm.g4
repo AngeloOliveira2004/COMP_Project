@@ -14,7 +14,7 @@ importDecl
     ;
 
 classDecl
-    : 'class' name=ID ('extends' name=ID)? '{' varDecl* methodDecl* '}' #ClassStmt
+    : 'class' name=ID ('extends' nameSuper=ID)? '{' varDecl* methodDecl* '}' #ClassStmt
     ;
 
 stmt
@@ -31,14 +31,14 @@ varDecl
     : type name=ID ('=' expr)? ';'
     ;
 
-arg
-    : type name=ID (',' arg)*
+param
+    : type name=ID (',' param)*
     ;
 
 methodDecl
-    : ('public')? type name=ID '(' arg* ')' '{' varDecl* stmt* returnStmt '}'
-    | ('public')? 'void' name=ID '(' arg* ')' '{' varDecl* stmt* '}'
-    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' name=ID ')' '{' varDecl* stmt* '}'
+    : ('public')? type name=ID '(' param* ')' '{' varDecl* stmt* returnStmt '}'
+    | ('public')? type name=ID '(' param* ')' '{' varDecl* stmt* '}'
+    | ('public')? 'static' type 'main' '(' 'String' '[' ']' name=ID ')' '{' varDecl* stmt* '}'
     ;
 
 returnStmt
@@ -52,6 +52,7 @@ type locals[boolean array=false]
     | value='int' #Integer
     | value='String' #String
     | value='char' #Char
+    | value='void' #Void
     | value=ID #Id
     ;
 
