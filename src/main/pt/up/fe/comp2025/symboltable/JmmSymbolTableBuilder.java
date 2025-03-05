@@ -63,7 +63,7 @@ public class JmmSymbolTableBuilder {
             var methodName = method.get("name");
             var returnType = method.getChildren(TYPE).getFirst();
             var isArray = returnType.get("array").equals("true");
-            map.put(methodName, new Type(returnType.get("name"),isArray));
+            map.put(methodName, new Type(returnType.get("value"),isArray));
         }
 
         return map;
@@ -84,7 +84,7 @@ public class JmmSymbolTableBuilder {
                 for (var param : paramList.getChildren(PARAM)) {
                     var paramName = param.get("name");
                     var paramType = param.getChildren(TYPE).getFirst();
-                    var typeName = paramType.get("name");
+                    var typeName = paramType.get("value");
                     var isArray = paramType.get("array").equals("true");
 
                     symbolList.add(new Symbol(new Type(typeName, isArray), paramName));
@@ -108,7 +108,7 @@ public class JmmSymbolTableBuilder {
             for(var local: method.getChildren(VAR_DECL)){
                 var localName = local.get("name");
                 var localType = local.getChildren(TYPE).getFirst();
-                var typeName = localType.get("name");
+                var typeName = localType.get("value");
                 var isArray = localType.get("array").equals("true");
 
                 symbolList.add(new Symbol(new Type(typeName, isArray), localName));
@@ -159,7 +159,7 @@ public class JmmSymbolTableBuilder {
         for(var fields : classDecl.getChildren(VAR_DECL)){
             var type = fields.getChildren(TYPE).getFirst();
             var nameVar = fields.get("name");
-            var fieldName = type.get("name");
+            var fieldName = type.get("value");
             var isArray = type.get("array").equals("true");
             fieldResult.add(new Symbol(new Type(fieldName,isArray),nameVar));
         }

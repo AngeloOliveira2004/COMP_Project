@@ -51,14 +51,14 @@ returnStmt
     ;
 
 type locals[boolean array=false]
-    : name='int' '[' ']' {$array=true;} #IntArray
-    | name='int' '...' #Vararg
-    | name='boolean' #Boolean
-    | name='int' #Integer
-    | name='String' #String
-    | name='char' #Char
-    | name='void' #Void
-    | name=ID #Id
+    : value='int' '[' ']' {$array=true;} #IntArray
+    | value='int' '...' #Vararg
+    | value='boolean' #Boolean
+    | value='int' #Integer
+    | value='String' #String
+    | value='char' #Char
+    | value='void' #Void
+    | value=ID #Id
     ;
 
 expr
