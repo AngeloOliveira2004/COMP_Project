@@ -103,11 +103,14 @@ public class JmmSymbolTableBuilder {
 
     private List<String> buildMethods(JmmNode classDecl) {
 
-        var methods = classDecl.getChildren(METHOD_DECL).stream()
-                .map(method -> method.get("name"))
-                .toList();
+        List<String> methodsResult = new ArrayList<String>();
 
-        return methods;
+        for(var methods : classDecl.getChildren(METHOD_DECL)){
+            var names = methods.get("name");
+            methodsResult.add(names);
+        }
+
+        return methodsResult;
     }
 
     private List<String> buildImports(JmmNode root) {
@@ -115,7 +118,7 @@ public class JmmSymbolTableBuilder {
 
         for(var imports : root.getChildren(IMPORT_DECL)){
             var names = imports.get("name");
-
+            importResult.add(names);
         }
 
         return importResult;
