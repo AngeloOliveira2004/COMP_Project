@@ -68,7 +68,7 @@ expr
     | INT #IntegerLiteral
     | 'true' #BooleanTrue
     | 'false' #BooleanFalse
-    | ID #VarRef
+    |  ID #VarRef
     | 'this' #ThisRef
     ;
 
