@@ -10,11 +10,11 @@ program
     ;
 
 importDecl
-    : 'import' value+=ID ('.' value+=ID)* ';' #ImportStmt
+    : 'import' name+=ID ('.' name+=ID)* ';' #ImportStmt
     ;
 
 classDecl
-    : 'class' className=ID ('extends' extendedClassName=ID)? '{' varDecl* methodDecl* '}' #ClassStmt
+    : 'class' name=ID ('extends' name=ID)? '{' varDecl* methodDecl* '}' #ClassStmt
     ;
 
 stmt
@@ -28,17 +28,17 @@ stmt
     ;
 
 varDecl
-    : type varName=ID ('=' expr)? ';'
+    : type name=ID ('=' expr)? ';'
     ;
 
 arg
-    : type argName=ID (',' arg)*
+    : type name=ID (',' arg)*
     ;
 
 methodDecl
-    : ('public')? type methodName=ID '(' arg* ')' '{' varDecl* stmt* returnStmt '}'
-    | ('public')? 'void' methodName=ID '(' arg* ')' '{' varDecl* stmt* '}'
-    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' argName=ID ')' '{' varDecl* stmt* '}'
+    : ('public')? type name=ID '(' arg* ')' '{' varDecl* stmt* returnStmt '}'
+    | ('public')? 'void' name=ID '(' arg* ')' '{' varDecl* stmt* '}'
+    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' name=ID ')' '{' varDecl* stmt* '}'
     ;
 
 returnStmt
@@ -59,7 +59,7 @@ expr
     : '(' expr ')' #ParenthesizedExpr
     | expr '[' expr ']' #ArrayAccess
     | 'new' 'int' '[' expr ']' #NewArray
-    | 'new' className=ID '(' ')' #NewObject
+    | 'new' name=ID '(' ')' #NewObject
     | value='!' expr #NotExpr
     | expr op=('*' | '/') expr #BinaryOpMultDiv
     | expr op=('+' | '-') expr #BinaryOpAddSub
@@ -83,4 +83,4 @@ ID : [a-zA-Z_$][a-zA-Z0-9_$]* ;
 INT : '-'? ( [0-9] | [1-9][0-9]*);
 WS : [ \t\r\n\f]+ -> skip ;
 COMMENT : '/*' .*? '*/' -> skip ;
-LINE_COMMENT : '//' ~[\r\n]* -> skip ;
+LINE_COMMENT : '//' ~[\r\n]*'\n' -> skip ;

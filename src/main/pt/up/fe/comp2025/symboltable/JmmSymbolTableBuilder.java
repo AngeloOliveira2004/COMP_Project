@@ -9,6 +9,7 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.specs.util.SpecsCheck;
 
+import java.sql.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,13 +40,14 @@ public class JmmSymbolTableBuilder {
         reports = new ArrayList<>();
 
         // TODO: After your grammar supports more things inside the program (e.g., imports) you will have to change this
-        var classDecl = root.getChild(0);
+        var classDecl = root.getChildren(CLASS_DECL).getFirst();
         SpecsCheck.checkArgument(Kind.CLASS_DECL.check(classDecl), () -> "Expected a class declaration: " + classDecl);
         String className = classDecl.get("name");
         var methods = buildMethods(classDecl);
         var returnTypes = buildReturnTypes(classDecl);
         var params = buildParams(classDecl);
         var locals = buildLocals(classDecl);
+        var imports = buildImports(root);
 
         return new JmmSymbolTable(className, methods, returnTypes, params, locals);
     }
@@ -106,6 +108,17 @@ public class JmmSymbolTableBuilder {
                 .toList();
 
         return methods;
+    }
+
+    private List<String> buildImports(JmmNode root) {
+        List<String> importResult = new ArrayList<String>();
+
+        for(var imports : root.getChildren(IMPORT_DECL)){
+            var names = imports.get("name");
+
+        }
+
+        return importResult;
     }
 
 
