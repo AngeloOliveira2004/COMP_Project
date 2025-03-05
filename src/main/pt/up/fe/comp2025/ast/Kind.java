@@ -20,6 +20,7 @@ public enum Kind {
     VAR_DECL,
     TYPE,
     METHOD_DECL,
+    PARAM_LIST,
     PARAM,
     STMT,
     ASSIGN_STMT,

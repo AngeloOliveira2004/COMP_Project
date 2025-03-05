@@ -9,6 +9,7 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.specs.util.SpecsCheck;
 
+import javax.sound.midi.SysexMessage;
 import java.sql.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -62,7 +63,7 @@ public class JmmSymbolTableBuilder {
             var methodName = method.get("name");
             var returnType = method.getChildren(TYPE).getFirst();
             var isArray = returnType.get("array").equals("true");
-            map.put(methodName, new Type(returnType.get("value"),isArray));
+            map.put(methodName, new Type(returnType.get("name"),isArray));
         }
 
         return map;
@@ -74,23 +75,28 @@ public class JmmSymbolTableBuilder {
 
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
-            List<Symbol> symbolList = new ArrayList<Symbol>();
-            for(var param: method.getChildren(PARAM)){
-                var paramName = param.get("name");
-                var paramType = param.getChildren(TYPE).getFirst();
-                var typeName = paramType.get("name");
-                var isArray = paramType.get("array").equals("true");
+            List<Symbol> symbolList = new ArrayList<>();
 
-                symbolList.add(new Symbol(new Type(typeName, isArray), paramName));
+            var paramLists = method.getChildren(PARAM_LIST);
+            if (!paramLists.isEmpty()) {
+                var paramList = paramLists.getFirst();
 
+                for (var param : paramList.getChildren(PARAM)) {
+                    var paramName = param.get("name");
+                    var paramType = param.getChildren(TYPE).getFirst();
+                    var typeName = paramType.get("name");
+                    var isArray = paramType.get("array").equals("true");
+
+                    symbolList.add(new Symbol(new Type(typeName, isArray), paramName));
+                }
             }
 
             map.put(name, symbolList);
-
         }
 
         return map;
     }
+
 
     private Map<String, List<Symbol>> buildLocals(JmmNode classDecl) {
 
@@ -102,7 +108,7 @@ public class JmmSymbolTableBuilder {
             for(var local: method.getChildren(VAR_DECL)){
                 var localName = local.get("name");
                 var localType = local.getChildren(TYPE).getFirst();
-                var typeName = localType.get("value");
+                var typeName = localType.get("name");
                 var isArray = localType.get("array").equals("true");
 
                 symbolList.add(new Symbol(new Type(typeName, isArray), localName));
@@ -118,7 +124,7 @@ public class JmmSymbolTableBuilder {
 
     private List<String> buildMethods(JmmNode classDecl) {
 
-        List<String> methodsResult = new ArrayList<String>();
+        List<String> methodsResult = new ArrayList<>();
 
         for(var methods : classDecl.getChildren(METHOD_DECL)){
             var names = methods.get("name");
@@ -129,7 +135,7 @@ public class JmmSymbolTableBuilder {
     }
 
     private List<String> buildImports(JmmNode root) {
-        List<String> importResult = new ArrayList<String>();
+        List<String> importResult = new ArrayList<>();
 
         for(var imports : root.getChildren(IMPORT_DECL)){
             var names = imports.get("name");
@@ -141,7 +147,7 @@ public class JmmSymbolTableBuilder {
 
     private String buildSuperClass(JmmNode classDecl){
         try{
-            return classDecl.get("classSuper");
+            return classDecl.get("nameSuper");
         } catch (NullPointerException e){
             return "None";
         }
@@ -153,7 +159,7 @@ public class JmmSymbolTableBuilder {
         for(var fields : classDecl.getChildren(VAR_DECL)){
             var type = fields.getChildren(TYPE).getFirst();
             var nameVar = fields.get("name");
-            var fieldName = type.get("value");
+            var fieldName = type.get("name");
             var isArray = type.get("array").equals("true");
             fieldResult.add(new Symbol(new Type(fieldName,isArray),nameVar));
         }

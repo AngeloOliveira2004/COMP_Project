@@ -32,12 +32,17 @@ varDecl
     ;
 
 param
-    : type name=ID (',' param)*
+    : type name=ID
     ;
 
+paramList
+    : param (',' param)*
+    ;
+
+
 methodDecl
-    : ('public')? type name=ID '(' param* ')' '{' varDecl* stmt* returnStmt '}'
-    | ('public')? type name=ID '(' param* ')' '{' varDecl* stmt* '}'
+    : ('public')? type name=ID '(' paramList* ')' '{' varDecl* stmt* returnStmt '}'
+    | ('public')? type name=ID '(' paramList* ')' '{' varDecl* stmt* '}'
     | ('public')? 'static' type 'main' '(' 'String' '[' ']' name=ID ')' '{' varDecl* stmt* '}'
     ;
 
@@ -46,14 +51,14 @@ returnStmt
     ;
 
 type locals[boolean array=false]
-    : value='int' '[' ']' {$array=true;} #IntArray
-    | value='int' '...' #Vararg
-    | value='boolean' #Boolean
-    | value='int' #Integer
-    | value='String' #String
-    | value='char' #Char
-    | value='void' #Void
-    | value=ID #Id
+    : name='int' '[' ']' {$array=true;} #IntArray
+    | name='int' '...' #Vararg
+    | name='boolean' #Boolean
+    | name='int' #Integer
+    | name='String' #String
+    | name='char' #Char
+    | name='void' #Void
+    | name=ID #Id
     ;
 
 expr
@@ -61,22 +66,22 @@ expr
     | expr '[' expr ']' #ArrayAccess
     | 'new' 'int' '[' expr ']' #NewArray
     | 'new' name=ID '(' ')' #NewObject
-    | value='!' expr #NotExpr
+    | name='!' expr #NotExpr
     | expr op=('*' | '/') expr #BinaryOpMultDiv
     | expr op=('+' | '-') expr #BinaryOpAddSub
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
     | expr op='&&' expr #LogicalAnd
     | expr op='||' expr #LogicalOr
     | expr '.' 'length' #LengthAccess
-    | value=ID '(' (expr (',' expr)*)? ')' #FunctionCall
+    | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
     | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
-    | value=INT #IntegerLiteral
-    | value=ID op=('--' | '++') #Increment
-    | value='true' #BooleanTrue
-    | value='false' #BooleanFalse
-    | value=ID #VarRef
-    | value='this' #ThisRef
+    | name=INT #IntegerLiteral
+    | name=ID op=('--' | '++') #Increment
+    | name='true' #BooleanTrue
+    | name='false' #BooleanFalse
+    | name=ID #VarRef
+    | name='this' #ThisRef
     ;
 
 // Lexer Rules
