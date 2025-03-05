@@ -10,66 +10,72 @@ program
     ;
 
 importDecl
-    : 'import' ID ('.' ID)* ';'
+    : 'import' value+=ID ('.' value+=ID)* ';' #ImportStmt
     ;
 
 classDecl
-    : 'class' ID ('extends' ID)? '{' varDecl* methodDecl* '}'
+    : 'class' className=ID ('extends' extendedClassName=ID)? '{' varDecl* methodDecl* '}' #ClassStmt
     ;
 
-// Allow varDecl as a statement
 stmt
     : '{' stmt* '}'
     | 'if' '(' expr ')' stmt 'else' stmt
     | 'while' '(' expr ')' stmt
     | expr ';'
-    | varDecl  // Include variable declaration as a statement
-    | ID '=' expr ';'
-    | ID '[' expr ']' '=' expr ';'
-    | 'return' expr? ';'  // Allow return with optional expression for void methods
+    | varDecl
+    | value=ID '=' expr ';'
+    | value=ID '[' expr ']' '=' expr ';'
     ;
 
 varDecl
-    : type ID ('=' expr)? ';'  // Optional assignment on declaration
+    : type varName=ID ('=' expr)? ';'
+    ;
+
+arg
+    : type argName=ID (',' arg)*
     ;
 
 methodDecl
-    : ('public')? type ID '(' (type ID (',' type ID)*)? ')' '{' varDecl* stmt* 'return' expr ';' '}'  // Methods with return value
-    | ('public')? 'void' ID '(' (type ID (',' type ID)*)? ')' '{' varDecl* stmt* '}'  // Void methods without return value
-    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' ID ')' '{' varDecl* stmt* '}'  // Main method
+    : ('public')? type methodName=ID '(' arg* ')' '{' varDecl* stmt* returnStmt '}'
+    | ('public')? 'void' methodName=ID '(' arg* ')' '{' varDecl* stmt* '}'
+    | ('public')? 'static' 'void' 'main' '(' 'String' '[' ']' argName=ID ')' '{' varDecl* stmt* '}'
     ;
 
-type
-    : 'int' '[' ']'
-    | 'int' '...'
-    | 'boolean'
-    | 'int'
-    | 'String'
-    | 'char'
-    | 'void'  // Added void as a valid type (though it's only used in method return types)
-    | ID
+returnStmt
+    : 'return' expr ';'
+    ;
+
+type locals[boolean array=false]
+    : value='int' '[' ']' {$array=true;} #IntArray
+    | value='int' '...' #Vararg
+    | value='boolean' #Boolean
+    | value='int' #Integer
+    | value='String' #String
+    | value='char' #Char
+    | value=ID #Id
     ;
 
 expr
     : '(' expr ')' #ParenthesizedExpr
     | expr '[' expr ']' #ArrayAccess
     | 'new' 'int' '[' expr ']' #NewArray
-    | 'new' ID '(' ')' #NewObject
-    | '!' expr #NotExpr
+    | 'new' className=ID '(' ')' #NewObject
+    | value='!' expr #NotExpr
     | expr op=('*' | '/') expr #BinaryOpMultDiv
     | expr op=('+' | '-') expr #BinaryOpAddSub
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
-    | expr '&&' expr #LogicalAnd
-    | expr '||' expr #LogicalOr
+    | expr op='&&' expr #LogicalAnd
+    | expr op='||' expr #LogicalOr
     | expr '.' 'length' #LengthAccess
-    | ID '(' (expr (',' expr)*)? ')' #FunctionCall  // function call
-    | expr '.' ID '(' (expr (',' expr)*)? ')' #MethodCall
+    | value=ID '(' (expr (',' expr)*)? ')' #FunctionCall
+    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
-    | INT #IntegerLiteral
-    | 'true' #BooleanTrue
-    | 'false' #BooleanFalse
-    | ID #VarRef
-    | 'this' #ThisRef
+    | value=INT #IntegerLiteral
+    | value=ID op=('--' | '++') #Increment
+    | value='true' #BooleanTrue
+    | value='false' #BooleanFalse
+    | value=ID #VarRef
+    | value='this' #ThisRef
     ;
 
 // Lexer Rules
