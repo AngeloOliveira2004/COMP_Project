@@ -49,7 +49,7 @@ public class JmmSymbolTableBuilder {
         var locals = buildLocals(classDecl);
         var imports = buildImports(root);
 
-        return new JmmSymbolTable(className, methods, returnTypes, params, locals);
+        return new JmmSymbolTable(className, methods, returnTypes, params, locals, imports);
     }
 
 
@@ -107,6 +107,7 @@ public class JmmSymbolTableBuilder {
 
         for(var methods : classDecl.getChildren(METHOD_DECL)){
             var names = methods.get("name");
+            System.out.println(names);
             methodsResult.add(names);
         }
 
