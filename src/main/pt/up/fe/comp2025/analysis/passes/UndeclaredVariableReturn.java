@@ -76,6 +76,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
                                 message,
                                 null)
                         );
+                        return null;
 
                     }
                 }
@@ -103,6 +104,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
                                 message,
                                 null)
                         );
+                        return null;
                     }
                 }
             }
@@ -127,6 +129,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
                                 message,
                                 null)
                         );
+                        return null;
                     }
                 }
             }
