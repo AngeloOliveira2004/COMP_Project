@@ -24,7 +24,7 @@ public class GrammarTest {
     private static final String INSTANCE_METHOD = "methodDecl";
     private static final String STATEMENT = "stmt";
     private static final String EXPRESSION = "expr";
-    private static final String VARIABLE = "varDecl";
+    private static final String VAR_DECL = "varDecl";
 
     @Test
     public void testImportSingle() {
@@ -48,7 +48,7 @@ public class GrammarTest {
 
    @Test
     public void testVarDeclString() {
-        TestUtils.parseVerbose("String aString;", VARIABLE);
+        TestUtils.parseVerbose("String aString;", VAR_DECL);
     }
 
     @Test
