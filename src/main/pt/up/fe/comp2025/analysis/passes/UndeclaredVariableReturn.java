@@ -147,23 +147,24 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
                 for (Symbol param : table.getParameters(currentMethod)) {
                     if (param.getName().equals(varRefName)) {
                         paramType = param.getType();
-                    }
-                    if(param.getType().equals(currentType)) {
-                        return null;
-                    }
-                    else{
-                        //create error report
-                        var message = String.format("Type mismatch: expected '%s' but found '%s' for variable '%s'.", currentType,paramType,varRefName);
-                        addReport(Report.newError(
-                                Stage.SEMANTIC,
-                                returnStmt.getLine(),
-                                returnStmt.getColumn(),
-                                message,
-                                null)
-                        );
-                        return null;
+                        if(param.getType().equals(currentType)) {
+                            return null;
+                        }
+                        else{
+                            //create error report
+                            var message = String.format("Type mismatch: expected '%s' but found '%s' for variable '%s'.", currentType,paramType,varRefName);
+                            addReport(Report.newError(
+                                    Stage.SEMANTIC,
+                                    returnStmt.getLine(),
+                                    returnStmt.getColumn(),
+                                    message,
+                                    null)
+                            );
+                            return null;
 
+                        }
                     }
+
                 }
             }
 
@@ -175,22 +176,23 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
                 for (Symbol varDecl : table.getLocalVariables(currentMethod)) {
                     if (varDecl.getName().equals(varRefName)) {
                         varDeclType = varDecl.getType();
+                        if(varDecl.getType().equals(currentType)) {
+                            return null;
+                        }
+                        else{
+                            //create error report
+                            var message = String.format("Type mismatch: expected '%s' but found '%s' for variable '%s'.", currentType,varDeclType,varRefName);
+                            addReport(Report.newError(
+                                    Stage.SEMANTIC,
+                                    returnStmt.getLine(),
+                                    returnStmt.getColumn(),
+                                    message,
+                                    null)
+                            );
+                            return null;
+                        }
                     }
-                    if(varDecl.getType().equals(currentType)) {
-                        return null;
-                    }
-                    else{
-                        //create error report
-                        var message = String.format("Type mismatch: expected '%s' but found '%s' for variable '%s'.", currentType,varDeclType,varRefName);
-                        addReport(Report.newError(
-                                Stage.SEMANTIC,
-                                returnStmt.getLine(),
-                                returnStmt.getColumn(),
-                                message,
-                                null)
-                        );
-                        return null;
-                    }
+
                 }
             }
 
@@ -200,22 +202,24 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
                 for (Symbol field : table.getFields()) {
                     if (field.getName().equals(varRefName)) {
                         fieldType = field.getType();
+
+                        if(field.getType().equals(currentType)) {
+                            return null;
+                        }
+                        else{
+                            //create error report
+                            var message = String.format("Type mismatch: expected '%s' but found '%s' for variable '%s'.", currentType,fieldType,varRefName);
+                            addReport(Report.newError(
+                                    Stage.SEMANTIC,
+                                    returnStmt.getLine(),
+                                    returnStmt.getColumn(),
+                                    message,
+                                    null)
+                            );
+                            return null;
+                        }
                     }
-                    if(field.getType().equals(currentType)) {
-                        return null;
-                    }
-                    else{
-                        //create error report
-                        var message = String.format("Type mismatch: expected '%s' but found '%s' for variable '%s'.", currentType,fieldType,varRefName);
-                        addReport(Report.newError(
-                                Stage.SEMANTIC,
-                                returnStmt.getLine(),
-                                returnStmt.getColumn(),
-                                message,
-                                null)
-                        );
-                        return null;
-                    }
+
                 }
             }
 

@@ -69,17 +69,17 @@ expr
     | name='!' expr #NotExpr
     | expr op=('*' | '/') expr #BinaryOpMultDiv
     | expr op=('+' | '-') expr #BinaryOpAddSub
-    | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #BinaryOpLogicalComparator
-    | expr op='&&' expr #BinaryOpLogicalAnd
-    | expr op='||' expr #BinaryOpLogicalOr
+    | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
+    | expr op='&&' expr #LogicalAnd
+    | expr op='||' expr #LogicalOr
     | expr '.' 'length' #LengthAccess
     | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
     | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment
-    | name='true' #BooleanLiteral
-    | name='false' #BooleanLiteral
+    | name='true' #BooleanTrue
+    | name='false' #BooleanFalse
     | name=ID #VarRef
     | name='this' #ThisRef
     ;
