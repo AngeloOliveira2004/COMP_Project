@@ -26,12 +26,13 @@ public enum Kind {
     ASSIGN_STMT,
     RETURN_STMT,
     EXPR,
-    BINARY_EXPR,
+    BINARY_OP,
     INTEGER_LITERAL,
     BOOLEAN_LITERAL,
     STRING_LITERAL,
     CHAR_LITERAL,
     METHOD_CALL,
+    ARRAY_INIT,
     VAR_REF;
 
 

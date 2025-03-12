@@ -44,12 +44,12 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
             // Extract operands
             JmmNode leftOperand = returnExpr.getChildren().get(0);
             JmmNode rightOperand = returnExpr.getChildren().get(1);
-            String operator = returnExpr.get("op"); // Ensure the "op" attribute exists
+            String operator = returnExpr.get("op");
 
             Type leftType = getTypeFromExpression(leftOperand, table);
             Type rightType = getTypeFromExpression(rightOperand, table);
 
-            // Type validation: Example rule (int * int -> int)
+
             if (operator.equals("*") || operator.equals("/") || operator.equals("+") || operator.equals("-")) {
                 if (!leftType.equals(new Type("int", false)) || !rightType.equals(new Type("int", false))) {
                     addReport(Report.newError(
@@ -285,7 +285,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
                 }
             }
         }
-        return null; // Unknown type
+        return null;
     }
 
 }

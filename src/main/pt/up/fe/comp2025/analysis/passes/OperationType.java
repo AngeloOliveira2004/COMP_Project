@@ -13,7 +13,7 @@ import pt.up.fe.specs.util.SpecsCheck;
 public class OperationType extends AnalysisVisitor{
     @Override
     public void buildVisitor() {
-        addVisit(Kind.BINARY_EXPR, this::visitBinaryExpr);
+        addVisit(Kind.BINARY_OP, this::visitBinaryExpr);
     }
 
     private Void visitBinaryExpr(JmmNode binaryExpr, SymbolTable symbolTable) {
@@ -70,7 +70,7 @@ public class OperationType extends AnalysisVisitor{
             return new Type("boolean", false);
         }
 
-        if (Kind.BINARY_EXPR.check(node)) {
+        if (Kind.BINARY_OP.check(node)) {
             String operator = node.get("op");
             Type leftType = getType(node.getChildren().get(0), table);
             Type rightType = getType(node.getChildren().get(1), table);
