@@ -31,7 +31,8 @@ public class JmmAnalysisImpl implements JmmAnalysis {
                 new UndeclaredVariable(),
                 new OperationType(),
                 new ArrayArithmetic(),
-                new ArrayAccess());
+                new ArrayAccess(),
+                new Assignment());
     }
 
     @Override
