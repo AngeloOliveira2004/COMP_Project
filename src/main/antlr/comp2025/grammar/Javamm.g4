@@ -43,7 +43,7 @@ paramList
 methodDecl
     : ('public')? type name=ID '(' paramList* ')' '{' varDecl* stmt* returnStmt '}'
     | ('public')? type name=ID '(' paramList* ')' '{' varDecl* stmt* '}'
-    | ('public')? 'static' type 'main' '(' 'String' '[' ']' name=ID ')' '{' varDecl* stmt* '}'
+    | ('public')? 'static' type name='main' '(' param ')' '{' varDecl* stmt* '}'
     ;
 
 returnStmt
@@ -56,6 +56,7 @@ type locals[boolean array=false]
     | value='boolean' #Boolean
     | value='int' #Integer
     | value='String' #String
+    | value='String' '[' ']' #StringArray
     | value='char' #Char
     | value='void' #Void
     | value=ID #Id
@@ -70,16 +71,15 @@ expr
     | expr op=('*' | '/') expr #BinaryOpMultDiv
     | expr op=('+' | '-') expr #BinaryOpAddSub
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
-    | expr op='&&' expr #LogicalAnd
-    | expr op='||' expr #LogicalOr
+    | expr op=('&&'|'||') expr #LogicalOperator
     | expr '.' 'length' #LengthAccess
     | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
     | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment
-    | name='true' #BooleanTrue
-    | name='false' #BooleanFalse
+    | name='true' #BooleanLiteral
+    | name='false' #BooleanLiteral
     | name=ID #VarRef
     | name='this' #ThisRef
     ;

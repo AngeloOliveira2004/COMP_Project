@@ -43,5 +43,36 @@ public class TypeUtils {
         return new Type("int", false);
     }
 
+    public static Type getTypeVarRef(JmmNode expr, SymbolTable table){
+        String methodName = TypeUtils.getMethodName(expr);
+
+        for(var variable : table.getLocalVariables(methodName)){
+            if(variable.getName().equals(expr.get("name"))){
+                return variable.getType();
+            }
+        }
+
+        for(var variable : table.getParameters(methodName)){
+            if(variable.getName().equals(expr.get("name"))){
+                return variable.getType();
+            }
+        }
+
+
+
+
+
+    }
+
+    public static String getMethodName(JmmNode node){
+        while(true){
+            if(node.getKind().equals("MethodDecl")){
+                return node.get("name");
+            }
+            node = node.getParent();
+        }
+
+    }
+
 
 }
