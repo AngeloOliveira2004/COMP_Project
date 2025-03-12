@@ -107,7 +107,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
         }
 
         if (returnExpr.getKind().equals(Kind.METHOD_CALL.getNodeName())) {
-            String methodName = returnExpr.get("value");
+            String methodName = returnExpr.get("name");
             Type methodReturnType = table.getReturnType(methodName);
 
             if (methodReturnType == null) {

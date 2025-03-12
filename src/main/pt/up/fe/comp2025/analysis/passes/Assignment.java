@@ -23,13 +23,46 @@ public class Assignment extends AnalysisVisitor {
     }
 
     private Void visitAssignment(JmmNode assign, SymbolTable symbolTable) {
-        String assigneeName = assign.get("value");
+        if (!assign.hasAttribute("name")) {
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    assign.getLine(),
+                    assign.getColumn(),
+                    "Invalid assignment: Missing 'name' attribute in statement.",
+                    null
+            ));
+            return null;
+        }
+
+        String assigneeName = assign.get("name");
         Type assigneeType = getVariableType(assigneeName, symbolTable);
+
+        if (assign.getChildren().isEmpty()) {
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    assign.getLine(),
+                    assign.getColumn(),
+                    "Invalid assignment: No assigned expression found.",
+                    null
+            ));
+            return null;
+        }
 
         JmmNode assignedExprNode = assign.getChildren().getFirst();
         Type assignedType = getTypeFromExpression(assignedExprNode, symbolTable);
 
-        if(!assigneeType.equals(assignedType)) {
+        if (assigneeType == null || assignedType == null) {
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    assign.getLine(),
+                    assign.getColumn(),
+                    "Invalid operation: Cannot determine type for assignment.",
+                    null
+            ));
+            return null;
+        }
+
+        if (!assigneeType.equals(assignedType)) {
             addReport(Report.newError(
                     Stage.SEMANTIC,
                     assign.getLine(),
@@ -38,8 +71,10 @@ public class Assignment extends AnalysisVisitor {
                     null
             ));
         }
+
         return null;
     }
+
 
     private Type getTypeFromExpression(JmmNode expr, SymbolTable table) {
         if (expr.getKind().equals(Kind.INTEGER_LITERAL.getNodeName())) {

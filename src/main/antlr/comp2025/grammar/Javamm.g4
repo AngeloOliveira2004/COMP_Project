@@ -23,8 +23,8 @@ stmt
     | 'while' '(' expr ')' stmt
     | expr ';'
     | varDecl
-    | value=ID '=' expr ';'
-    | value=ID '[' expr ']' '=' expr ';'
+    | name=ID '=' expr ';'
+    | name=ID '[' expr ']' '=' expr ';'
     ;
 
 varDecl
@@ -74,7 +74,7 @@ expr
     | expr op='||' expr #BinaryOpLogicalOr
     | expr '.' 'length' #LengthAccess
     | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
-    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
+    | expr '.' name=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment

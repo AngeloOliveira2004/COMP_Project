@@ -10,9 +10,6 @@ class A {
 
         int b;
 
-        // 1
-        k = new int[0];
-
         // 2
         //k[0] = 1;
 
