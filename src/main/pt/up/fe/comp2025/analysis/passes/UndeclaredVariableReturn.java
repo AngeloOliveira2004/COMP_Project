@@ -133,6 +133,10 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
             return null;
         }
 
+        if (returnExpr.getKind().equals(Kind.ARRAY_ACCESS.getNodeName())) {
+            return null;
+        }
+
         if (returnExpr.getKind().equals(Kind.VAR_REF.getNodeName())) {
             String varRefName = returnExpr.get("name");
             // Var is a parameter, return

@@ -30,7 +30,8 @@ public class JmmAnalysisImpl implements JmmAnalysis {
         return List.of(new UndeclaredVariableReturn(),
                 new UndeclaredVariable(),
                 new OperationType(),
-                new ArrayArithmetic());
+                new ArrayArithmetic(),
+                new ArrayAccess());
     }
 
     @Override

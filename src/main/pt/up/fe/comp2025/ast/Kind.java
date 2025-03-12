@@ -33,6 +33,7 @@ public enum Kind {
     CHAR_LITERAL,
     METHOD_CALL,
     ARRAY_INIT,
+    ARRAY_ACCESS,
     VAR_REF;
 
 
