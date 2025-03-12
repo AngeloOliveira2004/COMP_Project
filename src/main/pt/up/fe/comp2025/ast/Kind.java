@@ -31,7 +31,8 @@ public enum Kind {
     BOOLEAN_LITERAL,
     STRING_LITERAL,
     CHAR_LITERAL,
-    VAR_REF_EXPR;
+    METHOD_CALL,
+    VAR_REF;
 
 
     private final String name;

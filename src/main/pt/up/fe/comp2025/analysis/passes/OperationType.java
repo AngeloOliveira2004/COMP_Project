@@ -70,8 +70,42 @@ public class OperationType extends AnalysisVisitor{
             return new Type("boolean", false);
         }
 
+        if (Kind.BINARY_EXPR.check(node)) {
+            String operator = node.get("op");
+            Type leftType = getType(node.getChildren().get(0), table);
+            Type rightType = getType(node.getChildren().get(1), table);
+
+            if (leftType == null || rightType == null) {
+                return null;
+            }
+
+            // Arithmetic operators should return int
+            if (operator.equals("+") || operator.equals("-") || operator.equals("*") || operator.equals("/")) {
+                if (leftType.getName().equals("int") && rightType.getName().equals("int")) {
+                    return new Type("int", false);
+                }
+            }
+
+            // Logical operators should return boolean
+            if (operator.equals("&&") || operator.equals("||")) {
+                if (leftType.getName().equals("boolean") && rightType.getName().equals("boolean")) {
+                    return new Type("boolean", false);
+                }
+            }
+
+            // Comparison operators return boolean
+            if (operator.equals("<") || operator.equals(">") || operator.equals("<=") || operator.equals(">=") ||
+                    operator.equals("==") || operator.equals("!=")) {
+                if (leftType.getName().equals(rightType.getName())) {
+                    return new Type("boolean", false);
+                }
+            }
+
+            return null; // Invalid operation
+        }
+
         // Handle variable references
-        if (Kind.VAR_REF_EXPR.check(node)) {
+        if (Kind.VAR_REF.check(node)) {
             String varName = node.get("name");
 
             // Check local variables

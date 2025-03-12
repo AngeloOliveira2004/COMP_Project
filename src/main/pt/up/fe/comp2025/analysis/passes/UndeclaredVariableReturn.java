@@ -37,7 +37,59 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
 
         // Get the return expression
         JmmNode returnExpr = returnStmt.getChildren().getFirst();
-        String varRefName = returnExpr.get("name");
+        System.out.println("Return expression kind: " + returnExpr.getKind());
+
+
+        if (returnExpr.getKind().startsWith("BinaryOp")) {
+            // Extract operands
+            JmmNode leftOperand = returnExpr.getChildren().get(0);
+            JmmNode rightOperand = returnExpr.getChildren().get(1);
+            String operator = returnExpr.get("op"); // Ensure the "op" attribute exists
+
+            Type leftType = getTypeFromExpression(leftOperand, table);
+            Type rightType = getTypeFromExpression(rightOperand, table);
+
+            // Type validation: Example rule (int * int -> int)
+            if (operator.equals("*") || operator.equals("/") || operator.equals("+") || operator.equals("-")) {
+                if (!leftType.equals(new Type("int", false)) || !rightType.equals(new Type("int", false))) {
+                    addReport(Report.newError(
+                            Stage.SEMANTIC,
+                            returnStmt.getLine(),
+                            returnStmt.getColumn(),
+                            "Invalid operand types for '" + operator + "'. Expected int, got " + leftType.getName() + " and " + rightType.getName(),
+                            null));
+                    return null;
+                }
+                else{
+                    return null;
+                }
+            } else if (operator.equals("&&") || operator.equals("||")) {
+                if (!leftType.equals(new Type("boolean", false)) || !rightType.equals(new Type("boolean", false))) {
+                    addReport(Report.newError(
+                            Stage.SEMANTIC,
+                            returnStmt.getLine(),
+                            returnStmt.getColumn(),
+                            "Invalid operand types for '" + operator + "'. Expected boolean, got " + leftType.getName() + " and " + rightType.getName(),
+                            null));
+                    return null;
+                }
+                else{
+                    return null;
+                }
+            }
+
+            // Ensure result type matches expected return type
+            Type resultType = (operator.equals("&&") || operator.equals("||")) ? new Type("boolean", false) : new Type("int", false);
+            if (!resultType.equals(currentType)) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        returnStmt.getLine(),
+                        returnStmt.getColumn(),
+                        "Type mismatch: expected '" + currentType + "' but got '" + resultType + "'.",
+                        null));
+            }
+            return null;
+        }
 
         if (Kind.check(returnExpr, Kind.INTEGER_LITERAL, Kind.BOOLEAN_LITERAL, Kind.STRING_LITERAL, Kind.CHAR_LITERAL)) {
             Type exprType = getTypeFromLiteral(returnExpr);
@@ -53,7 +105,36 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
             }
             return null;
         }
-        if (returnExpr.getKind().equals(Kind.VAR_REF_EXPR.getNodeName())) {
+
+        if (returnExpr.getKind().equals(Kind.METHOD_CALL.getNodeName())) {
+            String methodName = returnExpr.get("value");
+            Type methodReturnType = table.getReturnType(methodName);
+
+            if (methodReturnType == null) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        returnStmt.getLine(),
+                        returnStmt.getColumn(),
+                        "Method '" + methodName + "' is not declared.",
+                        null));
+                return null;
+            }
+
+            // Check if return type matches expected type
+            if (!methodReturnType.equals(currentType)) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        returnStmt.getLine(),
+                        returnStmt.getColumn(),
+                        "Type mismatch: expected '" + currentType.getName() +
+                                "' but method '" + methodName + "' returns '" + methodReturnType.getName() + "'.",
+                        null));
+            }
+            return null;
+        }
+
+        if (returnExpr.getKind().equals(Kind.VAR_REF.getNodeName())) {
+            String varRefName = returnExpr.get("name");
             // Var is a parameter, return
             if (table.getParameters(currentMethod).stream()
                     .anyMatch(param -> param.getName().equals(varRefName))) {
@@ -144,6 +225,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
 
 
         // Create error report
+        String varRefName = returnExpr.get("name");
         var message = String.format("Variable '%s' does not exist.", varRefName);
         addReport(Report.newError(
                 Stage.SEMANTIC,
@@ -169,7 +251,41 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
         if (literalNode.getKind().equals(Kind.CHAR_LITERAL.getNodeName())) {
             return new Type("char", false);
         }
-        return null; // Should not reach here
+        return null;
+    }
+
+    private Type getTypeFromExpression(JmmNode expr, SymbolTable table) {
+        if (expr.getKind().equals(Kind.INTEGER_LITERAL.getNodeName())) {
+            return new Type("int", false);
+        }
+        if (expr.getKind().equals(Kind.BOOLEAN_LITERAL.getNodeName())) {
+            return new Type("boolean", false);
+        }
+        if (expr.getKind().equals(Kind.STRING_LITERAL.getNodeName())) {
+            return new Type("String", false);
+        }
+        if (expr.getKind().equals(Kind.CHAR_LITERAL.getNodeName())) {
+            return new Type("char", false);
+        }
+        if (expr.getKind().equals(Kind.VAR_REF.getNodeName())) {
+            String varName = expr.get("name");
+            for (Symbol param : table.getParameters(currentMethod)) {
+                if (param.getName().equals(varName)) {
+                    return param.getType();
+                }
+            }
+            for (Symbol varDecl : table.getLocalVariables(currentMethod)) {
+                if (varDecl.getName().equals(varName)) {
+                    return varDecl.getType();
+                }
+            }
+            for (Symbol field : table.getFields()) {
+                if (field.getName().equals(varName)) {
+                    return field.getType();
+                }
+            }
+        }
+        return null; // Unknown type
     }
 
 }
