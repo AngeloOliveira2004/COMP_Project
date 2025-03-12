@@ -29,6 +29,11 @@ public class Assignment extends AnalysisVisitor {
         JmmNode assignedExprNode = assign.getChildren().getFirst();
         Type assignedType = getTypeFromExpression(assignedExprNode, symbolTable);
 
+        // deals with passing imported types
+        if(assigneeType == null || assignedType == null) {
+            return null;
+        }
+
         if(!assigneeType.equals(assignedType)) {
             addReport(Report.newError(
                     Stage.SEMANTIC,
