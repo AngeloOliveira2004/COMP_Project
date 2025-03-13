@@ -29,9 +29,11 @@ public class ArrayAccess extends AnalysisVisitor {
         JmmNode arrayNode = arrayAccess.getChildren().get(0);  // array
         JmmNode indexNode = arrayAccess.getChildren().get(1);  // index expression
         String varName = arrayNode.get("name");
+        String kind = arrayNode.getKind();
+        Type varType = getVariableType(varName, symbolTable);
 
 
-        if(!arrayNode.getKind().equals(Kind.VAR_REF.getNodeName()) || !getVariableType(varName, symbolTable).isArray()){
+        if(!kind.equals("VarRef") || !getVariableType(varName, symbolTable).isArray()){
             addReport(Report.newError(
                     Stage.SEMANTIC,
                     arrayAccess.getLine(),

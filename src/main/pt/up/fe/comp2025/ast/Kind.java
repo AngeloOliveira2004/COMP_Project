@@ -33,6 +33,7 @@ public enum Kind {
     BOOLEAN_TRUE,
     BOOLEAN_FALSE,
     THIS_REF,
+    VARARG,
     STRING_LITERAL,
     CHAR_LITERAL,
     METHOD_CALL,
