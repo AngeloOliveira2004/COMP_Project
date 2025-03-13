@@ -32,6 +32,7 @@ public enum Kind {
     INTEGER_LITERAL,
     BOOLEAN_TRUE,
     BOOLEAN_FALSE,
+    THIS_REF,
     STRING_LITERAL,
     CHAR_LITERAL,
     METHOD_CALL,
