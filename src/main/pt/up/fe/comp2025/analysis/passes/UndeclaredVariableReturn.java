@@ -10,6 +10,8 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.specs.util.SpecsCheck;
 
+import java.util.List;
+
 /**
  * Checks if the type of the expression in a return statement is compatible with the method return type.
  *
@@ -108,9 +110,16 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
 
         if (returnExpr.getKind().equals(Kind.METHOD_CALL.getNodeName())) {
             String methodName = returnExpr.get("value");
+            JmmNode caller = returnExpr.getChildren().getFirst();
             Type methodReturnType = table.getReturnType(methodName);
 
             if (methodReturnType == null) {
+                Type callerType = getTypeFromExpression(caller, table);
+                for(String imports: table.getImports()){
+                    if(imports.contains(callerType.getName())){
+                        return null;
+                    }
+                }
                 addReport(Report.newError(
                         Stage.SEMANTIC,
                         returnStmt.getLine(),
