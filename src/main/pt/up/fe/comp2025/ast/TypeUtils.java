@@ -3,6 +3,7 @@ package pt.up.fe.comp2025.ast;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
+import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
 
 /**
@@ -58,11 +59,38 @@ public class TypeUtils {
             }
         }
 
+        for(var variable : table.getFields()){
+            if(variable.getName().equals(expr.get("name"))){
+                return variable.getType();
+            }
+        }
 
-
-
-
+        return null;
     }
+
+    public static Type getTypeVarRef(String methodName, String varName , SymbolTable table){
+
+        for(var variable : table.getLocalVariables(methodName)){
+            if(variable.getName().equals(varName)){
+                return variable.getType();
+            }
+        }
+
+        for(var variable : table.getParameters(methodName)){
+            if(variable.getName().equals(varName)){
+                return variable.getType();
+            }
+        }
+
+        for(var variable : table.getFields()){
+            if(variable.getName().equals(varName)){
+                return variable.getType();
+            }
+        }
+
+        return null;
+    }
+
 
     public static String getMethodName(JmmNode node){
         while(true){

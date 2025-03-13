@@ -18,17 +18,16 @@ classDecl
     ;
 
 stmt
-    : '{' stmt* '}'
-    | 'if' '(' expr ')' stmt 'else' stmt
-    | 'while' '(' expr ')' stmt
-    | expr ';'
-    | varDecl
-    | value=ID '=' expr ';'
-    | value=ID '[' expr ']' '=' expr ';'
+    : '{' stmt* '}' #BlockStmt
+    | 'if' '(' expr ')' stmt 'else' stmt #IfElse
+    | 'while' '(' expr ')' stmt #While
+    | expr ';' #ExprStmt
+    | value=ID '=' expr ';' #VariableAssign
+    | value=ID '[' expr ']' '=' expr ';' #ArrayAssign
     ;
 
 varDecl
-    : type name=ID ('=' expr)? ';'
+    : type name=ID';'
     ;
 
 param
@@ -68,13 +67,13 @@ expr
     | 'new' 'int' '[' expr ']' #NewArray
     | 'new' name=ID '(' ')' #NewObject
     | name='!' expr #NotExpr
-    | expr op=('*' | '/') expr #BinaryOpMultDiv
-    | expr op=('+' | '-') expr #BinaryOpAddSub
+    | expr op=('*' | '/') expr #BinaryOp
+    | expr op=('+' | '-') expr #BinaryOp
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
-    | expr op=('&&'|'||') expr #LogicalOperator
+    | expr op=('&&'|'||') expr #LogicalComparator
     | expr '.' 'length' #LengthAccess
     | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
-    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
+    | expr '.' name=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment

@@ -279,11 +279,6 @@ public class GrammarTest {
     }
 
     @Test
-    public void testArrayCreationAndAccess() {
-        TestUtils.parseVerbose("int[] arr = new int[10]; arr[0] = 5;", STATEMENT);
-    }
-
-    @Test
     public void testMethodCallWithExpressions() {
         TestUtils.parseVerbose("foo(a + 10, !b, new Bar())", EXPRESSION);
     }
