@@ -18,6 +18,7 @@ public class ArrayArithmetic extends AnalysisVisitor {
     public void buildVisitor() {
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.BINARY_OP, this::visitBinaryOp);
+        addVisit(Kind.EXPR, this::visitBinaryOp);
     }
 
     private Void visitMethodDecl(JmmNode method, SymbolTable symbolTable) {
@@ -26,6 +27,9 @@ public class ArrayArithmetic extends AnalysisVisitor {
     }
 
     private Void visitBinaryOp(JmmNode binaryOp, SymbolTable table) {
+        if(!(binaryOp.getKind().equals(Kind.BINARY_OP) || binaryOp.getKind().startsWith("Logical"))) {
+            return null;
+        }
         JmmNode leftOperand = binaryOp.getChildren().get(0);
         JmmNode rightOperand = binaryOp.getChildren().get(1);
         String operator = binaryOp.get("op");

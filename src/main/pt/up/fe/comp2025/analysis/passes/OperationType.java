@@ -14,9 +14,13 @@ public class OperationType extends AnalysisVisitor{
     @Override
     public void buildVisitor() {
         addVisit(Kind.BINARY_OP, this::visitBinaryExpr);
+        addVisit(Kind.EXPR, this::visitBinaryExpr);
     }
 
     private Void visitBinaryExpr(JmmNode binaryExpr, SymbolTable symbolTable) {
+        if(!(binaryExpr.getKind().equals(Kind.BINARY_OP) || binaryExpr.getKind().startsWith("Logical"))) {
+            return null;
+        }
         SpecsCheck.checkArgument(binaryExpr.getChildren().size() == 2, () -> "Binary expressions should have two operands.");
 
         JmmNode leftOperand = binaryExpr.getChildren().get(0);
@@ -66,11 +70,11 @@ public class OperationType extends AnalysisVisitor{
         }
 
         // Handle boolean literals
-        if (Kind.BOOLEAN_LITERAL.check(node)) {
+        if (Kind.BOOLEAN_FALSE.check(node) || Kind.BOOLEAN_TRUE.check(node)) {
             return new Type("boolean", false);
         }
 
-        if (Kind.BINARY_OP.check(node)) {
+        if (Kind.BINARY_OP.check(node) && node.getKind().startsWith("Logical")) {
             String operator = node.get("op");
             Type leftType = getType(node.getChildren().get(0), table);
             Type rightType = getType(node.getChildren().get(1), table);

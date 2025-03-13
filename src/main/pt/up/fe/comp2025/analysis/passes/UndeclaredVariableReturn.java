@@ -40,7 +40,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
         System.out.println("Return expression kind: " + returnExpr.getKind());
 
 
-        if (returnExpr.getKind().startsWith("BinaryOp")) {
+        if (returnExpr.getKind().startsWith("BinaryOp") || returnExpr.getKind().startsWith("Logical")) {
             // Extract operands
             JmmNode leftOperand = returnExpr.getChildren().get(0);
             JmmNode rightOperand = returnExpr.getChildren().get(1);
@@ -91,7 +91,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
             return null;
         }
 
-        if (Kind.check(returnExpr, Kind.INTEGER_LITERAL, Kind.BOOLEAN_LITERAL, Kind.STRING_LITERAL, Kind.CHAR_LITERAL)) {
+        if (Kind.check(returnExpr, Kind.INTEGER_LITERAL, Kind.BOOLEAN_FALSE,Kind.BOOLEAN_TRUE,Kind.STRING_LITERAL, Kind.CHAR_LITERAL)) {
             Type exprType = getTypeFromLiteral(returnExpr);
             if (exprType != null && !exprType.equals(currentType)) {
                 var message = String.format("Type mismatch: expected '%s' but returns '%s'.", currentType,exprType);
@@ -250,7 +250,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
         if (literalNode.getKind().equals(Kind.INTEGER_LITERAL.getNodeName())) {
             return new Type("int", false);
         }
-        if (literalNode.getKind().equals(Kind.BOOLEAN_LITERAL.getNodeName())) {
+        if (literalNode.getKind().equals(Kind.BOOLEAN_FALSE.getNodeName()) || literalNode.getKind().equals(Kind.BOOLEAN_TRUE.getNodeName())) {
             return new Type("boolean", false);
         }
         if (literalNode.getKind().equals(Kind.STRING_LITERAL.getNodeName())) {
@@ -266,7 +266,7 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
         if (expr.getKind().equals(Kind.INTEGER_LITERAL.getNodeName())) {
             return new Type("int", false);
         }
-        if (expr.getKind().equals(Kind.BOOLEAN_LITERAL.getNodeName())) {
+        if (expr.getKind().equals(Kind.BOOLEAN_FALSE.getNodeName()) || expr.getKind().equals(Kind.BOOLEAN_TRUE.getNodeName())) {
             return new Type("boolean", false);
         }
         if (expr.getKind().equals(Kind.STRING_LITERAL.getNodeName())) {

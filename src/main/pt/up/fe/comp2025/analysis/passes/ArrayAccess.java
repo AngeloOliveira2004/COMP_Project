@@ -70,6 +70,19 @@ public class ArrayAccess extends AnalysisVisitor {
                 return new Type("int", false);
             }
         }
+        if (expr.getKind().equals(Kind.BOOLEAN_TRUE.name()) || expr.getKind().equals(Kind.BOOLEAN_FALSE.name())) {
+            return new Type("boolean", false);
+        }
+        if (expr.getKind().equals(Kind.STRING_LITERAL.name())) {
+            return new Type("String", false);
+        }
+        if (expr.getKind().equals(Kind.CHAR_LITERAL.name())) {
+            return new Type("char", false);
+        }
+        if (expr.getKind().startsWith("Logical")) {
+            return new Type("boolean", false);
+        }
+
         return null;
     }
 

@@ -18,13 +18,13 @@ classDecl
     ;
 
 stmt
-    : '{' stmt* '}'
-    | 'if' '(' expr ')' stmt 'else' stmt
-    | 'while' '(' expr ')' stmt
-    | expr ';'
-    | varDecl
-    | value=ID '=' expr ';'
-    | value=ID '[' expr ']' '=' expr ';'
+    : '{' stmt* '}' #BlockStmt
+    | 'if' '(' expr ')' stmt 'else' stmt #IfStmt
+    | 'while' '(' expr ')' stmt #WhileStmt
+    | expr ';' #ExprStmt
+    | varDecl #VarDeclStmt
+    | value=ID '=' expr ';' #AssignStmt
+    | value=ID '[' expr ']' '=' expr ';' #ArrayAssignStmt
     ;
 
 varDecl

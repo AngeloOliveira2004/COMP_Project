@@ -13,7 +13,7 @@ public class Assignment extends AnalysisVisitor {
     private String currentMethod;
     @Override
     protected void buildVisitor() {
-        addVisit(Kind.STMT, this::visitAssignment);
+        addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
     }
 
@@ -27,12 +27,15 @@ public class Assignment extends AnalysisVisitor {
         Type assigneeType = getVariableType(assigneeName, symbolTable);
 
         JmmNode assignedExprNode = assign.getChildren().getFirst();
-        Type assignedType = getTypeFromExpression(assignedExprNode, symbolTable);
+        Type assignedType = getExpressionType(assignedExprNode, symbolTable);
+
+        //need to add for types that extend classes but test case is failing so hard to test atm
 
         // deals with passing imported types
         if(assigneeType == null || assignedType == null) {
             return null;
         }
+
 
         if(!assigneeType.equals(assignedType)) {
             addReport(Report.newError(
@@ -46,23 +49,33 @@ public class Assignment extends AnalysisVisitor {
         return null;
     }
 
-    private Type getTypeFromExpression(JmmNode expr, SymbolTable table) {
-        if (expr.getKind().equals(Kind.INTEGER_LITERAL.getNodeName())) {
+    private Type getExpressionType(JmmNode expr, SymbolTable table) {
+        if (expr.getKind().equals("IntegerLiteral")) {
             return new Type("int", false);
         }
-        if (expr.getKind().equals(Kind.BOOLEAN_LITERAL.getNodeName())) {
+        if (expr.getKind().equals(Kind.VAR_REF.name())) {
+            String varName = expr.get("name");
+            return getVariableType(varName, table);
+        }
+        if (expr.getKind().equals(Kind.BINARY_OP.name())) {
+            String operator = expr.get("op");
+            if (operator.equals("*") || operator.equals("/") || operator.equals("+") || operator.equals("-")) {
+                return new Type("int", false);
+            }
+        }
+        if (expr.getKind().equals(Kind.BOOLEAN_FALSE.name()) || expr.getKind().equals(Kind.BOOLEAN_TRUE.name())) {
             return new Type("boolean", false);
         }
-        if (expr.getKind().equals(Kind.STRING_LITERAL.getNodeName())) {
+        if (expr.getKind().equals(Kind.STRING_LITERAL.name())) {
             return new Type("String", false);
         }
-        if (expr.getKind().equals(Kind.CHAR_LITERAL.getNodeName())) {
+        if (expr.getKind().equals(Kind.CHAR_LITERAL.name())) {
             return new Type("char", false);
         }
-        if (expr.getKind().equals(Kind.VAR_REF.getNodeName())) {
-            String varName = expr.get("name");
-            return getVariableType(varName,table);
+        if (expr.getKind().startsWith("Logical")) {
+            return new Type("boolean", false);
         }
+
         return null;
     }
 
