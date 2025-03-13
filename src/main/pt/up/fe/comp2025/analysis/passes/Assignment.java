@@ -9,6 +9,8 @@ import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
+import java.util.List;
+
 public class Assignment extends AnalysisVisitor {
     private String currentMethod;
     @Override
@@ -63,7 +65,7 @@ public class Assignment extends AnalysisVisitor {
                 return new Type("int", false);
             }
         }
-        if (expr.getKind().equals(Kind.BOOLEAN_FALSE.name()) || expr.getKind().equals(Kind.BOOLEAN_TRUE.name())) {
+        if (expr.getKind().equals("BooleanFalse") || expr.getKind().equals("BooleanTrue")) {
             return new Type("boolean", false);
         }
         if (expr.getKind().equals(Kind.STRING_LITERAL.name())) {
@@ -74,6 +76,26 @@ public class Assignment extends AnalysisVisitor {
         }
         if (expr.getKind().startsWith("Logical")) {
             return new Type("boolean", false);
+        }
+        if (expr.getKind().equals("ArrayInit")) {
+            List<JmmNode> children = expr.getChildren();
+            Type childType = getExpressionType(children.get(0), table);
+            Type childTypecurr = null;
+            for(JmmNode child : children) {
+                childTypecurr = getExpressionType(child, table);
+                if (!childTypecurr.equals(childType)) {
+                    addReport(Report.newError(
+                            Stage.SEMANTIC,
+                            expr.getLine(),
+                            expr.getColumn(),
+                            "Invalid array assignment (mixed types).",
+                            null
+                    ));
+                    return null;
+                }
+            }
+            String name = childType.getName();
+            return new Type(name, true);
         }
 
         return null;
