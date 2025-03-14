@@ -96,21 +96,27 @@ public class MethodVerification extends AnalysisVisitor {
         String parentClass = table.getSuper();
 
         if (parentClass != null) {
-            return false; // Assume method exists in superclass
+            return true; // Assume method exists in superclass
         }
 
         // 3. If no superclass, check if the caller's class is imported
         JmmNode caller = node.getChild(0); // Get caller expression (before '.')
-        if (caller == null) {
-            addReport(Report.newError(
-                    Stage.SEMANTIC, node.getLine(), node.getColumn(),
-                    "Method '" + methodName + "' is called on an unknown object.",
-                    null
-            ));
-            return false;
+        var imports = table.getImports();
+
+        for(String importedClass : imports){
+            if(importedClass.equals(caller.get("name"))){
+                return true; // Assume method exists in imported class
+            }
         }
 
-        return true;
+
+        addReport(Report.newError(
+                Stage.SEMANTIC, node.getLine(), node.getColumn(),
+                "Method '" + methodName + "' is called on an unknown object.",
+                null
+        ));
+        return false;
+
     }
 
     private static Type getVariableType(String varName, SymbolTable table, String currentMethod) {
