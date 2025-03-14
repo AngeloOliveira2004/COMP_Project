@@ -34,7 +34,8 @@ public class JmmAnalysisImpl implements JmmAnalysis {
                 new ArrayAccess(),
                 new Assignment(),
                 new ConditionalExpr(),
-                new Static());
+                new Static(),
+                new MethodVerification());
     }
 
     @Override

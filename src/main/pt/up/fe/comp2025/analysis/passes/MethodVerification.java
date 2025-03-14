@@ -1,0 +1,142 @@
+package pt.up.fe.comp2025.analysis.passes;
+
+import pt.up.fe.comp.jmm.analysis.table.Symbol;
+import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.analysis.table.Type;
+import pt.up.fe.comp.jmm.ast.JmmNode;
+import pt.up.fe.comp.jmm.report.Report;
+import pt.up.fe.comp.jmm.report.Stage;
+import pt.up.fe.comp2025.analysis.AnalysisVisitor;
+import pt.up.fe.comp2025.ast.Kind;
+
+import java.util.Objects;
+
+public class MethodVerification extends AnalysisVisitor {
+
+    @Override
+    protected void buildVisitor() {
+        addVisit("MethodCall", this::visitMethodCall);
+    }
+
+    //Inside this method call we want to do the following:
+    //1. Check if the method being called has the type of arguments that match the method declaration (DONE)
+    //2. If the method being called accepts Varargs, it can accept both a variable number of args of the same type as an array or directly an array
+    //3. In case the method does not exist, verify if the class extends an imported class , if not report error , else assume the method exists in super class (DONE)
+    //4. If class is being imported assume the method exists in the imported class and the method exists with the return type and args being what it has on the call (DONE)
+    private Void visitMethodCall(JmmNode node, SymbolTable table){
+        //Get the method being called
+        String methodName = node.get("value");
+
+        //Get the parent method name , useful to get information about local parameters when trying to access the function later
+        // We need to assure that our parent method is not a return , if it is we must ascend another level in the AST to reach our method
+
+        JmmNode current = node.getParent(); // Start with the immediate parent
+
+        while (current != null && !current.getKind().equals("MethodDecl")) {
+            current = current.getParent(); // Move up one level in the AST and reach the method
+        }
+
+        String parentMethodName = current.get("name");
+
+
+         if(verifyMethodExistence(methodName, node, table)){ // Steps 3 and 4, done here in the check
+             var parametersMethod = table.getParameters(methodName);
+
+                //Get the arguments of the method call
+                var parametersCaller = node.getChildren().subList(1, node.getNumChildren());
+
+                //Check if the number of arguments is the same
+                if(parametersCaller.size() != parametersMethod.size()){
+                    addReport(Report.newError(
+                            Stage.SEMANTIC,
+                            node.getLine(),
+                            node.getColumn(),
+                            "Method " + methodName + " has " + parametersMethod.size() + " arguments, but " + parametersCaller.size() + " were provided.",
+                            null
+                    ));
+                }
+
+                //Check if the arguments have the same type
+                for(int i = 0; i < parametersCaller.size(); i++){ //Step 1, done here
+
+                    var parameterCaller = parametersCaller.get(i);
+                    var parameterCallerName = parameterCaller.get("name");
+                    var parameterCallerType = getVariableType(parameterCallerName, table, parentMethodName);
+                    var parameterMethod = parametersMethod.get(i);
+
+                    if(!parameterCallerType.getName().equals(parameterMethod.getName())){
+                        addReport(Report.newError(
+                                Stage.SEMANTIC,
+                                parameterCaller.getLine(),
+                                parameterCaller.getColumn(),
+                                "Method " + methodName + " expects argument of type " + parameterMethod.getName() + ", but " + parameterCallerType.getName() + " was provided.",
+                                null
+                        ));
+                    }
+                }
+
+
+
+         }
+
+        return null;
+    }
+
+
+    private boolean verifyMethodExistence(String methodName, JmmNode node, SymbolTable table) {
+
+        // 1. Check if the method is declared in the current class
+        for (String method : table.getMethods()) {
+            if (method.equals(methodName)) {
+                return true;
+            }
+        }
+
+        // 2. If the method does not exist, check if the class extends another class
+        String parentClass = table.getSuper();
+
+        if (parentClass != null) {
+            return false; // Assume method exists in superclass
+        }
+
+        // 3. If no superclass, check if the caller's class is imported
+        JmmNode caller = node.getChild(0); // Get caller expression (before '.')
+        if (caller == null) {
+            addReport(Report.newError(
+                    Stage.SEMANTIC, node.getLine(), node.getColumn(),
+                    "Method '" + methodName + "' is called on an unknown object.",
+                    null
+            ));
+            return false;
+        }
+
+        return true;
+    }
+
+    private static Type getVariableType(String varName, SymbolTable table, String currentMethod) {
+        // Check method parameters
+        for (Symbol param : table.getParameters(currentMethod)) {
+            if (param.getName().equals(varName)) {
+                return param.getType();
+            }
+        }
+
+        // Check local variables
+        for (Symbol varDecl : table.getLocalVariables(currentMethod)) {
+            if (varDecl.getName().equals(varName)) {
+                return varDecl.getType();
+            }
+        }
+
+        // Check class fields
+        for (Symbol field : table.getFields()) {
+            if (field.getName().equals(varName)) {
+                return field.getType();
+            }
+        }
+
+        return null;
+    }
+
+
+}
