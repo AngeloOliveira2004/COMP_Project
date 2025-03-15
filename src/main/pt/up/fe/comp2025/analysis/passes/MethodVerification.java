@@ -38,86 +38,105 @@ public class MethodVerification extends AnalysisVisitor {
 
         String parentMethodName = current.get("name");
 
+         if(verifyMethodExistence(methodName, node, table) == 1){
 
-         if(verifyMethodExistence(methodName, node, table)){ // Steps 3 and 4, done here in the check
+             //Method exists in current class
              var parametersMethod = table.getParameters(methodName);
 
-                //Get the arguments of the method call
-                var parametersCaller = node.getChildren().subList(1, node.getNumChildren());
+             //Get the arguments of the method call
+             var parametersCaller = node.getChildren().subList(1, node.getNumChildren());
 
-                var parametersMethodSize = parametersMethod == null ? 0 : parametersCaller.size();
+             var parametersMethodSize = parametersMethod == null ? 0 : parametersCaller.size();
 
-                //Check if the number of arguments is the same
-                if(parametersMethodSize != parametersCaller.size()){
-                    addReport(Report.newError(
-                            Stage.SEMANTIC,
-                            node.getLine(),
-                            node.getColumn(),
-                            "Method " + methodName + " has " + parametersMethodSize + " arguments, but " + parametersCaller.size() + " were provided.",
-                            null
-                    ));
-                }
+             //Check if the number of arguments is the same
+             if(parametersMethodSize != parametersCaller.size()){
+                 addReport(Report.newError(
+                         Stage.SEMANTIC,
+                         node.getLine(),
+                         node.getColumn(),
+                         "Method " + methodName + " has " + parametersMethodSize + " arguments, but " + parametersCaller.size() + " were provided.",
+                         null
+                 ));
+             }
 
-                //Check if the arguments have the same type
-                for(int i = 0; i < parametersCaller.size(); i++){ //Step 1, done here
+             //Check if the arguments have the same type
+             for(int i = 0; i < parametersCaller.size(); i++){ //Step 1, done here
 
-                    var parameterCaller = parametersCaller.get(i);
-                    var parameterCallerName = parameterCaller.get("name");
-                    var parameterCallerType = getVariableType(parameterCallerName, table, parentMethodName);
-                    var parameterMethod = parametersMethod.get(i);
+                 var parameterCaller = parametersCaller.get(i);
+                 var parameterCallerName = parameterCaller.get("name");
+                 var parameterCallerType = getVariableType(parameterCallerName, table, parentMethodName);
+                 var parameterMethod = parametersMethod.get(i);
 
-                    if(!parameterCallerType.getName().equals(parameterMethod.getName())){
-                        addReport(Report.newError(
-                                Stage.SEMANTIC,
-                                parameterCaller.getLine(),
-                                parameterCaller.getColumn(),
-                                "Method " + methodName + " expects argument of type " + parameterMethod.getName() + ", but " + parameterCallerType.getName() + " was provided.",
-                                null
-                        ));
-                    }
-                }
-
-
-
+                 if(!parameterCallerType.getName().equals(parameterMethod.getName())){
+                     addReport(Report.newError(
+                             Stage.SEMANTIC,
+                             parameterCaller.getLine(),
+                             parameterCaller.getColumn(),
+                             "Method " + methodName + " expects argument of type " + parameterMethod.getName() + ", but " + parameterCallerType.getName() + " was provided.",
+                             null
+                     ));
+                 }
+             }
          }
 
         return null;
     }
 
 
-    private boolean verifyMethodExistence(String methodName, JmmNode node, SymbolTable table) {
+    private int verifyMethodExistence(String methodName, JmmNode node, SymbolTable table) {
+        // We must verify if the method is "this", "className" or the "return function that gives the className object"
+        // This must be useful to ask the teacher since if the return method of a call returns an object of that type, it can be called by that method
+
+        JmmNode caller = node.getChild(0); // Get caller expression (before '.')
 
         // 1. Check if the method is declared in the current class
         for (String method : table.getMethods()) {
             if (method.equals(methodName)) {
-                return true;
+                return 1;
             }
         }
 
         // 2. If the method does not exist, check if the class extends another class
         String parentClass = table.getSuper();
 
-        if (parentClass != null) {
-            return true; // Assume method exists in superclass
+        if (!parentClass.equals("None")) {
+            return 2; // Assume method exists in superclass
         }
 
         // 3. If no superclass, check if the caller's class is imported
-        JmmNode caller = node.getChild(0); // Get caller expression (before '.')
         var imports = table.getImports();
 
-        for(String importedClass : imports){
-            if(importedClass.equals(caller.get("name"))){
-                return true; // Assume method exists in imported class
-            }
+        JmmNode current = node.getParent(); // Start with the immediate parent
+
+        if (current == null) return 0;
+
+        while (current != null && !current.getKind().equals("MethodDecl")) {
+            current = current.getParent(); // Move up one level in the AST and reach the method
         }
 
+        if (current == null || !current.hasAttribute("name")) return 0;
+
+        Type callerType = getVariableType(caller.get("name"), table, current.get("name"));
+
+
+        for (String importedClass : imports) {
+            String[] elements = importedClass.replaceAll("[\\[\\]]", "").split(",\\s*"); // Remove brackets and split
+
+            String lastElement = elements[elements.length - 1];
+
+            assert callerType != null;
+            if (lastElement.equals(callerType.getName())) {
+                return 3;
+            }
+        }
 
         addReport(Report.newError(
                 Stage.SEMANTIC, node.getLine(), node.getColumn(),
                 "Method '" + methodName + "' is called on an unknown object.",
                 null
         ));
-        return false;
+
+        return 0;
 
     }
 

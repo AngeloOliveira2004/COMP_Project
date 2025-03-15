@@ -1,4 +1,4 @@
-import A;
+import C;
 
 class AssumeArguments {
 
@@ -7,10 +7,10 @@ class AssumeArguments {
     }
 
     public int bar() {
-        A a;
+        C a;
         boolean b;
 
-        a = new A();
+        a = new C();
         b = true;
 
         return a.foo(b);
