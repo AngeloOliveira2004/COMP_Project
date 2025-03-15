@@ -24,6 +24,9 @@ public class Assignment extends AnalysisVisitor {
         return null;
     }
 
+    //In this visitor we need to add the following logic:
+    //1. Check if the variable being assigned has the same type as the expression being assigned to it, must add extra verification in case is an array
+    //2. If the variable is an object, check if the object being assigned is a subclass of the object being assigned to it
     private Void visitAssignment(JmmNode assign, SymbolTable symbolTable) {
         String assigneeName = assign.get("value");
         Type assigneeType = getVariableType(assigneeName, symbolTable);
@@ -52,6 +55,23 @@ public class Assignment extends AnalysisVisitor {
     }
 
     private Type getExpressionType(JmmNode expr, SymbolTable table) {
+
+        // In this we need to get the type of the variable , so we can return it and also verify objects
+        /*
+
+        if(expr.getKind().equals("NewObject")) {
+            JmmNode current = expr.getParent(); // Start with the immediate parent
+
+            if (current == null) return new Type("None",false);
+
+            while (current != null && !current.getKind().equals("ClassStmt")) {
+                current = current.getParent(); // Move up one level in the AST and reach the method
+            }
+
+            return new Type(current.get("name"), false);
+        }
+        */
+
         if (expr.getKind().equals("IntegerLiteral")) {
             return new Type("int", false);
         }
