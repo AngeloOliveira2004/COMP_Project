@@ -45,13 +45,15 @@ public class MethodVerification extends AnalysisVisitor {
                 //Get the arguments of the method call
                 var parametersCaller = node.getChildren().subList(1, node.getNumChildren());
 
+                var parametersMethodSize = parametersMethod == null ? 0 : parametersCaller.size();
+
                 //Check if the number of arguments is the same
-                if(parametersCaller.size() != parametersMethod.size()){
+                if(parametersMethodSize != parametersCaller.size()){
                     addReport(Report.newError(
                             Stage.SEMANTIC,
                             node.getLine(),
                             node.getColumn(),
-                            "Method " + methodName + " has " + parametersMethod.size() + " arguments, but " + parametersCaller.size() + " were provided.",
+                            "Method " + methodName + " has " + parametersMethodSize + " arguments, but " + parametersCaller.size() + " were provided.",
                             null
                     ));
                 }
