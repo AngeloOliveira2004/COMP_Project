@@ -57,6 +57,9 @@ public class Assignment extends AnalysisVisitor {
     private Type getExpressionType(JmmNode expr, SymbolTable table) {
 
         // In this we need to get the type of the variable , so we can return it and also verify objects
+        // Probably better to add a more robust check on visit Assignment function
+        // Also need to add the check for the array type , this is commented for now
+
         /*
 
         if(expr.getKind().equals("NewObject")) {
