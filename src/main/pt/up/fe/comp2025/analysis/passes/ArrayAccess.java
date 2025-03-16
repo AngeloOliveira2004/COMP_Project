@@ -35,8 +35,11 @@ public class ArrayAccess extends AnalysisVisitor {
         String kind = arrayNode.getKind();
         Type varType = getVariableType(varName, symbolTable);
 
-        if(Objects.requireNonNull(varType).get("vararg").equals("true")) {
-            return null;
+        assert varType != null;
+        if(!varType.getAttributes().isEmpty()) {
+            if(varType.get("vararg").equals("true")){
+                return null;
+            }
         }
 
         if(!kind.equals("VarRef") || !Objects.requireNonNull(getVariableType(varName, symbolTable)).isArray()){

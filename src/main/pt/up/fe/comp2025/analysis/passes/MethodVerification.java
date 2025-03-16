@@ -9,6 +9,7 @@ import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
+import java.util.List;
 import java.util.Objects;
 
 public class MethodVerification extends AnalysisVisitor {
@@ -65,16 +66,24 @@ public class MethodVerification extends AnalysisVisitor {
                  var parameterCaller = parametersCaller.get(i);
                  var parameterCallerName = parameterCaller.get("name");
                  var parameterCallerType = getVariableType(parameterCallerName, table, parentMethodName);
+                 assert parametersMethod != null;
                  var parameterMethod = parametersMethod.get(i);
 
-                 if(!parameterCallerType.getName().equals(parameterMethod.getName())){
-                     addReport(Report.newError(
-                             Stage.SEMANTIC,
-                             parameterCaller.getLine(),
-                             parameterCaller.getColumn(),
-                             "Method " + methodName + " expects argument of type " + parameterMethod.getName() + ", but " + parameterCallerType.getName() + " was provided.",
-                             null
-                     ));
+                 var isVarArg = Objects.requireNonNull(parameterMethod).getType().get("vararg").equals("true");
+
+                 if (isVarArg){
+                     varArgMethodVerification(parametersCaller , table);
+                     break;
+                 }else{
+                     if(!Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getName())){
+                         addReport(Report.newError(
+                                 Stage.SEMANTIC,
+                                 parameterCaller.getLine(),
+                                 parameterCaller.getColumn(),
+                                 "Method " + methodName + " expects argument of type " + parameterMethod.getName() + ", but " + parameterCallerType.getName() + " was provided.",
+                                 null
+                         ));
+                     }
                  }
              }
          }
@@ -163,6 +172,20 @@ public class MethodVerification extends AnalysisVisitor {
         }
 
         return null;
+    }
+
+    private void varArgMethodVerification(List<JmmNode> node, SymbolTable table) {
+
+        for (JmmNode current : node) {
+            if(!current.getKind().equals("IntegerLiteral")){
+                addReport(Report.newError(
+                        Stage.SEMANTIC, current.getLine(), current.getColumn(),
+                        "VarArg argument must be of type Integer.",
+                        null
+                ));
+            }
+        }
+
     }
 
 
