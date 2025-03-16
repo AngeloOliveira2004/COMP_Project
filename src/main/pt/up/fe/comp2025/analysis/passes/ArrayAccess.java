@@ -9,6 +9,8 @@ import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
+import java.util.Objects;
+
 /**
  * Checks if array access is done over an array and if access index is integer
  */
@@ -32,8 +34,7 @@ public class ArrayAccess extends AnalysisVisitor {
         String kind = arrayNode.getKind();
         Type varType = getVariableType(varName, symbolTable);
 
-
-        if(!kind.equals("VarRef") || !getVariableType(varName, symbolTable).isArray()){
+        if(!kind.equals("VarRef") || !Objects.requireNonNull(getVariableType(varName, symbolTable)).isArray()){
             addReport(Report.newError(
                     Stage.SEMANTIC,
                     arrayAccess.getLine(),

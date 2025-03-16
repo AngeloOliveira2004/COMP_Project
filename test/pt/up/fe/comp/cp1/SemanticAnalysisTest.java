@@ -137,6 +137,13 @@ public class SemanticAnalysisTest {
     }
 
     @Test
+    public void multipleAdittion(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/semanticanalysis/MultipleAdittion.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
     public void varargs() {
         var result = TestUtils
                 .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/semanticanalysis/Varargs.jmm"));

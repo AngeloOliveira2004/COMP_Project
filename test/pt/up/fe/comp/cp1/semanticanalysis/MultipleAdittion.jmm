@@ -1,0 +1,12 @@
+class IntAddition{
+
+    public static void main(String[] args) {
+
+    }
+
+    public int foo() {
+        int a = 1+1+1+1+1+1;
+
+        return a;
+    }
+}

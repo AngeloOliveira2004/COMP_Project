@@ -31,11 +31,13 @@ public class JmmAnalysisImpl implements JmmAnalysis {
                 new UndeclaredVariable(),
                 new OperationType(),
                 new ArrayArithmetic(),
+                new VarArgs(),
                 new ArrayAccess(),
                 new Assignment(),
                 new ConditionalExpr(),
                 new Static(),
-                new MethodVerification());
+                new MethodVerification()
+        );
     }
 
     @Override
