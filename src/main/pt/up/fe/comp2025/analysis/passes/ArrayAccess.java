@@ -33,14 +33,6 @@ public class ArrayAccess extends AnalysisVisitor {
         JmmNode indexNode = arrayAccess.getChildren().get(1);  // index expression
         String varName = arrayNode.get("name");
         String kind = arrayNode.getKind();
-        Type varType = getVariableType(varName, symbolTable);
-
-        assert varType != null;
-        if(!varType.getAttributes().isEmpty()) {
-            if(varType.get("vararg").equals("true")){
-                return null;
-            }
-        }
 
         if(!kind.equals("VarRef") || !Objects.requireNonNull(getVariableType(varName, symbolTable)).isArray()){
             addReport(Report.newError(
@@ -68,7 +60,7 @@ public class ArrayAccess extends AnalysisVisitor {
     }
 
     private Type getExpressionType(JmmNode expr, SymbolTable table) {
-        if (expr.getKind().equals(Kind.INTEGER_LITERAL.name())) {
+        if (expr.getKind().equals(Kind.INTEGER_LITERAL.name()) || expr.getKind().equals("IntegerLiteral")) {
             return new Type("int", false);
         }
         if (expr.getKind().equals(Kind.VAR_REF.name())) {
