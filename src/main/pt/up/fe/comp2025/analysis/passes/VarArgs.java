@@ -15,7 +15,19 @@ public class VarArgs extends AnalysisVisitor {
 
     private Void visitVarArg(JmmNode varArg, SymbolTable symbolTable) {
 
+        var varArgType = varArg.get("value");
 
+        if (varArgType.equals("int")) {
+            return null;
+        } else {
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    varArg.getLine(),
+                    varArg.getColumn(),
+                    "VarArgs can only be used with ints",
+                    null
+            ));
+        }
 
         return null;
     }

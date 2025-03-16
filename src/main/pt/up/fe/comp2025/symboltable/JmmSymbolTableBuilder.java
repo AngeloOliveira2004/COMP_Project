@@ -86,10 +86,11 @@ public class JmmSymbolTableBuilder {
                     var paramType = param.getChildren(TYPE).getFirst();
                     var typeName = paramType.get("value");
                     var isArray = paramType.get("array").equals("true");
+                    var isVararg = paramType.get("vararg").equals("true");
 
                     var type = new Type(typeName, isArray);
 
-                    type.put("vararg", param.getKind().equals("Vararg")? "true" : "false");
+                    type.put("vararg", isVararg ? "true" : "false");
 
                     symbolList.add(new Symbol(type, paramName));
 

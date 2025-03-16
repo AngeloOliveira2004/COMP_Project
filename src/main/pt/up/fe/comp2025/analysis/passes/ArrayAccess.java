@@ -9,6 +9,7 @@ import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
+import java.util.HashMap;
 import java.util.Objects;
 
 /**
@@ -33,6 +34,10 @@ public class ArrayAccess extends AnalysisVisitor {
         String varName = arrayNode.get("name");
         String kind = arrayNode.getKind();
         Type varType = getVariableType(varName, symbolTable);
+
+        if(Objects.requireNonNull(varType).get("vararg").equals("true")) {
+            return null;
+        }
 
         if(!kind.equals("VarRef") || !Objects.requireNonNull(getVariableType(varName, symbolTable)).isArray()){
             addReport(Report.newError(

@@ -50,9 +50,9 @@ returnStmt
     : 'return' expr ';'
     ;
 
-type locals[boolean array=false]
+type locals[boolean array=false , boolean vararg=false]
     : value='int' '[' ']' {$array=true;} #IntArray
-    | value='int' '...' #Vararg
+    | value='int' '...' {$vararg=true;$array=true;} #Vararg
     | value='boolean' #Boolean
     | value='int' #Integer
     | value='String' #String
