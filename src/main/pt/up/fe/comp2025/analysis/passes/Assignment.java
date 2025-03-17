@@ -10,6 +10,7 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
 import java.util.List;
+import java.util.Objects;
 
 public class Assignment extends AnalysisVisitor {
     private String currentMethod;
@@ -34,23 +35,25 @@ public class Assignment extends AnalysisVisitor {
         JmmNode assignedExprNode = assign.getChildren().getFirst();
         Type assignedType = getExpressionType(assignedExprNode, symbolTable);
 
-        //need to add for types that extend classes but test case is failing so hard to test atm
-
-        // deals with passing imported types
         if(assigneeType == null || assignedType == null) {
             return null;
         }
 
+        if(assignedType.getName().equals("NewObject")) {
+            treatDifferentAssigneTypes(assign , symbolTable);
+        }else{
 
-        if(!assigneeType.equals(assignedType)) {
-            addReport(Report.newError(
-                    Stage.SEMANTIC,
-                    assign.getLine(),
-                    assign.getColumn(),
-                    "Invalid operation: Variable '" + assigneeName + "' with type '" + assigneeType + "' cannot be assigned value of type '" + assignedType + "'.",
-                    null
-            ));
+            if(!assigneeType.equals(assignedType)) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        assign.getLine(),
+                        assign.getColumn(),
+                        "Invalid operation: Variable '" + assigneeName + "' with type '" + assigneeType + "' cannot be assigned value of type '" + assignedType + "'.",
+                        null
+                ));
+            }
         }
+
         return null;
     }
 
@@ -59,21 +62,10 @@ public class Assignment extends AnalysisVisitor {
         // In this we need to get the type of the variable , so we can return it and also verify objects
         // Probably better to add a more robust check on visit Assignment function
         // Also need to add the check for the array type , this is commented for now
-
-        /*
-
         if(expr.getKind().equals("NewObject")) {
-            JmmNode current = expr.getParent(); // Start with the immediate parent
-
-            if (current == null) return new Type("None",false);
-
-            while (current != null && !current.getKind().equals("ClassStmt")) {
-                current = current.getParent(); // Move up one level in the AST and reach the method
-            }
-
-            return new Type(current.get("name"), false);
+            return new Type("NewObject", false);
         }
-        */
+
 
         if (expr.getKind().equals("IntegerLiteral")) {
             return new Type("int", false);
@@ -143,6 +135,60 @@ public class Assignment extends AnalysisVisitor {
         for (Symbol field : table.getFields()) {
             if (field.getName().equals(varName)) {
                 return field.getType();
+            }
+        }
+
+        return null;
+    }
+
+    private Void treatDifferentAssigneTypes(JmmNode assign, SymbolTable symbolTable) {
+        String assigneeName = assign.get("value");
+        Type assigneeType = getVariableType(assigneeName, symbolTable);
+
+        String functionName = assign.getParent().get("name");
+        Type assignedVarType = new Type(assign.getChildren().getFirst().get("name") , false);
+        String declaredVarType = getDeclareVarType(symbolTable , assigneeName , functionName);
+        if(declaredVarType == null) {
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    assign.getLine(),
+                    assign.getColumn(),
+                    "Null assigned type on vairable" +  assigneeName,
+                    null
+            ));
+        }
+
+        Type parentAssignedType = null;
+
+        if(Objects.equals(declaredVarType, assignedVarType.getName())) {
+            return null;
+        }else{
+
+            String superClass = symbolTable.getSuper();
+
+            if(superClass != null && superClass.equals(declaredVarType)) {
+                return null;
+            }
+
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    assign.getLine(),
+                    assign.getColumn(),
+                    "Invalid operation: Variable '" + assigneeName + "' with type '" + assigneeType + "' cannot be assigned value of type '" + assignedVarType.getName() + "'.",
+                    null
+            ));
+        }
+
+        return null;
+    }
+
+    private String getDeclareVarType(SymbolTable symbolTable ,  String assignmentName , String functionName) {
+
+        List<Symbol> values = symbolTable.getLocalVariables(functionName);
+
+        for(Symbol value : values) {
+            if(value.getName().equals(assignmentName)) {
+                return value.getType().getName();
             }
         }
 

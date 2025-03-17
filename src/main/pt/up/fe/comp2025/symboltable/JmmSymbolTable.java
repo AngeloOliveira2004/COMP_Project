@@ -66,7 +66,6 @@ public class JmmSymbolTable extends AJmmSymbolTable {
         return methods;
     }
 
-
     @Override
     public Type getReturnType(String methodSignature) {
         return returnTypes.get(methodSignature);
@@ -86,6 +85,4 @@ public class JmmSymbolTable extends AJmmSymbolTable {
     public String toString() {
         return print();
     }
-
-
 }
