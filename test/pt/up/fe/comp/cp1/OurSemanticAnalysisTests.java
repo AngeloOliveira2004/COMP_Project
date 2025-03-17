@@ -81,7 +81,7 @@ public class OurSemanticAnalysisTests {
     @Test
     public void booleanExpressionsOnIf1() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanExpressionsOnIf1.jmm"));
-        TestUtils.noErrors(result);
+        TestUtils.mustFail(result);
     }
 
     @Test
