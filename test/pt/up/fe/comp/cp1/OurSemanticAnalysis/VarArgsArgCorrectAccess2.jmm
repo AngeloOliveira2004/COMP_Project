@@ -1,0 +1,14 @@
+class VarArgsArgCorrectAccess {
+
+    public int foo() {
+        int a;
+        boolean b;
+        b = false;
+        a = this.varargs(1 , 10, 20, 30);
+        return a;
+    }
+
+    public int varargs(int b, int... a) {
+        return a[1];
+    }
+}

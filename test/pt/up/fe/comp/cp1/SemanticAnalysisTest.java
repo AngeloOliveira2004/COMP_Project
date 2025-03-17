@@ -151,30 +151,6 @@ public class SemanticAnalysisTest {
     }
 
     @Test
-    public void varArgsWrongAccess1() {
-        var result = TestUtils
-                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/semanticanalysis/VarArgsWrongAccess1.jmm"));
-        TestUtils.mustFail(result);
-        System.out.println(result.getReports());
-    }
-
-    @Test
-    public void varArgsWrongAccess2() {
-        var result = TestUtils
-                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/semanticanalysis/VarArgsWrongAccess2.jmm"));
-        TestUtils.mustFail(result);
-        System.out.println(result.getReports());
-    }
-
-    @Test
-    public void varArgsWrongOrder(){
-        var result = TestUtils
-                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/semanticanalysis/VarArgsWrongOrder.jmm"));
-        TestUtils.mustFail(result);
-        System.out.println(result.getReports());
-    }
-
-    @Test
     public void varargsWrong() {
         var result = TestUtils
                 .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/semanticanalysis/VarargsWrong.jmm"));

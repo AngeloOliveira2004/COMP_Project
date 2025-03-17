@@ -1,0 +1,12 @@
+class NonBooleanExpressionsOnIf {
+
+    public int foo() {
+       if((2==3)){
+           return 0;
+       }
+
+
+       return 0;
+    }
+
+}

@@ -1,0 +1,17 @@
+class NonBooleanExpressionsOnIf {
+
+    public int foo() {
+
+        boolean b;
+
+        b = true;
+
+       if(b){
+           return 0;
+       }
+
+
+       return 0;
+    }
+
+}

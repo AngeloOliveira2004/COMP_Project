@@ -1,0 +1,12 @@
+import B;
+
+class A extends B{
+
+    public int foo() {
+        B b;
+
+        b = this;
+
+        return 0;
+    }
+}
