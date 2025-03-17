@@ -219,7 +219,6 @@ public class Assignment extends AnalysisVisitor {
                     "Invalid operation: Variable '" + assigneeName + "' with type '" + assigneeType + "' cannot be assigned value of type '" + assignedClassName + "'.",
                     null
             ));
-
         }
 
         return null;
