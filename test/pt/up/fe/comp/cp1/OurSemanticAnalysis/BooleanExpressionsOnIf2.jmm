@@ -1,3 +1,6 @@
+import A;
+import B;
+
 class NonBooleanExpressionsOnIf {
 
     public int foo() {
@@ -6,10 +9,13 @@ class NonBooleanExpressionsOnIf {
 
         b = true;
 
-       if(b){
-           return 0;
-       }
+        A a;
 
+       if(b){
+           a = new A();
+       }else{
+           a = new B();
+       }
 
        return 0;
     }

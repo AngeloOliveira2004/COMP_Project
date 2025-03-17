@@ -1,8 +1,16 @@
+import A;
+import B;
+
 class NonBooleanExpressionsOnIf {
 
     public int foo() {
+
+       A a;
+
        if((2==3)){
-           return 0;
+           a = new A();
+       }else{
+        a = new B();
        }
 
 

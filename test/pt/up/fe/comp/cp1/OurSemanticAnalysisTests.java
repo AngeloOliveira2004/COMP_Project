@@ -37,12 +37,6 @@ public class OurSemanticAnalysisTests {
     }
 
     @Test
-    public void varArgsArgAccess() {
-        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgsArgCorrectAccess1.jmm"));
-        TestUtils.noErrors(result);
-    }
-
-    @Test
     public void varArgsArgAccess1() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgsArgCorrectAccess1.jmm"));
         TestUtils.noErrors(result);
