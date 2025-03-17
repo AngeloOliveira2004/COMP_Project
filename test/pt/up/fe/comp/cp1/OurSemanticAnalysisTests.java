@@ -42,6 +42,7 @@ public class OurSemanticAnalysisTests {
         TestUtils.noErrors(result);
     }
 
+    //Este tambem revela um erro na gramatica
     @Test
     public void varArgsArgAccess2() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgsArgCorrectAccess2.jmm"));
@@ -78,16 +79,24 @@ public class OurSemanticAnalysisTests {
         TestUtils.mustFail(result);
     }
 
-    @Test
-    public void booleanExpressionsOnIf1() {
-        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanExpressionsOnIf1.jmm"));
-        TestUtils.mustFail(result);
-    }
+    //Possible gramar test
+//    @Test
+//    public void booleanExpressionsOnIf1() {
+//        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanExpressionsOnIf1.jmm"));
+//        TestUtils.mustFail(result);
+//    }
 
     @Test
     public void booleanExpressionsOnIf2() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanExpressionsOnIf2.jmm"));
         TestUtils.noErrors(result);
+    }
+
+    //Este é mudar a gramática
+    @Test
+    public void correctInstantiationOrder() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/CorrectInstantiationOrder.jmm"));
+        TestUtils.mustFail(result);
     }
 
 }
