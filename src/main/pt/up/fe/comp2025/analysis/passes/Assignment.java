@@ -14,6 +14,7 @@ import java.util.Objects;
 
 public class Assignment extends AnalysisVisitor {
     private String currentMethod;
+
     @Override
     protected void buildVisitor() {
         addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
@@ -29,8 +30,17 @@ public class Assignment extends AnalysisVisitor {
     //1. Check if the variable being assigned has the same type as the expression being assigned to it, must add extra verification in case is an array
     //2. If the variable is an object, check if the object being assigned is a subclass of the object being assigned to it
     private Void visitAssignment(JmmNode assign, SymbolTable symbolTable) {
+
         String assigneeName = assign.get("value");
         Type assigneeType = getVariableType(assigneeName, symbolTable);
+
+        JmmNode expressionNode = assign.getChildren().getFirst();
+
+        if(expressionNode.getKind().equals("VarRef")){
+            if(treatVariablesAssignements(assign , symbolTable , expressionNode.get("name")) == null){
+                return null;
+            }
+        }
 
         JmmNode assignedExprNode = assign.getChildren().getFirst();
         Type assignedType = getExpressionType(assignedExprNode, symbolTable);
@@ -65,7 +75,6 @@ public class Assignment extends AnalysisVisitor {
         if(expr.getKind().equals("NewObject")) {
             return new Type("NewObject", false);
         }
-
 
         if (expr.getKind().equals("IntegerLiteral")) {
             return new Type("int", false);
@@ -148,6 +157,7 @@ public class Assignment extends AnalysisVisitor {
         String functionName = assign.getParent().get("name");
         Type assignedVarType = new Type(assign.getChildren().getFirst().get("name") , false);
         String declaredVarType = getDeclareVarType(symbolTable , assigneeName , functionName);
+
         if(declaredVarType == null) {
             addReport(Report.newError(
                     Stage.SEMANTIC,
@@ -158,7 +168,6 @@ public class Assignment extends AnalysisVisitor {
             ));
         }
 
-        Type parentAssignedType = null;
 
         if(Objects.equals(declaredVarType, assignedVarType.getName())) {
             return null;
@@ -182,17 +191,59 @@ public class Assignment extends AnalysisVisitor {
         return null;
     }
 
+    private Void treatVariablesAssignements(JmmNode assign, SymbolTable symbolTable , String assignedVarName) {
+
+        String assigneeName = assign.get("value");
+        String functionName = assign.getParent().get("name");
+        Type assigneeType = getVariableType(assigneeName, symbolTable);
+
+        JmmNode expressionNode = assign.getChildren().getFirst();
+
+        String assigned_assignee_VarName = getDeclareVarType(symbolTable , assigneeName , functionName);
+        String assignedClassName = getDeclareVarType(symbolTable , assignedVarName , functionName);
+
+        if (Objects.equals(assigned_assignee_VarName, assignedClassName)) {
+            return null;
+        }else{
+
+            String superClass = symbolTable.getSuper();
+
+            if(superClass != null && superClass.equals(assignedClassName)) {
+                return null;
+            }
+
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    assign.getLine(),
+                    assign.getColumn(),
+                    "Invalid operation: Variable '" + assigneeName + "' with type '" + assigneeType + "' cannot be assigned value of type '" + assignedClassName + "'.",
+                    null
+            ));
+
+        }
+
+        return null;
+    }
+
     private String getDeclareVarType(SymbolTable symbolTable ,  String assignmentName , String functionName) {
 
         List<Symbol> values = symbolTable.getLocalVariables(functionName);
 
         for(Symbol value : values) {
             if(value.getName().equals(assignmentName)) {
+                var a = value.getType().getName();
                 return value.getType().getName();
             }
         }
 
         return null;
+    }
+
+    private boolean doesClassExtendX(String className , String X , SymbolTable symbolTable){
+
+
+
+        return true;
     }
 
 
