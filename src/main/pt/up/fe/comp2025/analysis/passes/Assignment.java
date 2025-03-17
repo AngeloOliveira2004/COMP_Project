@@ -11,6 +11,7 @@ import pt.up.fe.comp2025.ast.Kind;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class Assignment extends AnalysisVisitor {
     private String currentMethod;
@@ -37,9 +38,7 @@ public class Assignment extends AnalysisVisitor {
         JmmNode expressionNode = assign.getChildren().getFirst();
 
         if(expressionNode.getKind().equals("VarRef")){
-            if(treatVariablesAssignements(assign , symbolTable , expressionNode.get("name")) == null){
-                return null;
-            }
+            treatVariablesAssignements(assign, symbolTable, expressionNode.get("name"));
         }
 
         JmmNode assignedExprNode = assign.getChildren().getFirst();
@@ -212,6 +211,10 @@ public class Assignment extends AnalysisVisitor {
                 return null;
             }
 
+            if(doesClassExtendX(assignedClassName , assigned_assignee_VarName , symbolTable) || areBothImports(assignedClassName , assigned_assignee_VarName , symbolTable)) {
+                return null;
+            }
+
             addReport(Report.newError(
                     Stage.SEMANTIC,
                     assign.getLine(),
@@ -239,10 +242,14 @@ public class Assignment extends AnalysisVisitor {
     }
 
     private boolean doesClassExtendX(String className , String X , SymbolTable symbolTable){
+        return symbolTable.getSuper().equals(X) && symbolTable.getClassName().equals(className);
+    }
 
+    private boolean areBothImports(String className , String X , SymbolTable symbolTable){
 
+        List<String> imports = symbolTable.getImports();
 
-        return true;
+        return imports.contains("[" + className + "]") && imports.contains("[" + X + "]");
     }
 
 
