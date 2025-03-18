@@ -16,24 +16,28 @@ public class OurSemanticAnalysisTests {
     public void varArgsWrongAccess1() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgsWrongAccess1.jmm"));
         TestUtils.mustFail(result);
+        System.out.println(result.getReports());
     }
 
     @Test
     public void varArgsWrongAccess2() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgsWrongAccess2.jmm"));
         TestUtils.mustFail(result);
+        System.out.println(result.getReports());
     }
 
     @Test
     public void varArgsWrongOrder() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgsWrongOrder.jmm"));
         TestUtils.mustFail(result);
+        System.out.println(result.getReports());
     }
 
     @Test
     public void multipleClassImportsWrongSyntax() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/MultipleClassImportsWrongSyntax.jmm"));
         TestUtils.mustFail(result);
+        System.out.println(result.getReports());
     }
 
     @Test
@@ -64,12 +68,14 @@ public class OurSemanticAnalysisTests {
     public void wrongThisInstantiation1() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/WrongThisInstantiation1.jmm"));
         TestUtils.mustFail(result);
+        System.out.println(result.getReports());
     }
 
     @Test
     public void nonBooleanExpressionsOnIf() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NonBooleanExpressionsOnIf.jmm"));
         TestUtils.mustFail(result);
+        System.out.println(result.getReports());
     }
 
 
@@ -90,6 +96,14 @@ public class OurSemanticAnalysisTests {
     public void wrongInstantiationOrder() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/WrongInstantiationOrder.jmm"));
         TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+
+    @Test
+    public void nonExistantImportExtends() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NonExistantImportExtends.jmm"));
+        TestUtils.noErrors(result);
     }
 
 }

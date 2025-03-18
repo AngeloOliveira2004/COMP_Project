@@ -248,10 +248,6 @@ public class Assignment extends AnalysisVisitor {
             return null; // Compatible through inheritance
         }
 
-        if (Objects.equals(superClassName, sourceClassName) && isImport(targetClassName , symbolTable)) {
-            return null;
-        }
-
         // Report type error if incompatible
         reportTypeError(
                 assignNode,

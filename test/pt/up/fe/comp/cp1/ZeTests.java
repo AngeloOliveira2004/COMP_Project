@@ -69,7 +69,7 @@ public class ZeTests {
     public void ObjectAssignment5() {
         var result = TestUtils
                 .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/zeTests/ObjectAssignment5.jmm"));
-        TestUtils.noErrors(result);
+        TestUtils.mustFail(result);
     }
 
     @Test
