@@ -7,8 +7,37 @@ class NonBooleanExpressionsOnIf {
 
        A a;
 
-       if((2==3)){
-           a = new A();
+       if(true){
+           if(true){
+                if(true){
+
+                       if(true){
+
+                            if(true){
+
+                                    if(true){
+                                            if(true){
+                                                A = new A();
+                                            }else{
+                                            a = new B();
+                                            }
+                                    }else{
+                                        a = new B();
+                                    }
+                            }else{
+                                a = new B();
+                            }
+                       }else{
+                        a = new B();
+                       }
+                }else
+
+                {
+                    a = new B();
+                }
+           }else{
+           a = new B();
+           }
        }else{
         a = new B();
        }

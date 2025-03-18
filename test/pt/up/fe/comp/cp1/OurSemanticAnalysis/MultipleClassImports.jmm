@@ -15,7 +15,7 @@ class VarargsWrong {
         return a;
     }
 
-    public int varargs(int... a) {
+    public int varargs(int... f) {
         A a;
                 B b;
 

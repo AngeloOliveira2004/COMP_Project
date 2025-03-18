@@ -11,63 +11,95 @@ import pt.up.fe.comp2025.ast.Kind;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
+/**
+ * Semantic analysis visitor responsible for type checking assignments.
+ * Ensures type compatibility between variables and assigned expressions.
+ */
 public class Assignment extends AnalysisVisitor {
-    private String currentMethod;
+    /** Tracks the current method being analyzed for proper variable scope resolution */
+    private String currentMethodName;
 
+    /**
+     * Registers node visitors for assignment statements and method declarations.
+     */
     @Override
     protected void buildVisitor() {
-        addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
-        addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
+        addVisit(Kind.ASSIGN_STMT, this::validateAssignment);
+        addVisit(Kind.METHOD_DECL, this::trackCurrentMethod);
     }
 
-    private Void visitMethodDecl(JmmNode method, SymbolTable symbolTable) {
-        currentMethod = method.get("name");
+    /**
+     * Updates the current method context as we traverse the AST.
+     *
+     * @param methodNode The method declaration node
+     * @param symbolTable The program's symbol table
+     * @return null (void equivalent in visitor pattern)
+     */
+    private Void trackCurrentMethod(JmmNode methodNode, SymbolTable symbolTable) {
+        currentMethodName = methodNode.get("name");
         return null;
     }
 
-    //In this visitor we need to add the following logic:
-    //1. Check if the variable being assigned has the same type as the expression being assigned to it, must add extra verification in case is an array
-    //2. If the variable is an object, check if the object being assigned is a subclass of the object being assigned to it
-    private Void visitAssignment(JmmNode assign, SymbolTable symbolTable) {
+    /**
+     * Validates type compatibility in assignment operations.
+     * Performs the following checks:
+     * 1. Variable-to-variable assignment compatibility
+     * 2. Type compatibility between target variable and assigned expression
+     * 3. Special handling for object assignments and inheritance relationships
+     *
+     * @param assignNode The assignment statement node
+     * @param symbolTable The program's symbol table
+     * @return null (void equivalent in visitor pattern)
+     */
+    private Void validateAssignment(JmmNode assignNode, SymbolTable symbolTable) {
+        // Get the target variable information
+        String targetVarName = assignNode.get("value");
+        Type targetVarType = lookupVariableType(targetVarName, symbolTable);
 
-        String assigneeName = assign.get("value");
-        Type assigneeType = getVariableType(assigneeName, symbolTable);
+        // Get the expression being assigned
+        JmmNode expressionNode = assignNode.getChildren().getFirst();
 
-        JmmNode expressionNode = assign.getChildren().getFirst();
-
-        if(expressionNode.getKind().equals("VarRef")){
-            treatVariablesAssignements(assign, symbolTable, expressionNode.get("name"));
+        // Special handling for variable-to-variable assignments
+        if (expressionNode.getKind().equals("VarRef")) {
+            return validateVariableAssignment(assignNode, symbolTable, expressionNode.get("name"));
         }
 
-        JmmNode assignedExprNode = assign.getChildren().getFirst();
-        Type assignedType = getExpressionType(assignedExprNode, symbolTable);
+        // Get expression type for type checking
+        Type expressionType = getExpressionType(expressionNode, symbolTable);
 
-        if(assigneeType == null || assignedType == null) {
+        // Skip if either type couldn't be resolved
+        if (targetVarType == null || expressionType == null) {
             return null;
         }
 
-        if(assignedType.getName().equals("NewObject")) {
-            treatDifferentAssigneTypes(assign , symbolTable);
-        }else{
-
-            if(!assigneeType.equals(assignedType)) {
-                addReport(Report.newError(
-                        Stage.SEMANTIC,
-                        assign.getLine(),
-                        assign.getColumn(),
-                        "Invalid operation: Variable '" + assigneeName + "' with type '" + assigneeType + "' cannot be assigned value of type '" + assignedType + "'.",
-                        null
-                ));
+        // Special handling for object assignments
+        if (expressionType.getName().equals("NewObject")) {
+            return validateObjectAssignment(assignNode, symbolTable);
+        } else {
+            // For primitive and other types, check direct type equality
+            if (!targetVarType.equals(expressionType)) {
+                reportTypeError(
+                        assignNode,
+                        targetVarName,
+                        targetVarType,
+                        expressionType
+                );
             }
         }
 
         return null;
     }
 
+    /**
+     * Determines the type of an expression based on its AST node kind.
+     * This method is preserved from the original code as requested.
+     *
+     * @param expr The expression node
+     * @param table The symbol table for variable lookups
+     * @return The resolved type of the expression, or null if unresolvable
+     */
     private Type getExpressionType(JmmNode expr, SymbolTable table) {
-
         // In this we need to get the type of the variable , so we can return it and also verify objects
         // Probably better to add a more robust check on visit Assignment function
         // Also need to add the check for the array type , this is commented for now
@@ -80,7 +112,7 @@ public class Assignment extends AnalysisVisitor {
         }
         if (expr.getKind().equals(Kind.VAR_REF.name())) {
             String varName = expr.get("name");
-            return getVariableType(varName, table);
+            return lookupVariableType(varName, table);
         }
         if (expr.getKind().equals(Kind.BINARY_OP.name())) {
             String operator = expr.get("op");
@@ -101,174 +133,297 @@ public class Assignment extends AnalysisVisitor {
             return new Type("boolean", false);
         }
         if (expr.getKind().equals("ArrayInit")) {
-            List<JmmNode> children = expr.getChildren();
-            Type childType = getExpressionType(children.get(0), table);
-            Type childTypecurr = null;
-            for(JmmNode child : children) {
-                childTypecurr = getExpressionType(child, table);
-                if (!childTypecurr.equals(childType)) {
-                    addReport(Report.newError(
-                            Stage.SEMANTIC,
-                            expr.getLine(),
-                            expr.getColumn(),
-                            "Invalid array assignment (mixed types).",
-                            null
-                    ));
-                    return null;
-                }
-            }
-            String name = childType.getName();
-            return new Type(name, true);
+            return validateArrayInitialization(expr, table);
         }
 
         return null;
     }
 
-    private Type getVariableType(String varName, SymbolTable table) {
-        // Check method parameters
-        for (Symbol param : table.getParameters(currentMethod)) {
+    /**
+     * Validates that all elements in an array initialization have consistent types.
+     *
+     * @param arrayNode The array initialization node
+     * @param symbolTable The symbol table
+     * @return The array type if valid, null otherwise
+     */
+    private Type validateArrayInitialization(JmmNode arrayNode, SymbolTable symbolTable) {
+        List<JmmNode> elements = arrayNode.getChildren();
+
+        // Get expected element type from the first element
+        Type expectedType = getExpressionType(elements.get(0), symbolTable);
+
+        // Verify all elements have matching types
+        for (JmmNode element : elements) {
+            Type currentType = getExpressionType(element, symbolTable);
+            if (!currentType.equals(expectedType)) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        arrayNode.getLine(),
+                        arrayNode.getColumn(),
+                        "Array initialization error: Inconsistent element types.",
+                        null
+                ));
+                return null;
+            }
+        }
+
+        // Create array type based on the element type
+        return new Type(expectedType.getName(), true);
+    }
+
+    /**
+     * Looks up a variable's type in the current scope.
+     * Searches method parameters, local variables, and class fields in order.
+     *
+     * @param varName The variable name to look up
+     * @param symbolTable The symbol table
+     * @return The variable's type, or null if not found
+     */
+    private Type lookupVariableType(String varName, SymbolTable symbolTable) {
+        // Check method parameters first
+        for (Symbol param : symbolTable.getParameters(currentMethodName)) {
             if (param.getName().equals(varName)) {
                 return param.getType();
             }
         }
 
-        // Check local variables
-        for (Symbol varDecl : table.getLocalVariables(currentMethod)) {
-            if (varDecl.getName().equals(varName)) {
-                return varDecl.getType();
+        // Then check local variables
+        for (Symbol localVar : symbolTable.getLocalVariables(currentMethodName)) {
+            if (localVar.getName().equals(varName)) {
+                return localVar.getType();
             }
         }
 
-        // Check class fields
-        for (Symbol field : table.getFields()) {
+        // Finally check class fields
+        for (Symbol field : symbolTable.getFields()) {
             if (field.getName().equals(varName)) {
                 return field.getType();
             }
         }
 
+        // Variable not found in any scope
         return null;
     }
 
-    private Void treatDifferentAssigneTypes(JmmNode assign, SymbolTable symbolTable) {
-        String assigneeName = assign.get("value");
-        Type assigneeType = getVariableType(assigneeName, symbolTable);
+    /**
+     * Validates assignment of object instances, handling class inheritance.
+     *
+     * @param assignNode The assignment node
+     * @param symbolTable The symbol table
+     * @return null (void equivalent in visitor pattern)
+     */
+    private Void validateObjectAssignment(JmmNode assignNode, SymbolTable symbolTable) {
+        String targetVarName = assignNode.get("value");
+        Type targetVarType = lookupVariableType(targetVarName, symbolTable);
 
-        JmmNode current = assign.getParent(); // Start with the immediate parent
+        // Find containing method by traversing up the AST
+        String methodName = findContainingMethodName(assignNode);
+        if (methodName == null) {
+            reportInitializationError(assignNode, targetVarName);
+            return null;
+        }
 
-        if (current == null) return null;
+        // Get source object type information
+        JmmNode objectCreationNode = assignNode.getChildren().getFirst();
+        Type sourceObjectType = new Type(objectCreationNode.get("name"), false);
+
+        // Instead of lookupVariableClassName, use the target variable's type directly
+        String targetClassName = targetVarType.getName();
+        String sourceClassName = sourceObjectType.getName();
+
+        // Check for null type
+        if (targetClassName == null) {
+            reportNullTypeError(assignNode, targetVarName);
+            return null;
+        }
+
+        // Check type compatibility
+        if (Objects.equals(targetClassName, sourceObjectType.getName())) {
+            return null; // Types match exactly
+        }
+
+        // Check superclass compatibility
+        String superClassName = symbolTable.getSuper();
+        if (superClassName != null && superClassName.equals(targetClassName) || areBothImportedTypes(targetClassName , sourceClassName , symbolTable)) {
+            return null; // Compatible through inheritance
+        }
+
+        if (Objects.equals(superClassName, sourceClassName) && isImport(targetClassName , symbolTable)) {
+            return null;
+        }
+
+        // Report type error if incompatible
+        reportTypeError(
+                assignNode,
+                targetVarName,
+                targetVarType,
+                sourceObjectType
+        );
+
+        return null;
+    }
+
+    /**
+     * Validates assignment between two variables, considering type compatibility.
+     *
+     * @param assignNode The assignment node
+     * @param symbolTable The symbol table
+     * @param sourceVarName The source variable name
+     * @return null (void equivalent in visitor pattern)
+     */
+    private Void validateVariableAssignment(JmmNode assignNode, SymbolTable symbolTable, String sourceVarName) {
+        String targetVarName = assignNode.get("value");
+        String methodName = assignNode.getParent().get("name");
+        Type targetVarType = lookupVariableType(targetVarName, symbolTable);
+
+        // Get class types for both variables
+        String targetClassName = lookupVariableClassName(symbolTable, targetVarName, methodName);
+        String sourceClassName = lookupVariableClassName(symbolTable, sourceVarName, methodName);
+
+        // Type equality check
+        if (Objects.equals(targetClassName, sourceClassName)) {
+            return null; // Types match exactly
+        }
+
+        // Check superclass compatibility
+        String superClassName = symbolTable.getSuper();
+        if (superClassName != null && superClassName.equals(sourceClassName)) {
+            return null; // Compatible through inheritance
+        }
+
+        // Check extended class compatibility or imported types
+        if (isSubtypeRelationship(sourceClassName, targetClassName, symbolTable) ||
+                areBothImportedTypes(sourceClassName, targetClassName, symbolTable)) {
+            return null; // Compatible through inheritance or imports
+        }
+
+        // Report type error if incompatible
+        reportTypeError(
+                assignNode,
+                targetVarName,
+                targetVarType,
+                new Type(sourceClassName, false)
+        );
+
+        return null;
+    }
+
+    /**
+     * Finds the name of the method containing a given node.
+     *
+     * @param node The node to find the containing method for
+     * @return The method name, or null if not found
+     */
+    private String findContainingMethodName(JmmNode node) {
+        JmmNode current = node.getParent(); // Start with immediate parent
 
         while (current != null && !current.getKind().equals("MethodDecl")) {
-            current = current.getParent(); // Move up one level in the AST and reach the method
+            current = current.getParent(); // Move up the AST
         }
 
-        if(current == null){
-            addReport(Report.newError(
-                    Stage.SEMANTIC,
-                    assign.getLine(),
-                    assign.getColumn(),
-                    "Variable was not initialized" +  assigneeName,
-                    null
-            ));
-        }
-
-        String functionName = current.get("name");
-        Type assignedVarType = new Type(assign.getChildren().getFirst().get("name") , false);
-        String declaredVarType = getDeclareVarType(symbolTable , assigneeName , functionName);
-
-        if(declaredVarType == null) {
-            addReport(Report.newError(
-                    Stage.SEMANTIC,
-                    assign.getLine(),
-                    assign.getColumn(),
-                    "Null assigned type on vairable" +  assigneeName,
-                    null
-            ));
-        }
-
-
-        if(Objects.equals(declaredVarType, assignedVarType.getName())) {
-            return null;
-        }else{
-
-            String superClass = symbolTable.getSuper();
-
-            if(superClass != null && superClass.equals(declaredVarType)) {
-                return null;
-            }
-
-            addReport(Report.newError(
-                    Stage.SEMANTIC,
-                    assign.getLine(),
-                    assign.getColumn(),
-                    "Invalid operation: Variable '" + assigneeName + "' with type '" + assigneeType + "' cannot be assigned value of type '" + assignedVarType.getName() + "'.",
-                    null
-            ));
-        }
-
-        return null;
+        return current != null ? current.get("name") : null;
     }
 
-    private Void treatVariablesAssignements(JmmNode assign, SymbolTable symbolTable , String assignedVarName) {
+    /**
+     * Looks up the class name for a variable's type.
+     *
+     * @param symbolTable The symbol table
+     * @param varName The variable name
+     * @param methodName The method name for scope
+     * @return The class name of the variable's type, or null if not found
+     */
+    private String lookupVariableClassName(SymbolTable symbolTable, String varName, String methodName) {
+        List<Symbol> localVars = symbolTable.getLocalVariables(methodName);
 
-        String assigneeName = assign.get("value");
-        String functionName = assign.getParent().get("name");
-        Type assigneeType = getVariableType(assigneeName, symbolTable);
-
-        JmmNode expressionNode = assign.getChildren().getFirst();
-
-        String assigned_assignee_VarName = getDeclareVarType(symbolTable , assigneeName , functionName);
-        String assignedClassName = getDeclareVarType(symbolTable , assignedVarName , functionName);
-
-        if (Objects.equals(assigned_assignee_VarName, assignedClassName)) {
-            return null;
-        }else{
-
-            String superClass = symbolTable.getSuper();
-
-            if(superClass != null && superClass.equals(assignedClassName)) {
-                return null;
-            }
-
-            if(doesClassExtendX(assignedClassName , assigned_assignee_VarName , symbolTable) || areBothImports(assignedClassName , assigned_assignee_VarName , symbolTable)) {
-                return null;
-            }
-
-            addReport(Report.newError(
-                    Stage.SEMANTIC,
-                    assign.getLine(),
-                    assign.getColumn(),
-                    "Invalid operation: Variable '" + assigneeName + "' with type '" + assigneeType + "' cannot be assigned value of type '" + assignedClassName + "'.",
-                    null
-            ));
-        }
-
-        return null;
-    }
-
-    private String getDeclareVarType(SymbolTable symbolTable ,  String assignmentName , String functionName) {
-
-        List<Symbol> values = symbolTable.getLocalVariables(functionName);
-
-        for(Symbol value : values) {
-            if(value.getName().equals(assignmentName)) {
-                var a = value.getType().getName();
-                return value.getType().getName();
+        for (Symbol var : localVars) {
+            if (var.getName().equals(varName)) {
+                return var.getType().getName();
             }
         }
 
         return null;
     }
 
-    private boolean doesClassExtendX(String className , String X , SymbolTable symbolTable){
-        return symbolTable.getSuper().equals(X) && symbolTable.getClassName().equals(className);
+    /**
+     * Checks if a class extends another class.
+     *
+     * @param derivedClass Potential subclass name
+     * @param baseClass Potential superclass name
+     * @param symbolTable The symbol table
+     * @return true if inheritance relationship exists, false otherwise
+     */
+    private boolean isSubtypeRelationship(String derivedClass, String baseClass, SymbolTable symbolTable) {
+        return symbolTable.getSuper().equals(baseClass) &&
+                symbolTable.getClassName().equals(derivedClass);
     }
 
-    private boolean areBothImports(String className , String X , SymbolTable symbolTable){
+    /**
+     * Checks if both types are imported, which might allow assignments through external relationships.
+     *
+     * @param type1 First type name
+     * @param type2 Second type name
+     * @param symbolTable The symbol table
+     * @return true if both types are imported, false otherwise
+     */
+    private boolean areBothImportedTypes(String type1, String type2, SymbolTable symbolTable) {
+        List<String> imports = symbolTable.getImports();
+        return imports.contains("[" + type1 + "]") && imports.contains("[" + type2 + "]");
+    }
+
+    private boolean isImport(String className , SymbolTable symbolTable) {
 
         List<String> imports = symbolTable.getImports();
-
-        return imports.contains("[" + className + "]") && imports.contains("[" + X + "]");
+        return imports.contains("[" + className + "]");
     }
 
+    /**
+     * Reports a type mismatch error.
+     *
+     * @param node The node with the error
+     * @param varName The variable name
+     * @param varType The variable type
+     * @param exprType The expression type
+     */
+    private void reportTypeError(JmmNode node, String varName, Type varType, Type exprType) {
+        addReport(Report.newError(
+                Stage.SEMANTIC,
+                node.getLine(),
+                node.getColumn(),
+                "Type mismatch: Variable '" + varName + "' of type '" + varType +
+                        "' cannot be assigned a value of type '" + exprType + "'.",
+                null
+        ));
+    }
 
+    /**
+     * Reports an error for uninitialized variables.
+     *
+     * @param node The node with the error
+     * @param varName The variable name
+     */
+    private void reportInitializationError(JmmNode node, String varName) {
+        addReport(Report.newError(
+                Stage.SEMANTIC,
+                node.getLine(),
+                node.getColumn(),
+                "Variable was not initialized: " + varName,
+                null
+        ));
+    }
+
+    /**
+     * Reports an error for null variable types.
+     *
+     * @param node The node with the error
+     * @param varName The variable name
+     */
+    private void reportNullTypeError(JmmNode node, String varName) {
+        addReport(Report.newError(
+                Stage.SEMANTIC,
+                node.getLine(),
+                node.getColumn(),
+                "Null type detected for variable: " + varName,
+                null
+        ));
+    }
 }
