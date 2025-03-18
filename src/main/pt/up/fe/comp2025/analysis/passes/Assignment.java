@@ -59,6 +59,20 @@ public class Assignment extends AnalysisVisitor {
 
         // Get the expression being assigned
         JmmNode expressionNode = assignNode.getChildren().getFirst();
+        String expressionName = "";
+
+        if (expressionNode.hasAttribute("name")) {
+            expressionName = expressionNode.get("name");
+        }
+
+        /*If we are instantiating with keyword this we have to check two things:
+            - either a variable has a type which extends the class (varType == SuperClass.getName()
+            - variable type equals the class name
+            -otherwise raise error
+        */
+        if(expressionName.equals("this")) {
+            validateThisAssignment(assignNode , symbolTable);
+        }
 
         // Special handling for variable-to-variable assignments
         if (expressionNode.getKind().equals("VarRef")) {
@@ -300,6 +314,40 @@ public class Assignment extends AnalysisVisitor {
                 targetVarType,
                 new Type(sourceClassName, false)
         );
+
+        return null;
+    }
+
+    private Void validateThisAssignment(JmmNode assignNode, SymbolTable symbolTable) {
+        String targetVarName = assignNode.get("value");
+        String methodName = assignNode.getParent().get("name");
+        String targetClassName = lookupVariableClassName(symbolTable, targetVarName, methodName);
+        String sourceClassName = symbolTable.getClassName();
+        String superClassName = symbolTable.getSuper();
+
+        // if target class is equal to the class name
+        if(sourceClassName.equals(targetClassName)) {
+            return null;
+        }
+
+        // if sorceClassName is superclass it is correct
+        if(superClassName.equals(sourceClassName)) {
+            return null;
+        }
+
+        // if source class extends targetClass
+        if(isSubtypeRelationship(sourceClassName, targetClassName, symbolTable)) {
+            return null;
+        }
+
+        addReport(Report.newError(
+                Stage.SEMANTIC,
+                assignNode.getLine(),
+                assignNode.getColumn(),
+                "Type mismatch: Variable '" + targetVarName + "' of type '" + targetClassName +
+                        "' cannot be assigned a value of type '" + sourceClassName + "'.",
+                null
+        ));
 
         return null;
     }
