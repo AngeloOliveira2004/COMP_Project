@@ -76,7 +76,8 @@ public class MethodVerification extends AnalysisVisitor {
                      varArgMethodVerification(reducedNodeChildren , table);
                      break;
                  }else{
-                     if(!Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getType().getName())){
+
+                     if(!Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getType().getName()) && (parameterCallerType.isArray() == parameterMethod.getType().isArray())){
                          addReport(Report.newError(
                                  Stage.SEMANTIC,
                                  parameterCaller.getLine(),
@@ -231,7 +232,7 @@ public class MethodVerification extends AnalysisVisitor {
         }
 
         if(expr.getKind().equals("ArrayInit")){
-            return new Type("ArrayInit", true);
+            return new Type("int", true);
         }
 
         return null;
