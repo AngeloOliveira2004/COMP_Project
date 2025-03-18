@@ -43,6 +43,12 @@ public class OurSemanticAnalysisTests {
     }
 
     @Test
+    public void correctInstantiation1() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/CorrectInstantiation1.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
     public void correctThisInstantiation1() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/CorrectThisInstantiation1.jmm"));
         TestUtils.noErrors(result);
@@ -76,7 +82,7 @@ public class OurSemanticAnalysisTests {
     @Test
     public void booleanExpressionsOnIf2() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanExpressionsOnIf2.jmm"));
-        TestUtils.noErrors(result);
+        TestUtils.mustFail(result);
     }
 
     //Este é mudar a gramática

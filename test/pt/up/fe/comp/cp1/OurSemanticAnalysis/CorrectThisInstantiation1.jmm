@@ -1,9 +1,14 @@
+
+
 class A {
 
     public int foo() {
         A a;
 
+
         a = this;
+
+
 
         return 0;
     }

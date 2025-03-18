@@ -1,0 +1,19 @@
+import C ;
+import D;
+
+class A extends C{
+
+    public int foo() {
+        A a;
+
+        C c;
+
+        c = new D();
+
+        a = this;
+
+
+
+        return 0;
+    }
+}
