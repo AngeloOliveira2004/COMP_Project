@@ -64,8 +64,8 @@ public class MethodVerification extends AnalysisVisitor {
              for(int i = 0; i < parametersCaller.size(); i++){ //Step 1, done here
 
                  var parameterCaller = parametersCaller.get(i);
-                 var parameterCallerName = parameterCaller.get("name");
-                 var parameterCallerType = getVariableType(parameterCallerName, table, parentMethodName);
+                 var parameterCallerType = getExpressionType(parameterCaller, table, parentMethodName);
+
                  assert parametersMethod != null;
                  var parameterMethod = parametersMethod.get(i);
 
@@ -75,7 +75,7 @@ public class MethodVerification extends AnalysisVisitor {
                      varArgMethodVerification(parametersCaller , table);
                      break;
                  }else{
-                     if(!Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getName())){
+                     if(!Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getType().getName())){
                          addReport(Report.newError(
                                  Stage.SEMANTIC,
                                  parameterCaller.getLine(),
@@ -177,7 +177,7 @@ public class MethodVerification extends AnalysisVisitor {
     private void varArgMethodVerification(List<JmmNode> node, SymbolTable table) {
 
         for (JmmNode current : node) {
-            if(!current.getKind().equals("IntegerLiteral")){
+            if(!current.getKind().equals("IntegerLiteral") && !current.getKind().equals("ArrayInit")){
                 addReport(Report.newError(
                         Stage.SEMANTIC, current.getLine(), current.getColumn(),
                         "VarArg argument must be of type Integer.",
@@ -186,6 +186,37 @@ public class MethodVerification extends AnalysisVisitor {
             }
         }
 
+    }
+
+    private Type getExpressionType(JmmNode expr, SymbolTable table, String currMethod) {
+
+        if (expr.getKind().equals(Kind.INTEGER_LITERAL.name()) || expr.getKind().equals("IntegerLiteral")) {
+            return new Type("int", false);
+        }
+        if (expr.getKind().equals(Kind.VAR_REF.name()) || expr.getKind().equals("VarRef")) {
+            String varName = expr.get("name");
+            return getVariableType(varName, table, currMethod);
+        }
+        if (expr.getKind().equals(Kind.BINARY_OP.name())) {
+            String operator = expr.get("op");
+            if (operator.equals("*") || operator.equals("/") || operator.equals("+") || operator.equals("-")) {
+                return new Type("int", false);
+            }
+        }
+        if (expr.getKind().equals(Kind.BOOLEAN_TRUE.name()) || expr.getKind().equals(Kind.BOOLEAN_FALSE.name())) {
+            return new Type("boolean", false);
+        }
+        if (expr.getKind().equals(Kind.STRING_LITERAL.name())) {
+            return new Type("String", false);
+        }
+        if (expr.getKind().equals(Kind.CHAR_LITERAL.name())) {
+            return new Type("char", false);
+        }
+        if (expr.getKind().startsWith("Logical")) {
+            return new Type("boolean", false);
+        }
+
+        return null;
     }
 
 

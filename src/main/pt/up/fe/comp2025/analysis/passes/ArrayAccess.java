@@ -45,7 +45,22 @@ public class ArrayAccess extends AnalysisVisitor {
             return null;
         }
 
-        Type indexType = getExpressionType(indexNode, symbolTable);
+        var variableType = getVariableType(varName, symbolTable);
+
+        try {
+            String varargValue = variableType.get("vararg"); // Attempt to get value , only should exist to variables of type vararg , could not exist in case not an vararg
+            if ("true".equals(varargValue)) {
+                Type indexType = getExpressionType(indexNode, symbolTable);
+                if(indexType.getName().equals("int") && !indexType.isArray()) {
+                    return null;
+                }
+
+            }
+        } catch (Exception ignored) {}
+
+
+
+        Type indexType = getVariableType(indexNode.get("name"), symbolTable);
         if (indexType == null || !indexType.getName().equals("int") || indexType.isArray()) {
             addReport(Report.newError(
                     Stage.SEMANTIC,
