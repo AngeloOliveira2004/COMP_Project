@@ -176,11 +176,23 @@ public class MethodVerification extends AnalysisVisitor {
 
     private void varArgMethodVerification(List<JmmNode> node, SymbolTable table) {
 
-        for (JmmNode current : node) {
-            if(!current.getKind().equals("IntegerLiteral") && !current.getKind().equals("ArrayInit")){
+        // Check the first element: must be either "ArrayInit" or "IntegerLiteral"
+        JmmNode firstNode = node.getFirst();
+        if (!firstNode.getKind().equals("ArrayInit") && !firstNode.getKind().equals("IntegerLiteral")) {
+            addReport(Report.newError(
+                    Stage.SEMANTIC, firstNode.getLine(), firstNode.getColumn(),
+                    "The first VarArg argument must be either an ArrayInit or an IntegerLiteral.",
+                    null
+            ));
+        }
+
+        // Check all subsequent elements: must be "IntegerLiteral"
+        for (int i = 1; i < node.size(); i++) {
+            JmmNode current = node.get(i);
+            if (!current.getKind().equals("IntegerLiteral")) {
                 addReport(Report.newError(
                         Stage.SEMANTIC, current.getLine(), current.getColumn(),
-                        "VarArg argument must be of type Integer.",
+                        "All VarArg arguments after the first must be of type IntegerLiteral.",
                         null
                 ));
             }
