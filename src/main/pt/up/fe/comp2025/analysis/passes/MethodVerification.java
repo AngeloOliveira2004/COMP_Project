@@ -72,7 +72,8 @@ public class MethodVerification extends AnalysisVisitor {
                  var isVarArg = Objects.requireNonNull(parameterMethod).getType().get("vararg").equals("true");
 
                  if (isVarArg){
-                     varArgMethodVerification(parametersCaller , table);
+                     var reducedNodeChildren = node.getChildren().subList(i+1, node.getNumChildren());
+                     varArgMethodVerification(reducedNodeChildren , table);
                      break;
                  }else{
                      if(!Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getType().getName())){
@@ -197,7 +198,6 @@ public class MethodVerification extends AnalysisVisitor {
                 ));
             }
         }
-
     }
 
     private Type getExpressionType(JmmNode expr, SymbolTable table, String currMethod) {
@@ -209,13 +209,15 @@ public class MethodVerification extends AnalysisVisitor {
             String varName = expr.get("name");
             return getVariableType(varName, table, currMethod);
         }
+
         if (expr.getKind().equals(Kind.BINARY_OP.name())) {
             String operator = expr.get("op");
             if (operator.equals("*") || operator.equals("/") || operator.equals("+") || operator.equals("-")) {
                 return new Type("int", false);
             }
         }
-        if (expr.getKind().equals(Kind.BOOLEAN_TRUE.name()) || expr.getKind().equals(Kind.BOOLEAN_FALSE.name())) {
+
+        if (expr.getKind().equals("BooleanTrue") || expr.getKind().equals("BooleanFalse")) {
             return new Type("boolean", false);
         }
         if (expr.getKind().equals(Kind.STRING_LITERAL.name())) {
@@ -226,6 +228,10 @@ public class MethodVerification extends AnalysisVisitor {
         }
         if (expr.getKind().startsWith("Logical")) {
             return new Type("boolean", false);
+        }
+
+        if(expr.getKind().equals("ArrayInit")){
+            return new Type("ArrayInit", true);
         }
 
         return null;
