@@ -72,7 +72,7 @@ public class Assignment extends AnalysisVisitor {
         // Special handling for variable-to-variable assignments
         if (expressionNode.getKind().equals("VarRef")) {
             return validateVariableAssignment(assignNode, symbolTable, expressionNode.get("name"));
-        }
+        } 
 
         // Get expression type for type checking
         Type expressionType = getExpressionType(expressionNode, symbolTable);
