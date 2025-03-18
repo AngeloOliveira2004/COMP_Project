@@ -1,0 +1,15 @@
+class VarArgsTest {
+
+    public int foo() {
+        int a;
+        boolean b;
+        b = false;
+        a = this.varargs(true , 10, 20, 30);
+        return a;
+    }
+
+    public int varargs(boolean b , int... a) {
+
+        return 1;
+    }
+}

@@ -105,6 +105,50 @@ public class OurSemanticAnalysisTests {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NonExistantImportExtends.jmm"));
         TestUtils.noErrors(result);
     }
+    @Test
+    public void varArgTest1() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest1.jmm"));
+        TestUtils.noErrors(result);
+    }
+    @Test
+    public void varArgTest2() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest2.jmm"));
+        TestUtils.noErrors(result);
+    }
+    @Test
+    public void varArgTest3() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest3.jmm"));
+        TestUtils.noErrors(result);
+    }
+    @Test
+    public void varArgTest4() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest4.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void varArgTest5() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest5.jmm"));
+        TestUtils.noErrors(result);
+    }
+    @Test
+    public void varArgTest6() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest6.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+
+    @Test
+    public void varArgTest7() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest7.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void varArgTest8() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest8.jmm"));
+        TestUtils.noErrors(result);
+    }
 
 }
 

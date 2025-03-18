@@ -1,0 +1,19 @@
+class VarArgsTest {
+
+    public int foo() {
+        int a;
+        boolean b;
+        b = false;
+        a = this.varargs(true , [1,2,3] , false , [] , [10, 20, 30]);
+        return a;
+    }
+
+    public int varargs(boolean b , int[] c , boolean d , int[] f  , int... a) {
+
+        int m;
+
+        m = a [0];
+
+        return 1;
+    }
+}
