@@ -150,6 +150,12 @@ public class OurSemanticAnalysisTests {
         TestUtils.noErrors(result);
     }
 
+    @Test
+    public void varArgTest9() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest9.jmm"));
+        TestUtils.noErrors(result);
+    }
+
 }
 
 
