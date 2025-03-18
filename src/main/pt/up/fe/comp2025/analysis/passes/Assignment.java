@@ -370,6 +370,14 @@ public class Assignment extends AnalysisVisitor {
         return imports.contains("[" + type1 + "]") && imports.contains("[" + type2 + "]");
     }
 
+
+    /**
+     * Checks if the class whose name is passed as an argument is an import
+     *
+     * @param className the name of the class
+     * @param symbolTable the symbol table
+     *
+     * */
     private boolean isImport(String className , SymbolTable symbolTable) {
 
         List<String> imports = symbolTable.getImports();
