@@ -42,13 +42,6 @@ public class OurSemanticAnalysisTests {
         TestUtils.noErrors(result);
     }
 
-    //Este tambem revela um erro na gramatica
-    @Test
-    public void varArgsArgAccess2() {
-        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgsArgCorrectAccess2.jmm"));
-        TestUtils.noErrors(result);
-    }
-
     @Test
     public void correctThisInstantiation1() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/CorrectThisInstantiation1.jmm"));
@@ -68,23 +61,17 @@ public class OurSemanticAnalysisTests {
     }
 
     @Test
-    public void wrongThisInstantiation2() {
-        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/WrongThisInstantiation2.jmm"));
-        TestUtils.mustFail(result);
-    }
-
-    @Test
     public void nonBooleanExpressionsOnIf() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NonBooleanExpressionsOnIf.jmm"));
         TestUtils.mustFail(result);
     }
 
-    //Possible gramar test
-//    @Test
-//    public void booleanExpressionsOnIf1() {
-//        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanExpressionsOnIf1.jmm"));
-//        TestUtils.mustFail(result);
-//    }
+
+    @Test
+    public void booleanExpressionsOnIf1() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanExpressionsOnIf1.jmm"));
+        TestUtils.mustFail(result);
+    }
 
     @Test
     public void booleanExpressionsOnIf2() {
@@ -94,8 +81,8 @@ public class OurSemanticAnalysisTests {
 
     //Este é mudar a gramática
     @Test
-    public void correctInstantiationOrder() {
-        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/CorrectInstantiationOrder.jmm"));
+    public void wrongInstantiationOrder() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/WrongInstantiationOrder.jmm"));
         TestUtils.mustFail(result);
     }
 

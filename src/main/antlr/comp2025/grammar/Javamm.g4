@@ -22,7 +22,6 @@ stmt
     | 'if' '(' expr ')' stmt 'else' stmt #IfStmt
     | 'while' '(' expr ')' stmt #WhileStmt
     | expr ';' #ExprStmt
-    | varDecl #VarDeclStmt
     | value=ID '=' expr ';' #AssignStmt
     | value=ID '[' expr ']' '=' expr ';' #ArrayAssignStmt
     ;
