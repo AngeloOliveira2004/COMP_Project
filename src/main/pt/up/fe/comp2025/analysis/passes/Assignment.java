@@ -59,18 +59,13 @@ public class Assignment extends AnalysisVisitor {
 
         // Get the expression being assigned
         JmmNode expressionNode = assignNode.getChildren().getFirst();
-        String expressionName = "";
-
-        if (expressionNode.hasAttribute("name")) {
-            expressionName = expressionNode.get("name");
-        }
 
         /*If we are instantiating with keyword this we have to check two things:
             - either a variable has a type which extends the class (varType == SuperClass.getName()
             - variable type equals the class name
             -otherwise raise error
         */
-        if(expressionName.equals("this")) {
+        if(expressionNode.getKind().equals("ThisRef")) {
             validateThisAssignment(assignNode , symbolTable);
         }
 
