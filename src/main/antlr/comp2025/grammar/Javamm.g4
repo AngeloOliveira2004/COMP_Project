@@ -66,6 +66,7 @@ expr
     | 'new' 'int' '[' expr ']' #NewArray
     | 'new' name=ID '(' ')' #NewObject
     | name='!' expr #NotExpr
+    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | expr op=('*' | '/') expr #BinaryOpMultDiv
     | expr op=('+' | '-') expr #BinaryOpAddSub
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
@@ -73,7 +74,6 @@ expr
     | expr op='||' expr #LogicalOr
     | expr '.' 'length' #LengthAccess
     | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
-    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment

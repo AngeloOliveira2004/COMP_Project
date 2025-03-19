@@ -156,6 +156,12 @@ public class OurSemanticAnalysisTests {
         TestUtils.noErrors(result);
     }
 
+    @Test
+    public void BinaryOpBetweenIntAndClass() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BinaryOpBetweenIntAndClass.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
 }
 
 
