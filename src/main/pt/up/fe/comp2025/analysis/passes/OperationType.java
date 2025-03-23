@@ -21,7 +21,7 @@ public class OperationType extends AnalysisVisitor{
 
         var c = binaryExpr.getKind();
 
-        if(!(binaryExpr.getKind().equals("BinaryOpAddSub") || binaryExpr.getKind().equals("BinaryOpMultDiv") || binaryExpr.getKind().startsWith("Logical"))) {
+        if(!(binaryExpr.getKind().equals("BinaryOp") || binaryExpr.getKind().startsWith("Logical"))) {
             return null;
         }
         SpecsCheck.checkArgument(binaryExpr.getChildren().size() == 2, () -> "Binary expressions should have two operands.");
@@ -30,8 +30,20 @@ public class OperationType extends AnalysisVisitor{
         JmmNode rightOperand = binaryExpr.getChildren().get(1);
         String operator = binaryExpr.get("op");
 
-        Type leftType = getType(leftOperand, symbolTable);
-        Type rightType = getType(rightOperand, symbolTable);
+        JmmNode current = binaryExpr.getParent(); // Start with the immediate parent
+
+        if (current == null) return null;
+
+        while (current != null && !current.getKind().equals("MethodDecl")) {
+            current = current.getParent(); // Move up one level in the AST and reach the method
+        }
+
+        if (current == null || !current.hasAttribute("name")) return null;
+
+        var parentMethodName = current.get("name");
+
+        Type leftType = getType(leftOperand, symbolTable,parentMethodName);
+        Type rightType = getType(rightOperand, symbolTable,parentMethodName);
 
         if (leftType == null || rightType == null) {
             var message = String.format("'%s' does not allow null elements.", binaryExpr);
@@ -69,7 +81,7 @@ public class OperationType extends AnalysisVisitor{
         return null;
     }
 
-    private Type getType(JmmNode node, SymbolTable table) {
+    private Type getType(JmmNode node, SymbolTable table, String currentMethod) {
         // Handle integer literals
         if (Kind.INTEGER_LITERAL.check(node)) {
             return new Type("int", false);
@@ -80,10 +92,13 @@ public class OperationType extends AnalysisVisitor{
             return new Type("boolean", false);
         }
 
-        if (Kind.BINARY_OP.check(node) && node.getKind().startsWith("Logical")) {
+        var var1 = node.getKind();
+        var var2 = Kind.BINARY_OP.check(node);
+
+        if (Kind.BINARY_OP.check(node) || node.getKind().startsWith("Logical")) {
             String operator = node.get("op");
-            Type leftType = getType(node.getChildren().get(0), table);
-            Type rightType = getType(node.getChildren().get(1), table);
+            Type leftType = getType(node.getChildren().get(0), table, currentMethod);
+            Type rightType = getType(node.getChildren().get(1), table, currentMethod);
 
             if (leftType == null || rightType == null) {
                 return null;
@@ -119,11 +134,12 @@ public class OperationType extends AnalysisVisitor{
             String varName = node.get("name");
 
             // Check local variables
-            for (Symbol var : table.getLocalVariables("")) {
+            for (Symbol var : table.getLocalVariables(currentMethod)) {
                 if (var.getName().equals(varName)) {
                     return var.getType();
                 }
             }
+
 
             // Check parameters
             for (String method : table.getMethods()) {

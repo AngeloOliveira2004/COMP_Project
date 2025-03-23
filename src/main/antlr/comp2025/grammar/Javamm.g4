@@ -67,8 +67,8 @@ expr
     | 'new' name=ID '(' ')' #NewObject
     | name='!' expr #NotExpr
     | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
-    | expr op=('*' | '/') expr #BinaryOpMultDiv
-    | expr op=('+' | '-') expr #BinaryOpAddSub
+    | expr op=('*' | '/') expr #BinaryOp
+    | expr op=('+' | '-') expr #BinaryOp
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
     | expr op='&&' expr #LogicalAnd
     | expr op='||' expr #LogicalOr
