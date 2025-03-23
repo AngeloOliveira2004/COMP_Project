@@ -159,7 +159,45 @@ public class OperationType extends AnalysisVisitor{
 
         }
 
+        if (var1.equals("MethodCall")) {
+            //fetch the name of the var
+            String varName = node.getChildren().getFirst().get("name");
+            String methodName = node.getChildren().getFirst().get("name");
+
+            //fetch type of the var and if it is import accept
+            Type varType = getVariableType(varName , table , methodName);
+
+            var d = 0;
+
+        }
+
         return null; // Unknown type
     }
+
+    private static Type getVariableType(String varName, SymbolTable table, String currentMethod) {
+        // Check method parameters
+        for (Symbol param : table.getParameters(currentMethod)) {
+            if (param.getName().equals(varName)) {
+                return param.getType();
+            }
+        }
+
+        // Check local variables
+        for (Symbol varDecl : table.getLocalVariables(currentMethod)) {
+            if (varDecl.getName().equals(varName)) {
+                return varDecl.getType();
+            }
+        }
+
+        // Check class fields
+        for (Symbol field : table.getFields()) {
+            if (field.getName().equals(varName)) {
+                return field.getType();
+            }
+        }
+
+        return null;
+    }
+
 
 }

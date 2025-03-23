@@ -162,6 +162,13 @@ public class OurSemanticAnalysisTests {
         TestUtils.mustFail(result);
         System.out.println(result.getReports());
     }
+
+    @Test
+    public void multipleAdittion(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/MultipleAdittion.jmm"));
+        TestUtils.noErrors(result);
+    }
 }
 
 
