@@ -10,6 +10,8 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.specs.util.SpecsCheck;
 
+import java.util.List;
+
 public class OperationType extends AnalysisVisitor{
     @Override
     public void buildVisitor() {
@@ -162,12 +164,21 @@ public class OperationType extends AnalysisVisitor{
         if (var1.equals("MethodCall")) {
             //fetch the name of the var
             String varName = node.getChildren().getFirst().get("name");
-            String methodName = node.getChildren().getFirst().get("name");
 
-            //fetch type of the var and if it is import accept
-            Type varType = getVariableType(varName , table , methodName);
+            var typeVar = getVariableType(varName, table, currentMethod);
 
-            var d = 0;
+            if(typeVar == null) {
+                return null;
+            }
+
+            var typeVarWithBrackets = '[' + typeVar.getName() + ']';
+
+            // Check imports , if the method being called is from the import then accept as it was an integer
+            for(var method : table.getImports()) {
+                if(method.equals(typeVarWithBrackets)) {
+                    return new Type("int", false);
+                }
+            }
 
         }
 
@@ -198,6 +209,5 @@ public class OperationType extends AnalysisVisitor{
 
         return null;
     }
-
 
 }
