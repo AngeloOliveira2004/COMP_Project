@@ -18,7 +18,10 @@ public class OperationType extends AnalysisVisitor{
     }
 
     private Void visitBinaryExpr(JmmNode binaryExpr, SymbolTable symbolTable) {
-        if(!(binaryExpr.getKind().equals(Kind.BINARY_OP) || binaryExpr.getKind().startsWith("Logical"))) {
+
+        var c = binaryExpr.getKind();
+
+        if(!(binaryExpr.getKind().equals("BinaryOpAddSub") || binaryExpr.getKind().equals("BinaryOpMultDiv") || binaryExpr.getKind().startsWith("Logical"))) {
             return null;
         }
         SpecsCheck.checkArgument(binaryExpr.getChildren().size() == 2, () -> "Binary expressions should have two operands.");
@@ -41,6 +44,9 @@ public class OperationType extends AnalysisVisitor{
             );
             return null;
         }
+
+        var a = leftType.getName();
+        var b = rightType.getName();
 
         boolean isValid = switch (operator) {
             case "+", "-", "*", "/" -> leftType.getName().equals("int") && rightType.getName().equals("int");
