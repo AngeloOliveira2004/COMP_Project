@@ -31,6 +31,20 @@ public class UndeclaredVariableReturn extends AnalysisVisitor {
     private Void visitMethodDecl(JmmNode method, SymbolTable table) {
         currentMethod = method.get("name");
         currentType = table.getReturnType(currentMethod);
+        if (!currentType.getName().equals("void")) {
+            boolean hasReturnStmt = method.getChildren().stream()
+                    .anyMatch(child -> child.getKind().equals(Kind.RETURN_STMT.getNodeName()));
+
+            if (!hasReturnStmt) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        method.getLine(),
+                        method.getColumn(),
+                        "Method '" + currentMethod + "' is missing a return statement.",
+                        null));
+            }
+        }
+
         return null;
     }
 

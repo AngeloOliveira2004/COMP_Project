@@ -156,7 +156,7 @@ public class OurSemanticAnalysisTests {
         TestUtils.noErrors(result);
     }
 
-
+    @Test
     public void varArgTest9() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/VarArgTest9.jmm"));
         TestUtils.noErrors(result);
@@ -174,6 +174,13 @@ public class OurSemanticAnalysisTests {
         var result = TestUtils
                 .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/MultipleAdittion.jmm"));
         TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void noReturn1(){
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NoReturn1.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
     }
 }
 

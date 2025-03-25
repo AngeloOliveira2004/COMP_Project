@@ -41,5 +41,7 @@ class VarargsWrong {
         d = a;
 
         d = c;
+
+        return 0;
     }
 }
