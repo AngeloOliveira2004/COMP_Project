@@ -58,9 +58,13 @@ public class ArrayAccess extends AnalysisVisitor {
             }
         } catch (Exception ignored) {}
 
+        Type indexType;
 
+        indexType = getExpressionType(indexNode, symbolTable);
+        if(indexType == null) {
+            indexType = getVariableType(indexNode.get("name"), symbolTable);
+        }
 
-        Type indexType = getVariableType(indexNode.get("name"), symbolTable);
         if (indexType == null || !indexType.getName().equals("int") || indexType.isArray()) {
             addReport(Report.newError(
                     Stage.SEMANTIC,

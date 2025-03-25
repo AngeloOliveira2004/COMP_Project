@@ -182,6 +182,13 @@ public class OurSemanticAnalysisTests {
         TestUtils.mustFail(result);
         System.out.println(result.getReports());
     }
+
+    @Test
+    public void ArrayIndexAssignment(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ArrayIndexAssignment.jmm"));
+        TestUtils.noErrors(result);
+    }
 }
 
 
