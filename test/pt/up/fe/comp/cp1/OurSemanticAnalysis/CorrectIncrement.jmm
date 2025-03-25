@@ -1,0 +1,7 @@
+class B{
+
+    public int foo(int b) {
+        b++;
+        return b;
+    }
+}

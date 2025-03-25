@@ -1,12 +1,11 @@
-class Varargs {
+// Must work, A is consider a superclass of B
+import A;
+import B;
+class C extends D{
+    A a;
 
-    public int foo() {
-        int a;
-        a = this.varargs(10, 20, 30);
-        return a;
-    }
-
-    public int varargs(int... a) {
-        return a[0];
+    public int nothing(){
+        a = new B();
+        return 1;
     }
 }

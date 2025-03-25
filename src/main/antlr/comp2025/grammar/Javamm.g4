@@ -4,6 +4,15 @@ grammar Javamm;
     package pt.up.fe.comp2025;
 }
 
+// Lexer Rules
+ID : [a-zA-Z_$][a-zA-Z0-9_$]* ;
+INT : '-'? ( [0-9] | [1-9][0-9]*);
+LINE_COMMENT : '//' ~[\r\n]* '\r'? '\n' -> skip ;
+COMMENT : '/*' .*? '*/' -> skip ;
+WS : [ \t\r\n\f]+ -> skip ;
+
+
+
 // Parser Rules
 program
     : importDecl* classDecl EOF
@@ -83,9 +92,3 @@ expr
     | name='this' #ThisRef
     ;
 
-// Lexer Rules
-ID : [a-zA-Z_$][a-zA-Z0-9_$]* ;
-INT : '-'? ( [0-9] | [1-9][0-9]*);
-WS : [ \t\r\n\f]+ -> skip ;
-COMMENT : '/*' .*? '*/' -> skip ;
-LINE_COMMENT : '//' ~[\r\n]*'\n' -> skip ;

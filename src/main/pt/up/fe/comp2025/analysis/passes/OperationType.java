@@ -10,6 +10,9 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.specs.util.SpecsCheck;
 
+import java.util.List;
+import java.util.Objects;
+
 public class OperationType extends AnalysisVisitor{
     @Override
     public void buildVisitor() {
@@ -18,48 +21,95 @@ public class OperationType extends AnalysisVisitor{
     }
 
     private Void visitBinaryExpr(JmmNode binaryExpr, SymbolTable symbolTable) {
-        if(!(binaryExpr.getKind().equals(Kind.BINARY_OP) || binaryExpr.getKind().startsWith("Logical"))) {
-            return null;
-        }
-        SpecsCheck.checkArgument(binaryExpr.getChildren().size() == 2, () -> "Binary expressions should have two operands.");
-
-        JmmNode leftOperand = binaryExpr.getChildren().get(0);
-        JmmNode rightOperand = binaryExpr.getChildren().get(1);
-        String operator = binaryExpr.get("op");
-
-        Type leftType = getType(leftOperand, symbolTable);
-        Type rightType = getType(rightOperand, symbolTable);
-
-        if (leftType == null || rightType == null) {
-            var message = String.format("'%s' does not allow null elements.", binaryExpr);
-            addReport(Report.newError(
-                    Stage.SEMANTIC,
-                    binaryExpr.getLine(),
-                    binaryExpr.getColumn(),
-                    message,
-                    null)
-            );
+        if(!(binaryExpr.getKind().equals(Kind.BINARY_OP) || binaryExpr.getKind().startsWith("Logical") || binaryExpr.getKind().equals("Increment"))) {
             return null;
         }
 
-        boolean isValid = switch (operator) {
-            case "+", "-", "*", "/" -> leftType.getName().equals("int") && rightType.getName().equals("int");
-            case "&&", "||" -> leftType.getName().equals("boolean") && rightType.getName().equals("boolean");
-            case "<", ">", "<=", ">=", "==", "!=" -> leftType.getName().equals(rightType.getName());
-            default -> false;
-        };
+        boolean isValid;
 
-        if (!isValid) {
-            var message = String.format("Type mismatch: Operator '%s' cannot be applied to types '%s' and '%s'.",
-                    operator, leftType, rightType);
-            addReport(Report.newError(
-                    Stage.SEMANTIC,
-                    binaryExpr.getLine(),
-                    binaryExpr.getColumn(),
-                    message,
-                    null)
-            );
+        if( binaryExpr.getKind().equals("Increment")){
+            String operand = binaryExpr.get("name");
+            Type operandType = null;
+
+            for (Symbol var : symbolTable.getLocalVariables("")) {
+                if (var.getName().equals(operand)) {
+                    operandType = var.getType();
+                }
+            }
+
+            // Check parameters
+            for (String method : symbolTable.getMethods()) {
+                for (Symbol param : symbolTable.getParameters(method)) {
+                    if (param.getName().equals(operand)) {
+                        operandType = param.getType();
+                    }
+                }
+            }
+
+            // Check fields
+            for (Symbol field : symbolTable.getFields()) {
+                if (field.getName().equals(operand)) {
+                    operandType =  field.getType();
+                }
+            }
+
+            if(operandType == null || operandType.getName().equals("int")){
+                return null;
+            }
+            else{
+                var message = String.format("Elements of type '%s' can't be used with ++/-- operators", operandType.getName());
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        binaryExpr.getLine(),
+                        binaryExpr.getColumn(),
+                        message,
+                        null)
+                );
+                return null;
+            }
+
         }
+        else{
+            SpecsCheck.checkArgument(binaryExpr.getChildren().size() == 2, () -> "Binary expressions should have two operands.");
+            JmmNode leftOperand = binaryExpr.getChildren().get(0);
+            JmmNode rightOperand = binaryExpr.getChildren().get(1);
+            String operator = binaryExpr.get("op");
+
+            Type leftType = getType(leftOperand, symbolTable);
+            Type rightType = getType(rightOperand, symbolTable);
+
+            if (leftType == null || rightType == null) {
+                var message = String.format("'%s' does not allow null elements.", binaryExpr);
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        binaryExpr.getLine(),
+                        binaryExpr.getColumn(),
+                        message,
+                        null)
+                );
+                return null;
+            }
+
+            isValid = switch (operator) {
+                case "+", "-", "*", "/" -> leftType.getName().equals("int") && rightType.getName().equals("int");
+                case "&&", "||" -> leftType.getName().equals("boolean") && rightType.getName().equals("boolean");
+                case "<", ">", "<=", ">=", "==", "!=" -> leftType.getName().equals(rightType.getName());
+                default -> false;
+            };
+
+            if (!isValid) {
+                var message = String.format("Type mismatch: Operator '%s' cannot be applied to types '%s' and '%s'.",
+                        operator, leftType, rightType);
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        binaryExpr.getLine(),
+                        binaryExpr.getColumn(),
+                        message,
+                        null)
+                );
+            }
+        }
+
         return null;
     }
 

@@ -42,7 +42,7 @@ public class Launcher {
         System.out.println(semanticsResult);
         TestUtils.noErrors(semanticsResult.getReports());
 
-
+        /*
         // Optimization stage
         JmmOptimizationImpl ollirGen = new JmmOptimizationImpl();
         OllirResult ollirResult = ollirGen.toOllir(semanticsResult);
@@ -58,6 +58,8 @@ public class Launcher {
 
         // Print Jasmin code
         //System.out.println(jasminResult.getJasminCode());
+
+         */
     }
 
 }
