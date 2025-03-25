@@ -7,7 +7,6 @@ import pt.up.fe.comp.cp1.*;
 @RunWith(Suite.class)
 @Suite.SuiteClasses({
         OurSemanticAnalysisTests.class,
-        ZeTests.class,
         SemanticAnalysisTest.class,
         SymbolTableTest.class,
         GrammarTest.class

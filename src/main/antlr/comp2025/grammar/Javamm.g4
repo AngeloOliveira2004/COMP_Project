@@ -75,14 +75,14 @@ expr
     | 'new' 'int' '[' expr ']' #NewArray
     | 'new' name=ID '(' ')' #NewObject
     | name='!' expr #NotExpr
-    | expr op=('*' | '/') expr #BinaryOpMultDiv
-    | expr op=('+' | '-') expr #BinaryOpAddSub
+    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
+    | expr op=('*' | '/') expr #BinaryOp
+    | expr op=('+' | '-') expr #BinaryOp
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
     | expr op='&&' expr #LogicalAnd
     | expr op='||' expr #LogicalOr
     | expr '.' 'length' #LengthAccess
     | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
-    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment

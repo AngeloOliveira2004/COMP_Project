@@ -1,11 +1,13 @@
-// Must work, A is consider a superclass of B
-import A;
-import B;
-class C extends D{
-    A a;
+class IntAddition{
 
-    public int nothing(){
-        a = new B();
-        return 1;
+    public static void main(String[] args) {
+
+    }
+
+    public int foo() {
+        int a;
+        a = 1+1+1+1+1;
+
+        return a;
     }
 }

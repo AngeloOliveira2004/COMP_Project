@@ -2,10 +2,14 @@
 import A;
 import B;
 class C extends D{
-    A a;
+    int a;
+    B b;
 
     public int nothing(){
-        a = new B();
+
+        b = new B();
+
+        a = 1 * b;
         return 1;
     }
 }
