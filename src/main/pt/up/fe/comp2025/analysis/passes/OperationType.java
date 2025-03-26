@@ -21,11 +21,14 @@ public class OperationType extends AnalysisVisitor{
 
         var c = binaryExpr.getKind();
 
+        // ensure expression is binary operation
         if(!(binaryExpr.getKind().equals("BinaryOp") || binaryExpr.getKind().startsWith("Logical"))) {
             return null;
         }
+        // verify operand number
         SpecsCheck.checkArgument(binaryExpr.getChildren().size() == 2, () -> "Binary expressions should have two operands.");
 
+        // get operation information
         JmmNode leftOperand = binaryExpr.getChildren().get(0);
         JmmNode rightOperand = binaryExpr.getChildren().get(1);
         String operator = binaryExpr.get("op");

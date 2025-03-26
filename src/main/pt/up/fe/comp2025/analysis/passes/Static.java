@@ -87,7 +87,7 @@ public class Static extends AnalysisVisitor {
      */
     private Void visitMethodDecl(JmmNode methodDecl, SymbolTable symbolTable) {
         currentMethod = methodDecl.get("name");
-        isStatic = methodDecl.hasAttribute("static");
+        isStatic = methodDecl.getKind().equals("StaticMethodDecl");
         return null;
     }
 
