@@ -39,6 +39,7 @@ public enum Kind {
     METHOD_CALL,
     ARRAY_INIT,
     ARRAY_ACCESS,
+    ARRAY_ASSIGN_STMT,
     VAR_REF;
 
 

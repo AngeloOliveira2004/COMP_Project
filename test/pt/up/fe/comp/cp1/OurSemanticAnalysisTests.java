@@ -184,11 +184,49 @@ public class OurSemanticAnalysisTests {
     }
 
     @Test
+    public void noReturn2(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NoReturn2.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
     public void ArrayIndexAssignment(){
         var result = TestUtils
                 .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ArrayIndexAssignment.jmm"));
         TestUtils.noErrors(result);
     }
+
+    @Test
+    public void ArrayIndexRight1(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ArrayIndexRight1.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void ArrayIndexRight2(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ArrayIndexRight2.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void ArrayIndexWrong1(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ArrayIndexWrong1.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+    @Test
+    public void ArrayIndexWrong2(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ArrayIndexWrong2.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
 }
 
 

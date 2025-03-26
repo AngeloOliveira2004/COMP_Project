@@ -1,0 +1,7 @@
+class ArrayIndexRight1{
+
+    public void foo(int a){
+        int[] array;
+        array[a] = 0;
+    }
+}

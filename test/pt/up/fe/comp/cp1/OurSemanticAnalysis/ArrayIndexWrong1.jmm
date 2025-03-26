@@ -1,0 +1,7 @@
+class ArrayIndexWrong1{
+
+    public void foo(String a){
+        int[] array;
+        array[a] = 0;
+    }
+}

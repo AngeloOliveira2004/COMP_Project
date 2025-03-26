@@ -1,0 +1,7 @@
+class ArrayIndexWrong1{
+
+    public void foo(){
+        int[] array;
+        array["1"] = 0;
+    }
+}

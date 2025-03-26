@@ -21,6 +21,7 @@ public class ArrayAccess extends AnalysisVisitor {
     protected void buildVisitor() {
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.ARRAY_ACCESS, this::visitArrayAccess);
+        addVisit(Kind.ARRAY_ASSIGN_STMT, this::visitArrayAssign);
     }
 
     private Void visitMethodDecl(JmmNode method, SymbolTable symbolTable) {
@@ -35,6 +36,55 @@ public class ArrayAccess extends AnalysisVisitor {
         String kind = arrayNode.getKind();
 
         if(!kind.equals("VarRef") || !Objects.requireNonNull(getVariableType(varName, symbolTable)).isArray()){
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    arrayAccess.getLine(),
+                    arrayAccess.getColumn(),
+                    "Array access not being done over array variable.",
+                    null
+            ));
+            return null;
+        }
+
+        var variableType = getVariableType(varName, symbolTable);
+
+        try {
+            String varargValue = variableType.get("vararg"); // Attempt to get value , only should exist to variables of type vararg , could not exist in case not an vararg
+            if ("true".equals(varargValue)) {
+                Type indexType = getExpressionType(indexNode, symbolTable);
+                if(indexType.getName().equals("int") && !indexType.isArray()) {
+                    return null;
+                }
+
+            }
+        } catch (Exception ignored) {}
+
+        Type indexType;
+
+        indexType = getExpressionType(indexNode, symbolTable);
+        if(indexType == null) {
+            indexType = getVariableType(indexNode.get("name"), symbolTable);
+        }
+
+        if (indexType == null || !indexType.getName().equals("int") || indexType.isArray()) {
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    arrayAccess.getLine(),
+                    arrayAccess.getColumn(),
+                    "Invalid array index: Index must be an integer, found '" + indexType + "'.",
+                    null
+            ));
+        }
+
+        return null;
+    }
+
+    private Void visitArrayAssign(JmmNode arrayAccess, SymbolTable symbolTable) {
+        JmmNode indexNode = arrayAccess.getChildren().get(0);
+        String varName = arrayAccess.get("value");
+        Type arrayAccessType = getVariableType(varName, symbolTable);
+
+        if(arrayAccessType != null && !arrayAccessType.isArray()) {
             addReport(Report.newError(
                     Stage.SEMANTIC,
                     arrayAccess.getLine(),
