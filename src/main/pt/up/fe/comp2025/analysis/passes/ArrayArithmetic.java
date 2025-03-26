@@ -15,7 +15,7 @@ import pt.up.fe.comp2025.ast.Kind;
 public class ArrayArithmetic extends AnalysisVisitor {
     private String currentMethod;
     /**
-     * Adds visits for Method Declarations, (integer)nBinary Operations and Expressions (to check for Logical Binary Operations)
+     * Adds visits for Method Declarations, (integer) Binary Operations and Expressions (to check for Logical Binary Operations)
      */
     @Override
     public void buildVisitor() {
