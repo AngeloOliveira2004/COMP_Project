@@ -14,7 +14,6 @@ public class OperationType extends AnalysisVisitor{
     @Override
     public void buildVisitor() {
         addVisit(Kind.BINARY_OP, this::visitBinaryExpr);
-        addVisit(Kind.EXPR, this::visitBinaryExpr);
     }
 
     private Void visitBinaryExpr(JmmNode binaryExpr, SymbolTable symbolTable) {

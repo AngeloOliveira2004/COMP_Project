@@ -227,6 +227,21 @@ public class OurSemanticAnalysisTests {
         System.out.println(result.getReports());
     }
 
+    @Test
+    public void NotAStatement(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NotAStatement.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+    @Test
+    public void NotAStatement2(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NotAStatement2.jmm"));
+        TestUtils.noErrors(result);
+    }
+
 }
 
 

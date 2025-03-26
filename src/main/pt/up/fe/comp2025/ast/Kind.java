@@ -27,7 +27,7 @@ public enum Kind {
     IF_STMT,
     WHILE_STMT,
     RETURN_STMT,
-    EXPR,
+    EXPR_STMT,
     BINARY_OP,
     INTEGER_LITERAL,
     BOOLEAN_TRUE,

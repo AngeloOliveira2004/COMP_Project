@@ -21,7 +21,6 @@ public class ArrayArithmetic extends AnalysisVisitor {
     public void buildVisitor() {
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.BINARY_OP, this::visitBinaryOp);
-        addVisit(Kind.EXPR, this::visitBinaryOp);
     }
 
     /**

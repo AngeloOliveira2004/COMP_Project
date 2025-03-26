@@ -1,0 +1,17 @@
+import A;
+import B;
+class NotAStatement{
+
+    public static void main(String[] args) {
+
+    }
+
+    public int foo() {
+        A a;
+        int b;
+        int c;
+        1;
+
+        return b;
+    }
+}
