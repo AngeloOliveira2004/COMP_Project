@@ -1,13 +1,16 @@
-class IntAddition{
-
-    public static void main(String[] args) {
-
-    }
+class A {
 
     public int foo() {
-        int a;
-        a = 1+1+1+1+1;
 
-        return a;
+
+        int a;
+        int b;
+
+        a = 2 * 3 + 1;
+
+        b = a + 2;
+
+       return 0;
     }
+
 }
