@@ -82,6 +82,8 @@ public class ArrayArithmetic extends AnalysisVisitor {
             ));
         }
 
+        binaryOp.putObject("type", new Type("int", false));
+
         return null;
 
     }

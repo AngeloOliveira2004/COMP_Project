@@ -80,6 +80,9 @@ public class OperationType extends AnalysisVisitor{
                     null)
             );
         }
+
+        binaryExpr.putObject("type", new Type("int", false));
+
         return null;
     }
 

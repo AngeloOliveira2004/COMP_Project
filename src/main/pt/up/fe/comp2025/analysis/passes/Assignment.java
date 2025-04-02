@@ -56,6 +56,7 @@ public class Assignment extends AnalysisVisitor {
         // Get the target variable information
         String targetVarName = assignNode.get("value");
         Type targetVarType = lookupVariableType(targetVarName, symbolTable);
+        assignNode.putObject("type", targetVarType);
 
         // Get the expression being assigned
         JmmNode expressionNode = assignNode.getChildren().getFirst();
@@ -176,6 +177,7 @@ public class Assignment extends AnalysisVisitor {
             }
         }
 
+        arrayNode.putObject("type", expectedType);
         // Create array type based on the element type
         return new Type(expectedType.getName(), true);
     }
@@ -224,6 +226,7 @@ public class Assignment extends AnalysisVisitor {
     private Void validateObjectAssignment(JmmNode assignNode, SymbolTable symbolTable) {
         String targetVarName = assignNode.get("value");
         Type targetVarType = lookupVariableType(targetVarName, symbolTable);
+        assignNode.putObject("type", targetVarType);
 
         // Find containing method by traversing up the AST
         String methodName = findContainingMethodName(assignNode);
@@ -280,6 +283,7 @@ public class Assignment extends AnalysisVisitor {
         String targetVarName = assignNode.get("value");
         String methodName = assignNode.getParent().get("name");
         Type targetVarType = lookupVariableType(targetVarName, symbolTable);
+        assignNode.putObject("type", targetVarType);
 
         // Get class types for both variables
         String targetClassName = lookupVariableClassName(symbolTable, targetVarName, methodName);

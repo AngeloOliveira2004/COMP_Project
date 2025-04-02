@@ -6,7 +6,8 @@ class IntAddition{
 
     public int foo() {
         int a;
-        a = 1+1+1+1+1;
+        a = 1+1+1+1+a;
+        a = a.foo();
 
         return a;
     }

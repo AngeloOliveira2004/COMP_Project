@@ -141,28 +141,36 @@ public class ArrayAccess extends AnalysisVisitor {
      */
     private Type getExpressionType(JmmNode expr, SymbolTable table) {
         if (expr.getKind().equals(Kind.INTEGER_LITERAL.name()) || expr.getKind().equals("IntegerLiteral")) {
+            expr.putObject("type", new Type("int", false));
             return new Type("int", false);
         }
         if (expr.getKind().equals(Kind.VAR_REF.name())) {
             String varName = expr.get("name");
-            return getVariableType(varName, table);
+            var varType = getVariableType(varName, table);
+            expr.putObject("type", varType);
+            return varType;
         }
         if (expr.getKind().equals(Kind.BINARY_OP.name())) {
             String operator = expr.get("op");
             if (operator.equals("*") || operator.equals("/") || operator.equals("+") || operator.equals("-")) {
+                expr.putObject("type", new Type("int", false));
                 return new Type("int", false);
             }
         }
         if (expr.getKind().equals(Kind.BOOLEAN_TRUE.name()) || expr.getKind().equals(Kind.BOOLEAN_FALSE.name())) {
+            expr.putObject("type", new Type("boolean", false));
             return new Type("boolean", false);
         }
         if (expr.getKind().equals(Kind.STRING_LITERAL.name())) {
+            expr.putObject("type", new Type("String", false));
             return new Type("String", false);
         }
         if (expr.getKind().equals(Kind.CHAR_LITERAL.name())) {
+            expr.putObject("type", new Type("char", false));
             return new Type("char", false);
         }
         if (expr.getKind().startsWith("Logical")) {
+            expr.putObject("type", new Type("boolean", false));
             return new Type("boolean", false);
         }
 
