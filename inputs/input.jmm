@@ -6,7 +6,10 @@ class IntAddition{
 
     public int foo() {
         int a;
+        int b;
         a = 1+1+1+1+1;
+
+        b = a * 2;
 
         return a;
     }
