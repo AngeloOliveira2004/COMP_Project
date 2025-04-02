@@ -46,7 +46,7 @@ public class ArrayArithmetic extends AnalysisVisitor {
      */
     private Void visitBinaryOp(JmmNode binaryOp, SymbolTable table) {
         // discards Expression nodes that aren't integer binary operations or logical binary operations
-        if(!(binaryOp.getKind().equals(Kind.BINARY_OP) || binaryOp.getKind().startsWith("Logical"))) {
+        if(!(binaryOp.getKind().equals("BinaryOp") || binaryOp.getKind().startsWith("Logical"))) {
             return null;
         }
 
@@ -61,13 +61,13 @@ public class ArrayArithmetic extends AnalysisVisitor {
 
         // if not checks if variable is array
         if (!leftIsArray && leftOperand.getKind().equals(Kind.VAR_REF.getNodeName())) {
-            String varName = leftOperand.get("value");
+            String varName = leftOperand.get("name");
             Type leftType = getVariableType(varName, table);
             if (leftType != null) leftIsArray = leftType.isArray();
         }
 
         if (!rightIsArray && rightOperand.getKind().equals(Kind.VAR_REF.getNodeName())) {
-            String varName = rightOperand.get("value");
+            String varName = rightOperand.get("name");
             Type rightType = getVariableType(varName, table);
             if (rightType != null) rightIsArray = rightType.isArray();
         }

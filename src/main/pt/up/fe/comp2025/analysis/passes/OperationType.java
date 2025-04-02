@@ -17,9 +17,6 @@ public class OperationType extends AnalysisVisitor{
     }
 
     private Void visitBinaryExpr(JmmNode binaryExpr, SymbolTable symbolTable) {
-
-        var c = binaryExpr.getKind();
-
         // ensure expression is binary operation
         if(!(binaryExpr.getKind().equals("BinaryOp") || binaryExpr.getKind().startsWith("Logical"))) {
             return null;
