@@ -4,9 +4,10 @@ class IntAddition{
 
     }
 
-    public int foo() {
-        int a;
-        a = 1+1+1+1+1;
+    public boolean foo() {
+        boolean a;
+        a = false || true;
+        a = 1 < 2;
 
         return a;
     }

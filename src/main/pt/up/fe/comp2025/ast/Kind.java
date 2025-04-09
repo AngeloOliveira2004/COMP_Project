@@ -40,6 +40,10 @@ public enum Kind {
     ARRAY_INIT,
     ARRAY_ACCESS,
     ARRAY_ASSIGN_STMT,
+    LOGICAL_COMPARATOR,
+    LOGICAL_AND,
+    LOGICAL_OR,
+    INCREMENT,
     VAR_REF;
 
 
