@@ -85,4 +85,21 @@ public class JmmSymbolTable extends AJmmSymbolTable {
     public String toString() {
         return print();
     }
+
+    public Type getVariableAssignedType(String variableName , String ScopeName){
+
+        List<Symbol> functionVariables = locals.get(ScopeName);
+
+        for(Symbol symbol : functionVariables){
+            if (symbol.getName().equals(variableName)){
+                return symbol.getType();
+            }
+        }
+
+        return new Type("error" , false);
+    }
+
+    public Type getFunctionReturnType(String functionName){
+        return returnTypes.get(functionName);
+    }
 }

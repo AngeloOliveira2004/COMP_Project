@@ -43,6 +43,7 @@ public class Launcher {
         TestUtils.noErrors(semanticsResult.getReports());
 
 
+        /*
         // Optimization stage
         JmmOptimizationImpl ollirGen = new JmmOptimizationImpl();
         OllirResult ollirResult = ollirGen.toOllir(semanticsResult);
@@ -50,7 +51,7 @@ public class Launcher {
 
         // Print OLLIR code
         System.out.println(ollirResult.getOllirCode());
-
+        */
 
         /*
         // Code generation stage

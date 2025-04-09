@@ -40,7 +40,6 @@ public class JmmSymbolTableBuilder {
 
         reports = new ArrayList<>();
 
-        // TODO: After your grammar supports more things inside the program (e.g., imports) you will have to change this
         var classDecl = root.getChildren(CLASS_DECL).getFirst();
         SpecsCheck.checkArgument(Kind.CLASS_DECL.check(classDecl), () -> "Expected a class declaration: " + classDecl);
         String className = classDecl.get("name");

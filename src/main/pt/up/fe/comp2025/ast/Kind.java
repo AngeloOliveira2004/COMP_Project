@@ -10,7 +10,6 @@ import java.util.Set;
 
 /**
  * Enum that mirrors the nodes that are supported by the AST.
- *
  * This enum allows to handle nodes in a safer and more flexible way that using strings with the names of the nodes.
  */
 public enum Kind {
@@ -40,9 +39,20 @@ public enum Kind {
     ARRAY_INIT,
     ARRAY_ACCESS,
     ARRAY_ASSIGN_STMT,
-    VAR_REF;
+    VAR_REF,
 
 
+    PARENTHESIZED_EXPR,
+    NEW_ARRAY,
+    NEW_OBJECT,
+    NOT_EXPR,
+    LOGICAL_COMPARATOR,
+    LOGICAL_AND,
+    LOGICAL_OR,
+    LENGTH_ACCESS,
+    FUNCTION_CALL,
+    INCREMENT
+    ;
     private final String name;
 
     private Kind(String name) {

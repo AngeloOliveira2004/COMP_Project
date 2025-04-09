@@ -56,9 +56,6 @@ public class OperationType extends AnalysisVisitor{
             return null;
         }
 
-        var a = leftType.getName();
-        var b = rightType.getName();
-
         boolean isValid = switch (operator) {
             case "+", "-", "*", "/" -> leftType.getName().equals("int") && rightType.getName().equals("int");
             case "&&", "||" -> leftType.getName().equals("boolean") && rightType.getName().equals("boolean");
