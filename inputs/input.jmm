@@ -16,7 +16,7 @@ class IntAddition{
         A c;
         c = new A();
 
-//        b = this.a(1);
+        b = this.a(1);
         b = c.fee(1,2);
 
         return true;
