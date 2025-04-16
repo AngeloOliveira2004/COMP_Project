@@ -1,6 +1,5 @@
 package pt.up.fe.comp2025.analysis.truePasses;
 
-import pt.up.fe.comp.jmm.analysis.table.Symbol;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
@@ -9,9 +8,7 @@ import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class MethodVerification extends AnalysisVisitor {
 
@@ -180,19 +177,19 @@ public class MethodVerification extends AnalysisVisitor {
         return 0;
     }
 
-    private Void verifyImportAndSuperclass(JmmNode node , JmmNode parentNode , SymbolTable table) {
+    private void verifyImportAndSuperclass(JmmNode node , JmmNode parentNode , SymbolTable table) {
         List<String> imports = table.getImports();
         String superClass = table.getSuper();
         Type identifierType = parseTypeString(node.get("type"));
 
         if(superClass.equals(identifierType.getName())){
             parentNode.putObject("type", identifierType);
-            return null;
+            return;
         }
 
         if(imports.contains('[' + identifierType.getName() + ']')){
             new ExpressionPass().setNodeType(parentNode , table);
-            return null;
+            return;
         }
 
         addReport(
@@ -205,7 +202,6 @@ public class MethodVerification extends AnalysisVisitor {
                 )
         );
 
-        return null;
     }
 
     private void varArgMethodVerification(List<JmmNode> node, SymbolTable table) {
