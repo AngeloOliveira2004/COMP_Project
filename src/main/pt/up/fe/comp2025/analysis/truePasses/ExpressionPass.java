@@ -34,8 +34,8 @@ public class ExpressionPass  extends AnalysisVisitor {
         addVisit(Kind.NOT_EXPR , this::visitNotExpression);
         addVisit(Kind.BINARY_OP , this::visitBinaryOp);
         addVisit(Kind.LOGICAL_COMPARATOR , this::visitLogicalComparator);
-        addVisit(Kind.LOGICAL_AND , this::visitLogicalAnd);
-        addVisit(Kind.LOGICAL_OR , this::visitLogicalOr);
+        addVisit(Kind.LOGICAL_AND , this::visitLogical);
+        addVisit(Kind.LOGICAL_OR , this::visitLogical);
         addVisit(Kind.INCREMENT, this::visitIncrement);
     }
 
@@ -466,14 +466,6 @@ public class ExpressionPass  extends AnalysisVisitor {
         return null;
     }
 
-
-//    private Void visitFunctionCall(JmmNode jmmNode, SymbolTable symbolTable) {
-//
-//        var b = 0;
-//
-//        return null;
-//    }
-
     private Void visitArrayInit(JmmNode jmmNode, SymbolTable symbolTable) {
 
         JmmSymbolTable table = (JmmSymbolTable) symbolTable;
@@ -564,7 +556,7 @@ public class ExpressionPass  extends AnalysisVisitor {
     }
 
 
-    private Void visitLogicalAnd(JmmNode jmmNode, SymbolTable symbolTable) {
+    private Void visitLogical(JmmNode jmmNode, SymbolTable symbolTable) {
         /* Logical Operand Logic
 * case "<", ">", "<=", ">=", "==", "!=" -> {
                 // For comparison operators
@@ -601,45 +593,6 @@ public class ExpressionPass  extends AnalysisVisitor {
         *
         * */
 
-        return null;
-    }
-
-    private Void visitLogicalOr(JmmNode jmmNode, SymbolTable symbolTable) {
-        /* Logical Operand Logic
-* case "<", ">", "<=", ">=", "==", "!=" -> {
-                // For comparison operators
-                if (leftType.equals("int") && rightType.equals("int")) {
-                    jmmNode.put("type", "boolean");
-                } else {
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    jmmNode.getLine(),
-                                    jmmNode.getColumn(),
-                                    "Incompatible types for comparison: " + leftType + " " + operator + " " + rightType,
-                                    null)
-                    );
-                    jmmNode.put("type", "boolean"); // Default to boolean for error recovery
-                }
-            }
-            case "&&", "||" -> {
-                // For logical operators, both operands must be booleans
-                if (leftType.equals("boolean") && rightType.equals("boolean")) {
-                    jmmNode.put("type", "boolean");
-                } else {
-                    addReport(
-                        Report.newError(
-                            Stage.SEMANTIC,
-                            jmmNode.getLine(),
-                            jmmNode.getColumn(),
-                            "Incompatible types for logical operation: " + leftType + " " + operator + " " + rightType,
-                            null)
-                    );
-                    jmmNode.put("type", "boolean"); // Default to boolean for error recovery
-                }
-            }
-*
-* */
         return null;
     }
 

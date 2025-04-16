@@ -88,20 +88,20 @@ public class IfandWhilePass extends AnalysisVisitor {
             new ExpressionPass().setNodeType(conditionNode , symbolTable);
         }
 
-        Type conditioType = this.parseTypeString(conditionNode.get("type"));
+        Type conditionType = this.parseTypeString(conditionNode.get("type"));
 
-        if(!conditioType.equals(new Type("boolean" , false))){
+        if(!conditionType.equals(new Type("boolean" , false))){
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
                             node.getLine(),
                             node.getColumn(),
-                            "Id condition must be a Boolean. Got " + conditioType + " instead.",
+                            "Id condition must be a Boolean. Got " + conditionType + " instead.",
                             null)
             );
         }
 
-        node.putObject("type" , conditioType);
+        node.putObject("type" , conditionType);
 
 
         return null;

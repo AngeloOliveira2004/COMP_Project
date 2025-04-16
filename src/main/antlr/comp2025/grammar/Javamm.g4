@@ -6,12 +6,10 @@ grammar Javamm;
 
 // Lexer Rules
 ID : [a-zA-Z_$][a-zA-Z0-9_$]* ;
-INT : '-'? ( [0-9] | [1-9][0-9]*);
+INT : [0-9] | [1-9][0-9]*;
 LINE_COMMENT : '//' ~[\r\n]* '\r'? '\n' -> skip ;
 COMMENT : '/*' .*? '*/' -> skip ;
 WS : [ \t\r\n\f]+ -> skip ;
-
-
 
 // Parser Rules
 program
@@ -43,15 +41,11 @@ param
     : type name=ID
     ;
 
-paramList
-    : param (',' param)*
-    ;
 
-
-methodDecl
-    : ('public')? type name=ID '(' paramList* ')' '{' varDecl* stmt* returnStmt '}'
-    | ('public')? type name=ID '(' paramList* ')' '{' varDecl* stmt* '}'
-    | ('public')? 'static' type 'main' '(' 'String' '[' ']' name=ID ')' '{' varDecl* stmt* '}'
+methodDecl locals[boolean isStatic=false]
+    : ('public')? type name=ID '(' (param ( ',' param)*)? ')' '{' varDecl* stmt* returnStmt '}'
+    | ('public')? type name=ID '(' (param ( ',' param)*)? ')' '{' varDecl* stmt* '}'
+    | ('public')? 'static' type 'main' '(' 'String' '[' ']' name=ID ')' '{' varDecl* stmt* '}' {$isStatic=true;}
     ;
 
 returnStmt
@@ -64,7 +58,6 @@ type locals[boolean array=false , boolean vararg=false]
     | value='boolean' #Boolean
     | value='int' #Integer
     | value='String' #String
-    | value='char' #Char
     | value='void' #Void
     | value=ID #Id
     ;
