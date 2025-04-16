@@ -41,7 +41,7 @@ public class Launcher {
         JmmSemanticsResult semanticsResult = sema.semanticAnalysis(parserResult);
         System.out.println(semanticsResult);
         TestUtils.noErrors(semanticsResult.getReports());
-
+        System.out.println(parserResult.getRootNode().toTree());
 
         /*
         // Optimization stage

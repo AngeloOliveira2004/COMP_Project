@@ -1,4 +1,4 @@
-package pt.up.fe.comp2025.analysis.passes;
+package pt.up.fe.comp2025.analysis.truePasses;
 
 import pt.up.fe.comp.jmm.analysis.table.Symbol;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
@@ -47,7 +47,18 @@ public class MethodVerification extends AnalysisVisitor {
              //Get the arguments of the method call
              var parametersCaller = node.getChildren().subList(1, node.getNumChildren());
 
-             var parametersMethodSize = parametersMethod == null ? 0 : parametersCaller.size();
+             if(parametersMethod == null){
+                 addReport(Report.newError(
+                         Stage.SEMANTIC,
+                         node.getLine(),
+                         node.getColumn(),
+                         "Method " + methodName + " does not exist.",
+                         null
+                 ));
+                 return null;
+             }
+
+             var parametersMethodSize = parametersMethod.size();
 
              //Check if the number of arguments is the same
              if(parametersMethodSize != parametersCaller.size()){
@@ -58,6 +69,7 @@ public class MethodVerification extends AnalysisVisitor {
                          "Method " + methodName + " has " + parametersMethodSize + " arguments, but " + parametersCaller.size() + " were provided.",
                          null
                  ));
+                 return null;
              }
 
              //Check if the arguments have the same type
@@ -66,7 +78,6 @@ public class MethodVerification extends AnalysisVisitor {
                  var parameterCaller = parametersCaller.get(i);
                  var parameterCallerType = getExpressionType(parameterCaller, table, parentMethodName);
 
-                 assert parametersMethod != null;
                  var parameterMethod = parametersMethod.get(i);
 
                  var isVarArg = Objects.requireNonNull(parameterMethod).getType().get("vararg").equals("true");
@@ -77,12 +88,12 @@ public class MethodVerification extends AnalysisVisitor {
                      break;
                  }else{
 
-                     if(!Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getType().getName()) && (parameterCallerType.isArray() == parameterMethod.getType().isArray())){
+                     if(!(Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getType().getName()) && (parameterCallerType.isArray() == parameterMethod.getType().isArray()))){
                          addReport(Report.newError(
                                  Stage.SEMANTIC,
                                  parameterCaller.getLine(),
                                  parameterCaller.getColumn(),
-                                 "Method " + methodName + " expects argument of type " + parameterMethod.getName() + ", but " + parameterCallerType.getName() + " was provided.",
+                                 "Method " + methodName + " expects argument of type " + parameterMethod.getType() + ", but " + new Type(parameterCallerType.getName() , parameterCallerType.isArray())  + " was provided.",
                                  null
                          ));
                      }

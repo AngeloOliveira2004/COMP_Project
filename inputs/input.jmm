@@ -1,16 +1,44 @@
+import A;
+
 class IntAddition{
 
     public static void main(String[] args) {
 
     }
 
+    public int a(int b){
+
+        return 1;
+    }
+
     public boolean foo() {
-        boolean a;
+        int[] a;
         int b;
         int c;
 
-        b = (2+c) * 5;
+        int d;
 
-        return (1+2);
+        int k;
+
+        IntAddition intAddition;
+
+        A m;
+
+        int[] l;
+        l = new int[1+2];
+
+        l[0] = this.a(a[0]);
+
+                m = new A();
+
+        b = m.akk();
+
+        k = this.a(1).length;
+
+        d = this.a(1);
+
+        b = (2+c) * a[a[c]] + this.a(1);
+
+        return true;
     }
 }

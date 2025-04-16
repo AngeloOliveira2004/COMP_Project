@@ -1,6 +1,5 @@
 package pt.up.fe.comp2025.analysis.truePasses;
 
-import pt.up.fe.comp.jmm.analysis.table.Symbol;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
@@ -10,32 +9,59 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
 
-import java.util.Optional;
-
-
-
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 public class ExpressionPass  extends AnalysisVisitor {
 
+    private final Set<JmmNode> visitedNodes = new HashSet<>();
+
     @Override
     public void buildVisitor() {
-        addVisit(Kind.PARENTHESIZED_EXPR, this::visitParenthesizedExpression );
         addVisit(Kind.ARRAY_ACCESS , this::visitArrayAccess);
         addVisit(Kind.NEW_ARRAY , this::visitNewArray);
         addVisit(Kind.NEW_OBJECT , this::visitNewObject);
+        addVisit(Kind.VAR_REF , this::visitVarRef);
+        addVisit(Kind.THIS_REF , this::visitThisRef);
+        addVisit(Kind.LENGTH_ACCESS , this::visitLengthAccess);
+        //addVisit(Kind.FUNCTION_CALL , this::visitFunctionCall);
+        addVisit(Kind.ARRAY_INIT , this::visitArrayInit);
+        //addVisit(Kind.METHOD_CALL  , this::visitMethodCall);
+
+        addVisit(Kind.PARENTHESIZED_EXPR, this::visitParenthesizedExpression );
         addVisit(Kind.NOT_EXPR , this::visitNotExpression);
-        addVisit(Kind.METHOD_CALL  , this::visitMethodCall);
         addVisit(Kind.BINARY_OP , this::visitBinaryOp);
         addVisit(Kind.LOGICAL_COMPARATOR , this::visitLogicalComparator);
         addVisit(Kind.LOGICAL_AND , this::visitLogicalAnd);
         addVisit(Kind.LOGICAL_OR , this::visitLogicalOr);
-        addVisit(Kind.LENGTH_ACCESS , this::visitLengthAccess);
-        addVisit(Kind.FUNCTION_CALL , this::visitFunctionCall);
-        addVisit(Kind.ARRAY_INIT , this::visitArrayInit);
         addVisit(Kind.INCREMENT, this::visitIncrement);
-        addVisit(Kind.VAR_REF , this::visitVarRef);
-        addVisit(Kind.THIS_REF , this::visitThisRef);
     }
+
+    public Type parseTypeString(String s) {
+        s = s.replace("Type [", "").replace("]", "").trim();
+
+        String[] parts = s.split(",");
+        String name = "";
+        boolean isArray = false;
+
+        for (String part : parts) {
+            String[] keyValue = part.trim().split("=");
+            if (keyValue.length == 2) {
+                String key = keyValue[0].trim();
+                String value = keyValue[1].trim();
+
+                if (key.equals("name")) {
+                    name = value;
+                } else if (key.equals("isArray")) {
+                    isArray = Boolean.parseBoolean(value);
+                }
+            }
+        }
+        return new Type(name, isArray);
+    }
+
 
     public JmmNode getParentMethodNode(JmmNode node) {
         while (node.getParent() != null) {
@@ -64,8 +90,9 @@ public class ExpressionPass  extends AnalysisVisitor {
         } else if(leftNode.getKind().equals(Kind.BINARY_OP.toString())) {
             this.visitBinaryOp(leftNode, symbolTable);
         } else {
-            // Handle literal or identifier directly
-            setNodeType(leftNode, symbolTable);
+            if(!visitedNodes.contains(leftNode)) {
+                setNodeType(leftNode, symbolTable);
+            }
         }
 
         // Process right operand
@@ -74,20 +101,23 @@ public class ExpressionPass  extends AnalysisVisitor {
         } else if(rightNode.getKind().equals(Kind.BINARY_OP.toString())) {
             this.visitBinaryOp(rightNode, symbolTable);
         } else {
-            // Handle literal or identifier directly
-            setNodeType(rightNode, symbolTable);
+
+            if(!visitedNodes.contains(rightNode)) {
+                setNodeType(rightNode, symbolTable);
+            }
         }
 
         // Get types from the nodes after they've been processed
-        String leftType = leftNode.get("type");
-        String rightType = rightNode.get("type");
+        Type leftType = parseTypeString(leftNode.get("type"));
+        Type rightType = parseTypeString(rightNode.get("type"));
 
         // Type checking logic
         switch (operator) {
             case "+", "-", "*", "/" -> {
                 // For arithmetic operators, both operands must be integers
-                if (leftType.equals("int") && rightType.equals("int")) {
-                    jmmNode.put("type", "int");
+                if (leftType.equals(new Type("int" , false)) && rightType.equals(new Type("int" , false))) {
+                    jmmNode.putObject("type", new Type("int" , false));
+
                 } else {
                     addReport(
                             Report.newError(
@@ -97,7 +127,7 @@ public class ExpressionPass  extends AnalysisVisitor {
                                     "Incompatible types for arithmetic operation: " + leftType + " " + operator + " " + rightType,
                                     null)
                     );
-                    jmmNode.put("type", "int"); // Default to int for error recovery
+                    jmmNode.putObject("type", new Type("error" , false));
                 }
             }
             default -> {
@@ -110,7 +140,7 @@ public class ExpressionPass  extends AnalysisVisitor {
                                 "Unknown operator: " + operator,
                                 null)
                 );
-                jmmNode.put("type", "error");
+                jmmNode.putObject("type", new Type("error" , false));
             }
         }
 
@@ -128,7 +158,7 @@ public class ExpressionPass  extends AnalysisVisitor {
                             "Parenthesized expression should have exactly one child",
                             null)
             );
-            jmmNode.put("type", "error");
+            jmmNode.putObject("type", new Type("error" , false));
             return null;
         }
 
@@ -145,31 +175,37 @@ public class ExpressionPass  extends AnalysisVisitor {
         }
 
         // Copy the type from child to parent
-        jmmNode.put("type", childNode.get("type"));
+        jmmNode.putObject("type", childNode.get("type"));
 
         return null;
     }
 
     // Helper method to set the type for direct nodes (literals, identifiers)
     private void setNodeType(JmmNode node, SymbolTable symbolTable) {
+
+        if(visitedNodes.contains(node)) {
+            return;
+        }
+
+        visitedNodes.add(node);
+
         String currentMethod = this.getParentMethodNode(node).get("name");
 
         JmmSymbolTable jmmSymbolTable = (JmmSymbolTable) symbolTable;
 
         switch (node.getKind()) {
             case "IntegerLiteral":
-                node.put("type", "int");
+                node.putObject("type", new Type("int" , false));
                 break;
             case "BooleanFalse":
             case "BooleanTrue":
-                node.put("type", "boolean");
+                node.putObject("type", new Type("boolean" , false));
                 break;
             case "VarRef":
                 // For variables, look up their type in the symbol table
                 String varName = node.get("name");
 
                 Type variableType = jmmSymbolTable.getVariableAssignedType(varName , currentMethod);
-                //public Type getVariableAssignedType(String variableName , String ScopeName){
 
                 if(variableType.getName().equals("error")) {
                     addReport(
@@ -180,37 +216,121 @@ public class ExpressionPass  extends AnalysisVisitor {
                                     "Undefined variable: " + varName,
                                     null)
                     );
-
-                    node.put("type", "error");
+                    node.putObject("type", new Type("error" , false));
                     return;
                 }else{
-                    node.put("type", variableType.getName());
+                    node.putObject("type", variableType);
                 }
 
                 break;
             case "ThisRef":
-                node.put("type", symbolTable.getClassName());
+                JmmNode parentMethodCall = node.getParent();
+
+                if(!parentMethodCall.hasAttribute("type")){
+                    this.visitThisRef(parentMethodCall, symbolTable);
+                }
+
+                Type parenMethodType = parseTypeString(parentMethodCall.get("type"));
+
+                node.putObject("type", parenMethodType);
                 break;
-            case "METHOD_CALL":
-                //TODO check if the method is an import. If so accept and add import type to the node Posteriorly it will have to be substituted with the actual type
-                // Get the method return type from the symbol table
-                String methodName = node.get("name");
-                if (symbolTable.getMethods().contains(methodName)) {
-                    node.put("type", symbolTable.getReturnType(methodName).getName());
-                } else {
+            case "MethodCall":
+                String methodName = node.get("value");
+
+                //TODO : I assume that posteriorly, we'll need to fetch the return type of the import. For now just accept everything that comes
+                if(symbolTable.getImports().contains(methodName)) {
+                    node.putObject("type", new Type("import" , false));
+                    break;
+                };
+
+                Type returnType = symbolTable.getReturnType(methodName);
+
+                if(returnType == null){
                     addReport(
-                            Report.newError(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                node.getLine(),
+                                node.getColumn(),
+                                "Undefined method call: " + methodName,
+                                null)
+                    );
+                    node.putObject("type", new Type("error" , false));
+                    return;
+                }
+
+                node.putObject("type", returnType);
+                break;
+            case "ArrayAccess":
+
+                JmmNode offset = node.getChildren().get(1);
+                JmmNode variable = node.getChildren().get(0);
+
+                String variableName = variable.get("name");
+                Type variableAssignedType = jmmSymbolTable.getVariableAssignedType(variableName , currentMethod);
+                String variableAssignedTypeName = variableAssignedType.getName();
+                var offsetType = offset.getKind();
+
+                switch (offsetType) {
+                    case "VarRef":
+                        String secondVariableName = offset.get("name");
+
+                        Type secondVariableAssignedType = jmmSymbolTable.getVariableAssignedType(secondVariableName , currentMethod);
+
+                        if(secondVariableAssignedType.getName().equals("int")) {
+
+                            node.putObject("type", new Type("int" , false));
+
+                        }else{
+                            addReport(
+                                Report.newError(
                                     Stage.SEMANTIC,
                                     node.getLine(),
                                     node.getColumn(),
-                                    "Undefined method: " + methodName,
+                                    "Array Access must be done with Integer.  " + secondVariableAssignedType.getName() + " encountered",
                                     null)
-                    );
-                    node.put("type", "error");
+                            );
+                            node.putObject("type", new Type("error" , false));
+                        }
+
+                        break;
+                    case "IntegerLiteral":
+                        node.putObject("type", new Type(variableAssignedTypeName , false));
+                        break;
+                    case "ArrayAccess":
+                        this.setNodeType(offset, symbolTable);
+
+                        Type offsetValue = parseTypeString(offset.get("type"));
+
+                        if(offsetValue.getName().equals("int")) {
+                            node.putObject("type", new Type("int" , false));
+                        }else{
+                            addReport(
+                                Report.newError(
+                                    Stage.SEMANTIC,
+                                    node.getLine(),
+                                    node.getColumn(),
+                                    "Array Access must be done with Integer.  " + offsetValue.getName() + " encountered",
+                                    null)
+                            );
+                        }
+                        break;
+                    default:
+                        addReport(
+                            Report.newError(
+                                Stage.SEMANTIC,
+                                node.getLine(),
+                                node.getColumn(),
+                                "Array Access must be done with Integer.  " + offsetType + " encountered",
+                                null)
+                        );
+                        node.putObject("type", new Type("error" , false));
                 }
                 break;
-            case "ArrayAccess":
-                //TODO
+            case "ParenthesizedExpr":
+                this.visitParenthesizedExpression(node, symbolTable);
+                break;
+            case "BinaryOp":
+                this.visitBinaryOp(node, symbolTable);
                 break;
             default:
                 addReport(
@@ -221,28 +341,185 @@ public class ExpressionPass  extends AnalysisVisitor {
                                 "Unknown expression type: " + node.getKind(),
                                 null)
                 );
-                node.put("type", "error");
+                node.putObject("type", new Type("error" , false));
                 break;
         }
     }
 
     private Void visitArrayAccess(JmmNode jmmNode, SymbolTable symbolTable) {
+
+        this.setNodeType(jmmNode, symbolTable);
+
+        Type nodeType = parseTypeString(jmmNode.get("type"));
+
+        if(nodeType.getName().equals("error")) {
+            addReport(
+                Report.newError(
+                    Stage.SEMANTIC,
+                    jmmNode.getLine(),
+                    jmmNode.getColumn(),
+                    "Cannot assign type " + jmmNode.getKind() + "on ArrayAccess",
+                    null)
+            );
+        }
+
         return null;
     }
 
     private Void visitNewArray(JmmNode jmmNode, SymbolTable symbolTable) {
+
+        String varName = jmmNode.getParent().get("value");
+        JmmNode scope = this.getParentMethodNode(jmmNode);
+
+        JmmSymbolTable table = (JmmSymbolTable) symbolTable;
+
+        Type varType = table.getVariableAssignedType(varName , scope.get("name"));
+
+        JmmNode child = jmmNode.getChildren().getFirst();
+
+        if(!child.hasAttribute("type")) {
+            this.setNodeType(child , symbolTable);
+        }
+
+        var childType = parseTypeString(child.get("type"));
+
+        if(!childType.getName().equals("int") && childType.isArray()) {
+            addReport(
+                Report.newError(
+                    Stage.SEMANTIC,
+                    jmmNode.getLine(),
+                    jmmNode.getColumn(),
+                    "Int Expexted. " + childType + " found",
+                    null)
+            );
+        }
+
+        jmmNode.putObject("type", varType);
+
         return null;
     }
 
+
+    //New Object can either be import or super class
     private Void visitNewObject(JmmNode jmmNode, SymbolTable symbolTable) {
+
+        //Let's verify if the object is imported or it is the superclass or if it is the current class
+        String obejectName = jmmNode.get("name");
+
+        String superClassName = symbolTable.getSuper();
+        String className = symbolTable.getClassName();
+
+        List<String> imports = symbolTable.getImports();
+
+        if(superClassName != null && !superClassName.equals("None")) {
+            if(obejectName.equals(superClassName)) {
+                jmmNode.putObject("type", new Type(obejectName , false));
+                return null;
+            }
+        }
+
+        if(className.equals(obejectName)){
+            jmmNode.putObject("type", new Type(className , false));
+            return null;
+        }
+
+        if(imports.contains("[" +  obejectName + "]")) {
+            jmmNode.putObject("type", new Type(obejectName , false));
+            return null;
+        }
+
+        addReport(
+            Report.newError(
+                Stage.SEMANTIC,
+                jmmNode.getLine(),
+                jmmNode.getColumn(),
+                "Undeclared type " + obejectName,
+                null)
+        );
+
+
+        return null;
+    }
+
+    private Void visitLengthAccess(JmmNode jmmNode, SymbolTable symbolTable) {
+
+        JmmNode parent = jmmNode.getParent();
+        JmmNode scope = this.getParentMethodNode(jmmNode);
+        JmmSymbolTable table = (JmmSymbolTable) symbolTable;
+
+        Type parentType = table.getVariableAssignedType(parent.get("value") , scope.get("name"));
+
+
+        if(!(Objects.equals(parentType, new Type("int", false))) ) {
+            addReport(
+                Report.newError(
+                    Stage.SEMANTIC,
+                    jmmNode.getLine(),
+                    jmmNode.getColumn(),
+                    ".length returns type int but " + parent.get("value") + " encountered",
+                    null)
+            );
+        }
+
+        jmmNode.putObject("type", new Type("int" , false));
+
+        return null;
+    }
+
+
+//    private Void visitFunctionCall(JmmNode jmmNode, SymbolTable symbolTable) {
+//
+//        var b = 0;
+//
+//        return null;
+//    }
+
+    private Void visitArrayInit(JmmNode jmmNode, SymbolTable symbolTable) {
+
+        JmmSymbolTable table = (JmmSymbolTable) symbolTable;
+
+        JmmNode parent = jmmNode.getParent();
+        JmmNode scope = this.getParentMethodNode(jmmNode);
+
+        Type parentAssignedType = table.getVariableAssignedType(parent.get("value") , scope.get("name"));
+
+        for(JmmNode child : jmmNode.getChildren()) {
+            if(!child.hasAttribute("type")) {
+                setNodeType(child, symbolTable);
+            }
+
+            Type childType = parseTypeString(child.get("type"));
+
+            if(!(childType.getName().equals(parentAssignedType.getName()) && !childType.isArray())) {
+                addReport(
+                    Report.newError(
+                        Stage.SEMANTIC,
+                        jmmNode.getLine(),
+                        jmmNode.getColumn(),
+                        "Cannot assign type " + childType + "on ArrayAccess. Expected " + parentAssignedType,
+                        null)
+                );
+            }
+        }
+
+        jmmNode.putObject("type", parentAssignedType);
+
+        return null;
+    }
+
+    private Void visitVarRef(JmmNode jmmNode, SymbolTable symbolTable) {
+        this.setNodeType(jmmNode, symbolTable);
+
+        return null;
+    }
+
+    private Void visitThisRef(JmmNode jmmNode, SymbolTable symbolTable) {
+        this.setNodeType(jmmNode, symbolTable);
+
         return null;
     }
 
     private Void visitNotExpression(JmmNode jmmNode, SymbolTable symbolTable) {
-        return null;
-    }
-
-    private Void visitMethodCall(JmmNode jmmNode, SymbolTable symbolTable) {
         return null;
     }
 
@@ -371,29 +648,7 @@ public class ExpressionPass  extends AnalysisVisitor {
         return null;
     }
 
-    private Void visitLengthAccess(JmmNode jmmNode, SymbolTable symbolTable) {
-        return null;
-    }
-
-
-    private Void visitFunctionCall(JmmNode jmmNode, SymbolTable symbolTable) {
-        return null;
-    }
-    private Void visitArrayInit(JmmNode jmmNode, SymbolTable symbolTable) {
-        return null;
-    }
-
     private Void visitIncrement(JmmNode jmmNode, SymbolTable symbolTable) {
         return null;
     }
-
-    private Void visitVarRef(JmmNode jmmNode, SymbolTable symbolTable) {
-        return null;
-    }
-
-    private Void visitThisRef(JmmNode jmmNode, SymbolTable symbolTable) {
-        return null;
-    }
-
-
 }
