@@ -73,7 +73,8 @@ public class MethodVerification extends AnalysisVisitor {
         JmmNode identifierNode = node.getChildren().getFirst();
 
         if(identifierNode.getKind().equals(Kind.VAR_REF.toString())){
-            this.verifyImportAndSuperclass(methodName, node, table);
+            this.verifyImportAndSuperclass(identifierNode, node, table);
+            return null;
         }
 
         //otherwise the method belongs to this class.
@@ -130,17 +131,20 @@ public class MethodVerification extends AnalysisVisitor {
                        new ExpressionPass().setNodeType(parameterCaller , table);
                    }
 
-                   JmmNode parameterMethod = (JmmNode) parametersMethod.get(i);
+                   Type parameterMethod = parametersMethod.get(i).getType();
 
-                   if(!parameterMethod.hasAttribute("type")){
-                       new ExpressionPass().setNodeType(parameterMethod , table);
+                   Type parameterCallerType = parseTypeString(parameterCaller.get("type"));
+
+                   if(!parameterMethod.equals(parameterCallerType)){
+                       addReport(Report.newError(
+                               Stage.SEMANTIC,
+                               parameterCaller.getLine(),
+                               parameterCaller.getColumn(),
+                               "Method " + methodName + " expects argument of type " + parameterMethod + ", but " + parameterCallerType + " was provided.",
+                               null
+                       ));
                    }
 
-//                 var parameterCaller = parametersCaller.get(i);
-//                 var parameterCallerType = getExpressionType(parameterCaller, table, parentMethodName);
-//
-//                 var parameterMethod = parametersMethod.get(i);
-//
 //                 var isVarArg = Objects.requireNonNull(parameterMethod).getType().get("vararg").equals("true");
 //
 //                 if (isVarArg){
@@ -176,17 +180,32 @@ public class MethodVerification extends AnalysisVisitor {
         return 0;
     }
 
-    private void verifyImportAndSuperclass(String methodName , JmmNode node , SymbolTable table) {
-//        List<String> imports = table.getImports();
-//        String superClass = table.getSuper();
-//
-//        if(superClass.equals(methodName)){
-//            node.putObject("type", new Type("import" , false));
-//        }
-//
-//        if(imports.contains(methodName)){
-//
-//        }
+    private Void verifyImportAndSuperclass(JmmNode node , JmmNode parentNode , SymbolTable table) {
+        List<String> imports = table.getImports();
+        String superClass = table.getSuper();
+        Type identifierType = parseTypeString(node.get("type"));
+
+        if(superClass.equals(identifierType.getName())){
+            parentNode.putObject("type", identifierType);
+            return null;
+        }
+
+        if(imports.contains('[' + identifierType.getName() + ']')){
+            parentNode.putObject("type", new Type("import", false));
+            return null;
+        }
+
+        addReport(
+                Report.newError(
+                        Stage.SEMANTIC,
+                        node.getLine(),
+                        node.getColumn(),
+                        "Method " + identifierType.getName() + " does not exist in the current class or imported classes.",
+                        null
+                )
+        );
+
+        return null;
     }
 
     private void varArgMethodVerification(List<JmmNode> node, SymbolTable table) {

@@ -237,7 +237,6 @@ public class ExpressionPass  extends AnalysisVisitor {
             case "MethodCall":
                 String methodName = node.get("value");
 
-                //TODO : I assume that posteriorly, we'll need to fetch the return type of the import. For now just accept everything that comes
                 if(symbolTable.getImports().contains(methodName)) {
                     node.putObject("type", new Type("import" , false));
                     break;

@@ -76,11 +76,9 @@ public class JmmSymbolTableBuilder {
             var name = method.get("name");
             List<Symbol> symbolList = new ArrayList<>();
 
-            var paramLists = method.getChildren(PARAM_LIST);
+            var paramLists = method.getChildren(PARAM);
             if (!paramLists.isEmpty()) {
-                var paramList = paramLists.getFirst();
-
-                for (var param : paramList.getChildren(PARAM)) {
+                for (var param : paramLists) {
                     var paramName = param.get("name");
                     var paramType = param.getChildren(TYPE).getFirst();
                     var typeName = paramType.get("value");
