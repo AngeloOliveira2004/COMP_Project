@@ -1,6 +1,5 @@
 package pt.up.fe.comp2025.optimization;
 
-import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp.jmm.ast.PostorderJmmVisitor;
@@ -10,6 +9,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
+
+    private boolean change = false;
+
+    public boolean getChange() {
+        return change;
+    }
+
+    public void setChange(boolean change) {
+        this.change = change;
+    }
 
     @Override
     protected void buildVisitor() {
@@ -50,6 +59,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             var newNode = new JmmNodeImpl(hierarchy);
 
             node.replace(newNode);
+            change = true;
         }
 
         return null;
@@ -83,6 +93,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             newNode.put("name", String.valueOf(result));
 
             node.replace(newNode);
+            change = true;
         }
 
         return null;
@@ -91,13 +102,14 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
     private Void visitDifferentOperator(JmmNode node, Void unused) {
         var op = node.get("op");
 
-        // Can be different types:
-        // 1. It's a binary operator and the operator is "==" or "!=" , which means that the value can be integer or boolean
-        // 2. It's a binary operator and the operator is "<" or ">" or "<=" or ">=", which means that the value can be integer
-
-        // In this case we just need to unfold this , only happens in the first time
-        // 3. It's a unary operator and the operator is "++" or "--", which means that the value can be integer
-        // 4. It's a unary operator and the operator is "+=" or "-=" or similar, and we must transform into a = a + 1 or b = b + 1 and then visit using BinaryOp
+        /*
+        * Can be different types:
+        *   1. It's a binary operator and the operator is "==" or "!=" , which means that the value can be integer or boolean
+        *   2. It's a binary operator and the operator is "<" or ">" or "<=" or ">=", which means that the value can be integer
+        * In this case we just need to unfold this , only happens in the first time
+        *   3. It's a unary operator and the operator is "++" or "--", which means that the value can be integer
+        *   4. It's a unary operator and the operator is "+=" or "-=" or similar, and we must transform into a = a + 1 or b = b + 1 and then visit using BinaryOp
+        */
 
         int caseType = 0;
 
@@ -139,6 +151,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             var newNode = new JmmNodeImpl(hierarchy);
 
             node.replace(newNode);
+            change = true;
 
         } else if (caseType == 3) {
             var leftValue = node.get("name");
@@ -170,6 +183,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             assignment.add(binaryOp);
 
             node.replace(assignment);
+            change = true;
 
         }else {
             var nodeLeft = node.getChildren().get(0).get("name");
@@ -201,6 +215,14 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             List<String> intLitHierarchy = List.of("IntegerLiteral", "Expr");
             JmmNode intLiteral = new JmmNodeImpl(intLitHierarchy);
             intLiteral.put("name", nodeRight);
+
+            binaryOp.add(identifier);
+            binaryOp.add(intLiteral);
+
+            assignment.add(binaryOp);
+
+            node.replace(assignment);
+            change = true;
         }
         return null;
     }

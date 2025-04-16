@@ -1,16 +1,27 @@
-class IntAddition{
-
-    public static void main(String[] args) {
-
+import A;
+class C extends A{
+    int a;
+    public int fie(){
+        a = 2;
+        return 0;
     }
-
-    public boolean foo() {
-        boolean a;
+    public int foo(int t){
         int b;
-        b = 2;
-        b = 1 + 1;
-        b++;
+        int c;
+        int d;
+        int e;
+        a = 1;
+        b = 1 + a;
+        {
+            a = 1;
+            c = 1 + a;
+            {
+                a = 2;
+                d = a + 1;
+            }
+        }
+        e = a + 1;
 
-        return a;
+        return 0;
     }
 }

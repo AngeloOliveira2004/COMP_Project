@@ -1,48 +1,82 @@
 package pt.up.fe.comp2025.optimization;
 
-import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.ast.JmmNode;
+import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-public class ConstantPropagation extends PreorderJmmVisitor<SymbolTable,Void> {
+public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
-    private final Map<String, JmmNode> constants = new HashMap<>();
+    private final Map<String, String> constants = new HashMap<>();
+
+    private boolean change = false;
+
+    public boolean getChange() {
+        return change;
+    }
+
+    public void setChange(boolean change) {
+        this.change = change;
+    }
 
     @Override
     protected void buildVisitor() {
         addVisit(Kind.METHOD_DECL, this::visitMethodDeclaration);
-        addVisit(Kind.VAR_DECL, this::visitVarDeclaration);
         addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
-        addVisit(Kind.WHILE_STMT, this::visitWhileStmt);
         addVisit(Kind.VAR_REF, this::visitIdentifier);
-        addVisit(Kind.BOOLEAN_FALSE, this::visitIdentifier);
-        addVisit(Kind.BOOLEAN_TRUE, this::visitIdentifier);
+        setDefaultValue(() -> null);
 
     }
 
-    private Void visitIdentifier(JmmNode node, SymbolTable table) {
+    //Visit assigns and put on map
+    //If var ref is on map and literal substitute
+
+    private Void visitIdentifier(JmmNode node, Void table) {
+        var varName = node.get("name");
+
+        if (constants.containsKey(varName)) {
+            String constValue = constants.get(varName);
+
+            String newKind;
+            if (constValue.equals("true")) {
+                newKind = "BooleanTrue";
+            } else if (constValue.equals("false")) {
+                newKind = "BooleanFalse";
+            } else {
+                newKind = "IntegerLiteral";
+            }
+
+            JmmNode literal = new JmmNodeImpl(List.of(newKind, "Expr"));
+            literal.put("name", constValue);
+            node.replace(literal);
+
+            change = true;
+
+        }
+
         return null;
     }
 
-    private Void visitWhileStmt(JmmNode node, SymbolTable table) {
+
+    private Void visitAssignment(JmmNode node, Void table) {
+        var expr = node.getChild(0);
+        var varName = node.get("value");
+        if(expr.getKind().startsWith("Boolean") || expr.getKind().endsWith("Literal")) {
+            constants.put(varName, expr.get("name"));
+        }else{
+            constants.remove(varName);
+        }
+
         return null;
     }
 
-    private Void visitAssignment(JmmNode node, SymbolTable table) {
+    private Void visitMethodDeclaration(JmmNode node, Void table) {
+        // In here we clear the constants map
+        constants.clear();
         return null;
     }
-
-    private Void visitVarDeclaration(JmmNode node, SymbolTable table) {
-        return null;
-    }
-
-    private Void visitMethodDeclaration(JmmNode node, SymbolTable table) {
-        return null;
-    }
-
-    // In this part , we need to have a way to track constants for each variable , when they are in scope
 }
