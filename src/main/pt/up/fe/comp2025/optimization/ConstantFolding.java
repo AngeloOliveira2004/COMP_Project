@@ -144,7 +144,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             var leftValue = node.get("name");
 
             // Create assignment node: x = x + 1;
-            List<String> assignmentHierarchy = List.of("AssignStmt", "Expr");
+            List<String> assignmentHierarchy = List.of("AssignStmt", "Stmt");
             JmmNode assignment = new JmmNodeImpl(assignmentHierarchy);
             assignment.put("value", leftValue);
 
@@ -183,7 +183,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             }
 
             // Create assignment node: x = x + nodeRightValue;
-            List<String> assignmentHierarchy = List.of("AssignStmt", "Expr");
+            List<String> assignmentHierarchy = List.of("AssignStmt", "Stmt");
             JmmNode assignment = new JmmNodeImpl(assignmentHierarchy);
             assignment.put("value", nodeLeft);
 
