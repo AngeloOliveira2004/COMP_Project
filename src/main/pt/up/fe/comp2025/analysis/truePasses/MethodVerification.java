@@ -191,7 +191,7 @@ public class MethodVerification extends AnalysisVisitor {
         }
 
         if(imports.contains('[' + identifierType.getName() + ']')){
-            parentNode.putObject("type", new Type("import", false));
+            new ExpressionPass().setNodeType(parentNode , table);
             return null;
         }
 

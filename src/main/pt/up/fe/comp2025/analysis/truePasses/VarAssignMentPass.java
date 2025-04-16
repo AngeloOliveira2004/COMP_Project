@@ -93,7 +93,7 @@ public class VarAssignMentPass extends AnalysisVisitor {
 
         Type childType = this.parseTypeString(child.get("type"));
 
-        if(variableAssignedType.equals(childType) || childType.getName().equals("import")){
+        if(variableAssignedType.equals(childType)){
             node.putObject("type", childType);
         }else{
             addReport(

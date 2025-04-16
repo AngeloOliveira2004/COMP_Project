@@ -238,7 +238,11 @@ public class ExpressionPass  extends AnalysisVisitor {
                 String methodName = node.get("value");
 
                 if(symbolTable.getImports().contains(methodName)) {
+                    JmmNode value = node.getParent();
+                    String parentName = value.get("value");
+                    Type parentType = jmmSymbolTable.getVariableAssignedType(parentName, methodName);
                     node.putObject("type", new Type("import" , false));
+                    var c = 1;
                     break;
                 };
 
