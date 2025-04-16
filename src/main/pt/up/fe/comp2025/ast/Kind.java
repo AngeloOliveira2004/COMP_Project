@@ -50,7 +50,6 @@ public enum Kind {
     LOGICAL_AND,
     LOGICAL_OR,
     LENGTH_ACCESS,
-    FUNCTION_CALL,
     INCREMENT
     ;
     private final String name;

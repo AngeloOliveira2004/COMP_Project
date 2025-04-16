@@ -82,7 +82,6 @@ expr
     | expr op='&&' expr #LogicalAnd
     | expr op='||' expr #LogicalOr
     | expr '.' 'length' #LengthAccess
-    | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment

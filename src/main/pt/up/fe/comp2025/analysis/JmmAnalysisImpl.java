@@ -31,7 +31,9 @@ public class JmmAnalysisImpl implements JmmAnalysis {
         return List.of(
                 new ExpressionPass(),
                 new ReturnStatmentPass(),
-                new MethodVerification()
+                new MethodVerification(),
+                new VarAssignMentPass(),
+                new IfandWhilePass()
         );
     }
 

@@ -120,12 +120,12 @@ public class ExpressionPass  extends AnalysisVisitor {
 
                 } else {
                     addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    jmmNode.getLine(),
-                                    jmmNode.getColumn(),
-                                    "Incompatible types for arithmetic operation: " + leftType + " " + operator + " " + rightType,
-                                    null)
+                        Report.newError(
+                            Stage.SEMANTIC,
+                            jmmNode.getLine(),
+                            jmmNode.getColumn(),
+                            "Incompatible types for arithmetic operation: " + leftType + " " + operator + " " + rightType,
+                            null)
                     );
                     jmmNode.putObject("type", new Type("error" , false));
                 }
@@ -181,7 +181,7 @@ public class ExpressionPass  extends AnalysisVisitor {
     }
 
     // Helper method to set the type for direct nodes (literals, identifiers)
-    private void setNodeType(JmmNode node, SymbolTable symbolTable) {
+    public void setNodeType(JmmNode node, SymbolTable symbolTable) {
 
         if(visitedNodes.contains(node)) {
             return;
@@ -509,13 +509,11 @@ public class ExpressionPass  extends AnalysisVisitor {
 
     private Void visitVarRef(JmmNode jmmNode, SymbolTable symbolTable) {
         this.setNodeType(jmmNode, symbolTable);
-
         return null;
     }
 
     private Void visitThisRef(JmmNode jmmNode, SymbolTable symbolTable) {
         this.setNodeType(jmmNode, symbolTable);
-
         return null;
     }
 
@@ -600,9 +598,8 @@ public class ExpressionPass  extends AnalysisVisitor {
                     jmmNode.put("type", "boolean"); // Default to boolean for error recovery
                 }
             }
-
-*
-* */
+        *
+        * */
 
         return null;
     }
@@ -631,19 +628,18 @@ public class ExpressionPass  extends AnalysisVisitor {
                     jmmNode.put("type", "boolean");
                 } else {
                     addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    jmmNode.getLine(),
-                                    jmmNode.getColumn(),
-                                    "Incompatible types for logical operation: " + leftType + " " + operator + " " + rightType,
-                                    null)
+                        Report.newError(
+                            Stage.SEMANTIC,
+                            jmmNode.getLine(),
+                            jmmNode.getColumn(),
+                            "Incompatible types for logical operation: " + leftType + " " + operator + " " + rightType,
+                            null)
                     );
                     jmmNode.put("type", "boolean"); // Default to boolean for error recovery
                 }
             }
 *
 * */
-
         return null;
     }
 

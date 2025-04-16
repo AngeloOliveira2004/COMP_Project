@@ -1,0 +1,110 @@
+package pt.up.fe.comp2025.analysis.truePasses;
+
+import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.analysis.table.Type;
+import pt.up.fe.comp.jmm.ast.JmmNode;
+import pt.up.fe.comp.jmm.report.Report;
+import pt.up.fe.comp.jmm.report.Stage;
+import pt.up.fe.comp2025.analysis.AnalysisVisitor;
+import pt.up.fe.comp2025.ast.Kind;
+
+public class IfandWhilePass extends AnalysisVisitor {
+
+    @Override
+    public void buildVisitor() {
+        addVisit(Kind.IF_STMT , this::visitIfStatement);
+        addVisit(Kind.WHILE_STMT , this::visitWhileStatement);
+    }
+
+    public Type parseTypeString(String s) {
+        s = s.replace("Type [", "").replace("]", "").trim();
+
+        String[] parts = s.split(",");
+        String name = "";
+        boolean isArray = false;
+
+        for (String part : parts) {
+            String[] keyValue = part.trim().split("=");
+            if (keyValue.length == 2) {
+                String key = keyValue[0].trim();
+                String value = keyValue[1].trim();
+
+                if (key.equals("name")) {
+                    name = value;
+                } else if (key.equals("isArray")) {
+                    isArray = Boolean.parseBoolean(value);
+                }
+            }
+        }
+        return new Type(name, isArray);
+    }
+
+
+    public JmmNode getParentMethodNode(JmmNode node) {
+        while (node.getParent() != null) {
+            node = node.getParent();
+
+            String nodeType = node.getKind();
+
+            if(nodeType.equals("MethodDecl")){
+                return node;
+            }
+        }
+
+        return null;
+    }
+
+    private Void visitIfStatement(JmmNode node , SymbolTable symbolTable) {
+
+        JmmNode conditionNode = node.getChildren().getFirst();
+
+        if(!conditionNode.hasAttribute("type")){
+            new ExpressionPass().setNodeType(conditionNode , symbolTable);
+        }
+
+        Type conditioType = this.parseTypeString(conditionNode.get("type"));
+
+        if(!conditioType.equals(new Type("boolean" , false))){
+            addReport(
+                Report.newError(
+                    Stage.SEMANTIC,
+                    node.getLine(),
+                    node.getColumn(),
+                    "Id condition must be a Boolean. Got " + conditioType + " instead.",
+                    null)
+            );
+        }
+
+        node.putObject("type" , conditioType);
+
+        return null;
+    }
+
+    private Void visitWhileStatement(JmmNode node , SymbolTable symbolTable) {
+
+        JmmNode conditionNode = node.getChildren().getFirst();
+
+        if(!conditionNode.hasAttribute("type")){
+            new ExpressionPass().setNodeType(conditionNode , symbolTable);
+        }
+
+        Type conditioType = this.parseTypeString(conditionNode.get("type"));
+
+        if(!conditioType.equals(new Type("boolean" , false))){
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            node.getLine(),
+                            node.getColumn(),
+                            "Id condition must be a Boolean. Got " + conditioType + " instead.",
+                            null)
+            );
+        }
+
+        node.putObject("type" , conditioType);
+
+
+        return null;
+    }
+
+}
