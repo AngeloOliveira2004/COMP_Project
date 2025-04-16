@@ -55,6 +55,39 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
         return null;
     }
 
+    private Void visitBinaryOp(JmmNode node, Void table) {
+        var nodeLeft = node.getChildren().get(0);
+        var nodeRight = node.getChildren().get(1);
+        var op = node.get("op");
+
+
+        if(nodeLeft.getKind().startsWith("IntegerLiteral") && nodeRight.getKind().startsWith("IntegerLiteral")){
+            var leftValue = Integer.parseInt(nodeLeft.get("name"));
+            var rightValue = Integer.parseInt(nodeRight.get("name"));
+
+            var result = switch (op) {
+                case "+" -> leftValue + rightValue;
+                case "-" -> leftValue - rightValue;
+                case "/" -> leftValue / rightValue;
+                case "*" -> leftValue * rightValue;
+                default -> false;
+            };
+
+            List<String> hierarchy = new ArrayList<>();
+
+            hierarchy.add("IntegerLiteral");
+            hierarchy.add("Expr");
+
+            var newNode = new JmmNodeImpl(hierarchy);
+
+            newNode.put("name", String.valueOf(result));
+
+            node.replace(newNode);
+        }
+
+        return null;
+    }
+
     private Void visitDifferentOperator(JmmNode node, Void unused) {
         var op = node.get("op");
 
@@ -76,10 +109,99 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             case "+=" , "-=" , "*=" , "/=" -> caseType = 4;
         }
 
-        return null;
-    }
+        List<String> hierarchy = new ArrayList<>();
 
-    private Void visitBinaryOp(JmmNode node, Void table) {
+        if(caseType == 1 || caseType == 2){
+            var nodeLeft = node.getChildren().get(0);
+            var nodeRight = node.getChildren().get(1);
+
+            var leftValue = Integer.parseInt(nodeLeft.get("name"));
+            var rightValue = Integer.parseInt(nodeRight.get("name"));
+
+            var result = switch (op) {
+                case "==" -> leftValue == rightValue;
+                case "!=" -> leftValue != rightValue;
+                case "<" -> leftValue < rightValue;
+                case ">" -> leftValue > rightValue;
+                case "<=" -> leftValue <= rightValue;
+                case ">=" -> leftValue >= rightValue;
+                default -> false;
+            };
+
+            if(result){
+                hierarchy.add("BooleanTrue");
+                hierarchy.add("Expr");
+            }else {
+                hierarchy.add("BooleanFalse");
+                hierarchy.add("Expr");
+            }
+
+            var newNode = new JmmNodeImpl(hierarchy);
+
+            node.replace(newNode);
+
+        } else if (caseType == 3) {
+            var leftValue = node.get("name");
+
+            // Create assignment node: x = x + 1;
+            List<String> assignmentHierarchy = List.of("AssignStmt", "Expr");
+            JmmNode assignment = new JmmNodeImpl(assignmentHierarchy);
+            assignment.put("value", leftValue);
+
+            // Create binary operation node: x + 1 or x - 1
+            List<String> binaryHierarchy = List.of("BinaryOp", "Expr");
+            JmmNode binaryOp = new JmmNodeImpl(binaryHierarchy);
+            binaryOp.put("op", op.equals("++") ? "+" : "-");
+
+            // Create varRef node x
+            List<String> idHierarchy = List.of("VarRef", "Expr");
+            JmmNode identifier = new JmmNodeImpl(idHierarchy);
+            identifier.put("name", leftValue);
+
+            // Create integer literal node with value 1
+            List<String> intLitHierarchy = List.of("IntegerLiteral", "Expr");
+            JmmNode intLiteral = new JmmNodeImpl(intLitHierarchy);
+            intLiteral.put("name", "1");
+
+            // Assemble tree with first identifier then the intLiteral, then assignment (x = binaryOp)
+            binaryOp.add(identifier);
+            binaryOp.add(intLiteral);
+
+            assignment.add(binaryOp);
+
+            node.replace(assignment);
+
+        }else {
+            var nodeLeft = node.getChildren().get(0).get("name");
+            var nodeRight = node.getChildren().get(1).get("name");
+
+            switch(op){
+                case "+=" -> op = "+";
+                case "-=" -> op = "-";
+                case "*=" -> op = "*";
+                case "/=" -> op = "/";
+            }
+
+            // Create assignment node: x = x + nodeRightValue;
+            List<String> assignmentHierarchy = List.of("AssignStmt", "Expr");
+            JmmNode assignment = new JmmNodeImpl(assignmentHierarchy);
+            assignment.put("value", nodeLeft);
+
+            // Create binary operation node: x + nodeRightValue or x - nodeRightValue or x / nodeRightValue or x * nodeRightValue
+            List<String> binaryHierarchy = List.of("BinaryOp", "Expr");
+            JmmNode binaryOp = new JmmNodeImpl(binaryHierarchy);
+            binaryOp.put("op", op);
+
+            // Create varRef node x
+            List<String> idHierarchy = List.of("VarRef", "Expr");
+            JmmNode identifier = new JmmNodeImpl(idHierarchy);
+            identifier.put("name", nodeLeft);
+
+            // Create integer literal node with value of the nodeRight
+            List<String> intLitHierarchy = List.of("IntegerLiteral", "Expr");
+            JmmNode intLiteral = new JmmNodeImpl(intLitHierarchy);
+            intLiteral.put("name", nodeRight);
+        }
         return null;
     }
 }
