@@ -33,7 +33,7 @@ public class JmmAnalysisImpl implements JmmAnalysis {
                 new ReturnStatmentPass(),
                 new MethodVerification(),
                 new VarAssignMentPass(),
-                new IfandWhilePass()
+                new IfandWhileandExpressionPass()
         );
     }
 

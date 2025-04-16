@@ -8,12 +8,13 @@ import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
-public class IfandWhilePass extends AnalysisVisitor {
+public class IfandWhileandExpressionPass extends AnalysisVisitor {
 
     @Override
     public void buildVisitor() {
         addVisit(Kind.IF_STMT , this::visitIfStatement);
         addVisit(Kind.WHILE_STMT , this::visitWhileStatement);
+        addVisit(Kind.EXPR_STMT , this::visitExpressionStatement);
     }
 
     public Type parseTypeString(String s) {
@@ -107,4 +108,11 @@ public class IfandWhilePass extends AnalysisVisitor {
         return null;
     }
 
+
+    public Void visitExpressionStatement(JmmNode node , SymbolTable symbolTable) {
+
+        //check if the variable being called is an import;
+
+        return null;
+    }
 }
