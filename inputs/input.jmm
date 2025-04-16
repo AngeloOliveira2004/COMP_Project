@@ -1,24 +1,13 @@
-import A;
+class ArrayIndexRight1{
 
-class IntAddition{
-
-    public static void main(String[] args) {
+    public static void main(String [] args){
 
     }
 
-    public int a(int b){
+    public int foo(int a){
+        int[] al;
+        al[a] = 0;
 
         return 1;
-    }
-
-    public boolean foo(int a, int b) {
-        int b;
-        A c;
-        c = new A();
-
-        b = this.a(1);
-        b = c.fee(1,2);
-
-        return true;
     }
 }
