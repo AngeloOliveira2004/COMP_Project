@@ -641,7 +641,6 @@ public class ExpressionPass  extends AnalysisVisitor {
                     jmmNode.put("type", "boolean"); // Default to boolean for error recovery
                 }
             }
-
 *
 * */
 

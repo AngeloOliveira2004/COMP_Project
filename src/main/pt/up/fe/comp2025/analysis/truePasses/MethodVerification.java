@@ -104,7 +104,6 @@ public class MethodVerification extends AnalysisVisitor {
         return null;
     }
 
-
     private int verifyMethodExistence(String methodName, JmmNode node, SymbolTable table) {
         // We must verify if the method is "this", "className" or the "return function that gives the className object"
         // This must be useful to ask the teacher since if the return method of a call returns an object of that type, it can be called by that method
