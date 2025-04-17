@@ -57,7 +57,8 @@ type locals[boolean array=false , boolean vararg=false]
     | value='int' '...' {$vararg=true;$array=true;} #Vararg
     | value='boolean' #Boolean
     | value='int' #Integer
-    | value='String' '[]' #String
+    | value='String' '[' ']' {$array=true;} #StringArray
+    | value='String' #String
     | value='void' #Void
     | value=ID #Id
     ;
