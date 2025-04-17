@@ -30,10 +30,11 @@ public class JmmAnalysisImpl implements JmmAnalysis {
     private List<AnalysisVisitor> buildPasses(SymbolTable table) {
         return List.of(
                 new ExpressionPass(),
+                new VarAssignMentPass(),
                 new ReturnStatmentPass(),
                 new MethodVerification(),
-                new VarAssignMentPass(),
-                new IfandWhileandExpressionPass()
+                new IfandWhileandExpressionPass(),
+                new MethodDeclarationPass()
         );
     }
 

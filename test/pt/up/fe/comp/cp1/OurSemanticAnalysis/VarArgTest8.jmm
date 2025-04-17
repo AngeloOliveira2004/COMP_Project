@@ -4,11 +4,11 @@ class VarArgsTest {
         int a;
         boolean b;
         b = false;
-        a = this.varargs(true , [1,2,3] , false , []  , [10, 20, 30]);
+        a = this.val(true , [1,2,3] , false , [] , 1,  [10, 20, 30]);
         return a;
     }
 
-    public int varargs(boolean b , int[] c , boolean d , int[] f , int l , int... a) {
+    public int val(boolean b , int[] c , boolean d , int[] f , int l , int... a) {
 
         int m;
 

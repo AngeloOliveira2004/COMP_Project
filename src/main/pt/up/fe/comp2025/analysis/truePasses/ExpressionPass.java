@@ -433,9 +433,12 @@ public class ExpressionPass  extends AnalysisVisitor {
             return null;
         }
 
-        if(imports.contains("[" +  obejectName + "]")) {
-            jmmNode.putObject("type", new Type(obejectName , false));
-            return null;
+        for(var importValue : imports){
+            if(importValue.contains( obejectName + "]")) {
+                jmmNode.putObject("type", new Type(obejectName , false));
+                return null;
+            }
+
         }
 
         addReport(
@@ -486,6 +489,11 @@ public class ExpressionPass  extends AnalysisVisitor {
         if(parent.getKind().equals(Kind.METHOD_CALL.toString())){
             //So only have to check if all child nodes are the same type
             //if so the type of the object will be the type of the child nodes. Otherwise error
+
+            if(jmmNode.getChildren().isEmpty()){
+                jmmNode.putObject("type", new Type("int", true));
+                return null;
+            }
 
             JmmNode firstChild = jmmNode.getChildren().getFirst();
 
@@ -554,6 +562,19 @@ public class ExpressionPass  extends AnalysisVisitor {
     }
 
     private Void visitThisRef(JmmNode jmmNode, SymbolTable symbolTable) {
+        JmmNode methodDeclarationParentNode = getParentMethodNode(jmmNode);
+        if(methodDeclarationParentNode.get("isStatic").equals("true")){
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            jmmNode.getLine(),
+                            jmmNode.getColumn(),
+                            "Cannot use 'this' in a static context",
+                            null)
+            );
+            jmmNode.putObject("type", new Type("error" , false));
+            return null;
+        }
         this.setNodeType(jmmNode, symbolTable);
         return null;
     }

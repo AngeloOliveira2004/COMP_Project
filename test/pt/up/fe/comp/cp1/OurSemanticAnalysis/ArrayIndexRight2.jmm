@@ -1,6 +1,6 @@
 class ArrayIndexRight2{
 
-    public void foo(){
+    public int foo(){
         int[] array;
         array[9] = 0;
     }
