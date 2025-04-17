@@ -1,24 +1,28 @@
-import A;
 
-class IntAddition{
+class MethodsAndFields{
+	int field1;
+	boolean field2;
+	MethodsAndFields field3;
 
-    public static void main(String[] args) {
+	public int getField1(){
+		return field1;
+	}
 
-    }
+	public boolean getField2(){
+		return field2;
+	}
 
-    public int a(int b){
+	public MethodsAndFields getField3(){
+		return field3;
+	}
 
-        return 1;
-    }
+	public int[] all(int a, boolean b, MethodsAndFields maf){
+		int[] c;
+		c = new int[1];
+		return c;
+	}
 
-    public boolean foo(int a, int othername) {
-        int[] b;
-        A c;
-        c = new A();
+	public static void main(String[] args){
 
-        b = this.a(1);
-        b = c.fee(1,2);
-
-        return true;
-    }
+	}
 }

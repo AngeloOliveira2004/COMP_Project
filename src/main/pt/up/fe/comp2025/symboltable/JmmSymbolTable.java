@@ -96,6 +96,21 @@ public class JmmSymbolTable extends AJmmSymbolTable {
             }
         }
 
+        for(Symbol symbol : fields){
+            if (symbol.getName().equals(variableName)){
+                return symbol.getType();
+            }
+        }
+
+        for (String method : methods) {
+            List<Symbol> methodParams = params.get(method);
+            for (Symbol symbol : methodParams) {
+                if (symbol.getName().equals(variableName)) {
+                    return symbol.getType();
+                }
+            }
+        }
+
         return new Type("error" , false);
     }
 

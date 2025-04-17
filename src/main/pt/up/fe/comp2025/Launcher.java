@@ -27,6 +27,7 @@ public class Launcher {
         }
         String code = SpecsIo.read(inputFile);
 
+
         // Parsing stage
         JmmParserImpl parser = new JmmParserImpl();
         JmmParserResult parserResult = parser.parse(code, config);
@@ -36,12 +37,14 @@ public class Launcher {
         System.out.println("AST:");
         System.out.println(parserResult.getRootNode().toTree());
 
+
         // Semantic Analysis stage
         JmmAnalysisImpl sema = new JmmAnalysisImpl();
         JmmSemanticsResult semanticsResult = sema.semanticAnalysis(parserResult);
         System.out.println(semanticsResult);
         TestUtils.noErrors(semanticsResult.getReports());
         System.out.println(parserResult.getRootNode().toTree());
+
 
         /*
         // Optimization stage
