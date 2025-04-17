@@ -1,13 +1,12 @@
-import A.B.C;
-class MethodsAndFields{
-    int field1;
+import A;
+import B;
+class NotAStatement2{
+    public int foo() {
+        A a;
+        int b;
+        int c;
+        a.foo();
 
-    public static void main(String [] args){
-    }
-
-    public C test1(int a, int b){
-        C c;
-        c = new C();
-        return c;
+        return b;
     }
 }

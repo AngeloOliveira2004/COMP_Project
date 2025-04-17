@@ -26,9 +26,7 @@ public class ExpressionPass  extends AnalysisVisitor {
         addVisit(Kind.VAR_REF , this::visitVarRef);
         addVisit(Kind.THIS_REF , this::visitThisRef);
         addVisit(Kind.LENGTH_ACCESS , this::visitLengthAccess);
-        //addVisit(Kind.FUNCTION_CALL , this::visitFunctionCall);
         addVisit(Kind.ARRAY_INIT , this::visitArrayInit);
-        //addVisit(Kind.METHOD_CALL  , this::visitMethodCall);
 
         addVisit(Kind.PARENTHESIZED_EXPR, this::visitParenthesizedExpression );
         addVisit(Kind.NOT_EXPR , this::visitNotExpression);
@@ -224,15 +222,7 @@ public class ExpressionPass  extends AnalysisVisitor {
 
                 break;
             case "ThisRef":
-                JmmNode parentMethodCall = node.getParent();
-
-                if(!parentMethodCall.hasAttribute("type")){
-                    this.visitThisRef(parentMethodCall, symbolTable);
-                }
-
-                Type parenMethodType = parseTypeString(parentMethodCall.get("type"));
-
-                node.putObject("type", parenMethodType);
+                node.putObject("type", new Type(symbolTable.getClassName(), false));
                 break;
             case "MethodCall":
                 String methodName = node.get("value");
@@ -242,11 +232,20 @@ public class ExpressionPass  extends AnalysisVisitor {
                     methodName = varRefType.getName();
                 }
 
-                if(symbolTable.getImports().contains("[" + methodName + "]")) {
+                String finalMethodName = methodName;
+                boolean isImported = symbolTable.getImports().stream()
+                        .anyMatch(imp -> imp.endsWith(finalMethodName + ']'));
+
+                if(isImported) {
                     JmmNode value = node.getParent();
                     JmmNode scope = this.getParentMethodNode(node);
                     String scopeName = scope.get("name");
-                    String parentName = value.get("value");
+                    String parentName;
+                    if(value.hasAttribute("value")){
+                        parentName = value.get("value");
+                    }else{ //This case is made keeping in mind it can be an ExprStmt
+                        parentName = this.getParentMethodNode(value).get("name");
+                    }
 
                     Type parentType = jmmSymbolTable.getVariableAssignedType(parentName, scopeName);
                     node.putObject("type", parentType);
@@ -341,6 +340,10 @@ public class ExpressionPass  extends AnalysisVisitor {
                 break;
             case "BinaryOp":
                 this.visitBinaryOp(node, symbolTable);
+                break;
+            case "AssignStmt":
+                Type secondVariableAssignedType = jmmSymbolTable.getVariableAssignedType(node.get("value") , currentMethod);
+                node.putObject("type", secondVariableAssignedType);
                 break;
             default:
                 addReport(

@@ -93,7 +93,17 @@ public class VarAssignMentPass extends AnalysisVisitor {
 
         Type childType = this.parseTypeString(child.get("type"));
 
-        if(variableAssignedType.equals(childType)){
+        // Add an extra check for assignment of both imported classes
+        boolean isImportedA = symbolTable.getImports().stream().anyMatch(imp -> imp.endsWith(variableAssignedType.getName() + ']'));
+        boolean isImportedB = symbolTable.getImports().stream().anyMatch(imp -> imp.endsWith(childType.getName() + ']'));
+
+        // Check if the the assigned is super class and the assignee is the is the child class
+
+        boolean isSuperA = symbolTable.getSuper().equals(variableAssignedType.getName());
+        boolean isChildB = symbolTable.getClassName().equals(childType.getName());
+
+
+        if(variableAssignedType.equals(childType) || (isImportedA && isImportedB) || (isSuperA && isChildB)){
             node.putObject("type", childType);
         }else{
             addReport(

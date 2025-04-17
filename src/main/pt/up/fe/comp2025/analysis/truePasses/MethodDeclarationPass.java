@@ -79,7 +79,7 @@ public class MethodDeclarationPass extends AnalysisVisitor {
             boolean isInt = methodType.getName().equals("int");
             boolean isBoolean = methodType.getName().equals("boolean");
             boolean isClass = methodType.getName().equals(symbolTable.getClassName());
-            boolean isImport = symbolTable.getImports().stream().anyMatch(imp -> imp.contains(methodType.getName()));
+            boolean isImport = symbolTable.getImports().stream().anyMatch(imp -> imp.endsWith(methodType.getName() + ']'));
             boolean isExtends = methodType.getName().equals(symbolTable.getSuper());
 
             if (!isInt && !isBoolean && !isClass && !isImport && !isExtends) {
@@ -88,7 +88,7 @@ public class MethodDeclarationPass extends AnalysisVisitor {
                                 Stage.SEMANTIC,
                                 node.getLine(),
                                 node.getColumn(),
-                                "The method " + node.get("name") + " can only be of type int or boolean",
+                                "The method " + node.get("name") + " can't return type " + methodType.getName(),
                                 null)
                 );
 

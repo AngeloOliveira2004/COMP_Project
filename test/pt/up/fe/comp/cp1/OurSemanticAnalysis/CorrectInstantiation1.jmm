@@ -7,8 +7,6 @@ class A extends C{
         A a;
         C c;
         c = new D();
-        a = this;
-
         return 0;
     }
 }
