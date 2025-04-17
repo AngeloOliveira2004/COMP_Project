@@ -17,7 +17,7 @@ class NonBooleanExpressionsOnIf {
 
                                     if(true){
                                             if(true){
-                                                A = new A();
+                                                a = new A();
                                             }else{
                                             a = new B();
                                             }

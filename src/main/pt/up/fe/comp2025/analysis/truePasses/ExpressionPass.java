@@ -240,6 +240,18 @@ public class ExpressionPass  extends AnalysisVisitor {
                         .anyMatch(imp -> imp.endsWith(finalMethodName + ']'));
 
                 if(isImported) {
+                    if(!(node.getParent().getKind().equals(Kind.EXPR_STMT.toString()) || node.getParent().getKind().equals(Kind.ASSIGN_STMT.toString()) || node.getParent().getKind().equals(Kind.RETURN_STMT.toString()) || node.getParent().getKind().equals(Kind.ARRAY_ASSIGN_STMT.toString()))) {
+                        addReport(
+                                Report.newError(
+                                        Stage.SEMANTIC,
+                                        node.getLine(),
+                                        node.getColumn(),
+                                        "Imported call not supported when parent is of kind: " + node.getParent().getKind(),
+                                        null)
+                        );
+                        node.putObject("type", new Type("error" , false));
+                        return ;
+                    }
 
                     //If the method call is from an import variable, we have to climb up to the parent node and assign the proper variable type
 
@@ -254,15 +266,6 @@ public class ExpressionPass  extends AnalysisVisitor {
                     }
 
                     Type parentType = jmmSymbolTable.getVariableAssignedType(parentName, scopeName);
-
-                    switch (parentType.getName()) {
-                        case "Assignment":
-                            break;
-                        case "Expressionn":
-                            break;
-                        default:
-                            break;
-                    }
 
                     node.putObject("type", parentType);
                     break;
@@ -508,6 +511,18 @@ public class ExpressionPass  extends AnalysisVisitor {
         JmmSymbolTable table = (JmmSymbolTable) symbolTable;
 
         Type parentType = table.getVariableAssignedType(parent.get("value") , scope.get("name"));
+
+        if(!jmmNode.get("name").equals("length")){
+            addReport(
+                Report.newError(
+                    Stage.SEMANTIC,
+                    jmmNode.getLine(),
+                    jmmNode.getColumn(),
+                    "To access length you should use, .length",
+                    null)
+            );
+
+        }
 
 
         if(!(Objects.equals(parentType, new Type("int", false))) ) {

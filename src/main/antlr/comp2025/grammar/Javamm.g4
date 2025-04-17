@@ -74,7 +74,7 @@ expr
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
     | expr op='&&' expr #LogicalAnd
     | expr op='||' expr #LogicalOr
-    | expr '.' 'length' #LengthAccess
+    | expr '.' name=ID #LengthAccess
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment

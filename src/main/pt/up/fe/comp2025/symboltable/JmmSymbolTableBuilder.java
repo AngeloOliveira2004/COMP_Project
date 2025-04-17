@@ -154,7 +154,7 @@ public class JmmSymbolTableBuilder {
         try{
             return classDecl.get("nameSuper");
         } catch (NullPointerException e){
-            return "None";
+            return "";
         }
     }
 

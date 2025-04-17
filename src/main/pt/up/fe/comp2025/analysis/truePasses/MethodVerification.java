@@ -300,8 +300,29 @@ public class MethodVerification extends AnalysisVisitor {
             return;
         }
 
-        if(imports.contains('[' + identifierType.getName() + ']')){
-            new ExpressionPass().setNodeType(parentNode , table);
+
+        boolean isImported = table.getImports().stream().anyMatch(imp -> imp.endsWith(identifierType.getName() + ']'));
+
+        if(isImported){
+            parentNode.putObject("type", identifierType);
+            return;
+        }
+
+        if(table.getClassName().equals(identifierType.getName())){
+            boolean doesSuperClassExist = !table.getSuper().isEmpty();
+            boolean doesMethodExist = table.getMethods().contains(parentNode.get("value"));
+
+            if(!doesMethodExist && !doesSuperClassExist){
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        node.getLine(),
+                        node.getColumn(),
+                        "Method " + parentNode.get("value") + " does not exist in the current class.",
+                        null
+                ));
+                return;
+            }
+            parentNode.putObject("type", identifierType);
             return;
         }
 

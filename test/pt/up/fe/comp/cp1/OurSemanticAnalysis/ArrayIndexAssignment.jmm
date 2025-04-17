@@ -1,5 +1,5 @@
 class ArrayIndexAssigment {
-    public void foo(){
+    public int foo(){
         int[] a;
         int b;
         a[0] = b;
