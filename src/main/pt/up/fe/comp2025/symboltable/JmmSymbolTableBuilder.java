@@ -51,7 +51,106 @@ public class JmmSymbolTableBuilder {
         var imports = buildImports(root);
         var fields = buildFields(classDecl);
 
+        // Find methods with the same name
+        verifySameNameMethods(methods);
+
+        // Find variables with the same name (fields/fields, locals/locals, params/params, local/params)
+
+        verifySameNameFields(fields);
+        verifySameNameLocals(locals);
+        verifySameNameParams(params);
+        verifySameNameLocalParams(locals, params);
+
+
+        boolean isSuperClassImported = false;
+
+        // Check if the superclass is imported
+        for(var import_method : imports){
+            if(import_method.endsWith(superClassName + ']')){
+                isSuperClassImported = true;
+                break;
+            }
+        }
+
+        if(!isSuperClassImported && !superClassName.isEmpty()){
+            reports.add(newError(classDecl, "Superclass " + superClassName + " is not imported"));
+        }
+
+
         return new JmmSymbolTable(className,superClassName, methods, returnTypes, params, locals, fields, imports);
+    }
+
+    private void verifySameNameParams(Map<String, List<Symbol>> params) {
+        for (var entry : params.entrySet()) {
+            var methodName = entry.getKey();
+            var paramList = entry.getValue();
+
+            for (int i = 0; i < paramList.size(); i++) {
+                for (int j = i + 1; j < paramList.size(); j++) {
+                    if (paramList.get(i).getName().equals(paramList.get(j).getName())) {
+                        reports.add(newError(null, "Parameter " + paramList.get(i).getName() + " is defined more than once in method " + methodName));
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private void verifySameNameLocalParams(Map<String, List<Symbol>> locals, Map<String, List<Symbol>> params) {
+        for (var entry : locals.entrySet()) {
+            var methodName = entry.getKey();
+            var localList = entry.getValue();
+            var paramList = params.get(methodName);
+
+            if (paramList != null) {
+                for (var local : localList) {
+                    for (var param : paramList) {
+                        if (local.getName().equals(param.getName())) {
+                            reports.add(newError(null, "Local variable " + local.getName() + " is defined more than once in method " + methodName));
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void verifySameNameLocals(Map<String, List<Symbol>> locals) {
+        for (var entry : locals.entrySet()) {
+            var methodName = entry.getKey();
+            var localList = entry.getValue();
+
+            for (int i = 0; i < localList.size(); i++) {
+                for (int j = i + 1; j < localList.size(); j++) {
+                    if (localList.get(i).getName().equals(localList.get(j).getName())) {
+                        reports.add(newError(null, "Local variable " + localList.get(i).getName() + " is defined more than once in method " + methodName));
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private void verifySameNameFields(List<Symbol> fields) {
+        for (int i = 0; i < fields.size(); i++) {
+            for (int j = i + 1; j < fields.size(); j++) {
+                if (fields.get(i).getName().equals(fields.get(j).getName())) {
+                    reports.add(newError(null, "Field " + fields.get(i).getName() + " is defined more than once"));
+                    return;
+                }
+            }
+        }
+    }
+
+    private void verifySameNameMethods(List<String> methods) {
+        for (int i = 0; i < methods.size(); i++) {
+            for (int j = i + 1; j < methods.size(); j++) {
+                if (methods.get(i).equals(methods.get(j))) {
+                    reports.add(newError(null, "Method " + methods.get(i) + " is defined more than once"));
+                    return;
+                }
+            }
+        }
     }
 
 
