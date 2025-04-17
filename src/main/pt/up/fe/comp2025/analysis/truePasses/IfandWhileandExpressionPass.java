@@ -97,7 +97,7 @@ public class IfandWhileandExpressionPass extends AnalysisVisitor {
                             Stage.SEMANTIC,
                             node.getLine(),
                             node.getColumn(),
-                            "Id condition must be a Boolean. Got " + conditionType + " instead.",
+                            "If condition must be a Boolean. Got " + conditionType + " instead.",
                             null)
             );
         }

@@ -1,11 +1,12 @@
 class MethodsAndFields{
     int field1;
 
-    public int all(int[] b , boolean l , int... a){
-
+    public boolean all(int[] b , boolean l , int... a){
+            boolean b;
             a = [1,2,3];
 
-            return a[0];
+
+            return b;
     }
 
     public int getField1(){

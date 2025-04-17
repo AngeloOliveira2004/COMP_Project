@@ -25,108 +25,27 @@ public class ReturnStatmentPass extends AnalysisVisitor {
         addVisit(Kind.RETURN_STMT, this::visitReturnStatement);
     }
 
-    public Void visitReturnStatement(JmmNode node , SymbolTable symbolTable) {
+    public Type parseTypeString(String s) {
+        s = s.replace("Type [", "").replace("]", "").trim();
 
-        String returnValue = node.getChildren().getFirst().getKind();
+        String[] parts = s.split(",");
+        String name = "";
+        boolean isArray = false;
 
-        JmmNode scopeNode = this.getParentMethodNode(node);
+        for (String part : parts) {
+            String[] keyValue = part.trim().split("=");
+            if (keyValue.length == 2) {
+                String key = keyValue[0].trim();
+                String value = keyValue[1].trim();
 
-        String nodeName = scopeNode.get("name");
-
-        JmmSymbolTable jmmSymbolTable = (JmmSymbolTable) symbolTable;
-
-        Type functionReturnType = jmmSymbolTable.getFunctionReturnType(nodeName);
-
-        switch (returnValue) {
-            case "IntegerLiteral":
-
-                if (functionReturnType.getName().equals("int") && !functionReturnType.isArray()){
-                    return null;
-                }else{
-                    addReport(
-                        Report.newError(
-                            Stage.SEMANTIC,
-                            node.getLine(),
-                            node.getColumn(),
-                            "Mismatch between return type and variable type",
-                            null)
-                    );
+                if (key.equals("name")) {
+                    name = value;
+                } else if (key.equals("isArray")) {
+                    isArray = Boolean.parseBoolean(value);
                 }
-
-                break;
-
-            case "BooleanTrue":
-            case "BooleanFalse" :
-
-                if (functionReturnType.getName().equals("boolean") && !functionReturnType.isArray()){
-                    return null;
-                }else{
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    node.getLine(),
-                                    node.getColumn(),
-                                    "Mismatch between return type and variable type",
-                                    null)
-                    );
-                }
-
-                break;
-
-            case "ArrayInit":
-
-                if (functionReturnType.getName().equals("int") && functionReturnType.isArray()){
-                    return null;
-                }else{
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    node.getLine(),
-                                    node.getColumn(),
-                                    "Mismatch between return type and variable type",
-                                    null)
-                    );
-                }
-
-                break;
-
-            case "VarRef":
-
-                JmmNode currNode = node.getChildren().getFirst();
-
-                String variableName = currNode.get("name");
-
-                if(this.checkDeclaredVariableType(variableName , nodeName , symbolTable)){
-                    return null;
-                }else{
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    node.getLine(),
-                                    node.getColumn(),
-                                    "Mismatch between return type and variable type",
-                                    null)
-                    );
-                }
-
-                break;
-            default:
-
-            break;
+            }
         }
-
-        return null;
-    }
-
-    public boolean checkDeclaredVariableType(String variableName ,  String scopeName , SymbolTable symbolTable) {
-
-        JmmSymbolTable jmmSymbolTable = (JmmSymbolTable) symbolTable;
-
-        Type functionReturnType = jmmSymbolTable.getFunctionReturnType(scopeName);
-
-        Type variableAssignedType = jmmSymbolTable.getVariableAssignedType(variableName , scopeName);
-
-        return functionReturnType.equals(variableAssignedType);
+        return new Type(name, isArray);
     }
 
     public JmmNode getParentMethodNode(JmmNode node) {
@@ -143,4 +62,33 @@ public class ReturnStatmentPass extends AnalysisVisitor {
         return null;
     }
 
+    public Void visitReturnStatement(JmmNode node , SymbolTable symbolTable) {
+
+        JmmNode returnNode = node.getChildren().getFirst();
+        JmmNode scopeNode = this.getParentMethodNode(node);
+
+        String nodeName = scopeNode.get("name");
+
+        JmmSymbolTable jmmSymbolTable = (JmmSymbolTable) symbolTable;
+
+        if(!returnNode.hasAttribute("type")){
+            new ExpressionPass().setNodeType(returnNode , symbolTable);
+        }
+
+        Type returnType = parseTypeString(returnNode.get("type"));
+        Type actualReturnType = jmmSymbolTable.getFunctionReturnType(nodeName);
+
+        if(!returnType.equals(actualReturnType)){
+            addReport(
+                Report.newError(
+                    Stage.SEMANTIC,
+                    node.getLine(),
+                    node.getColumn(),
+                    "Incorrect return type. Expected " + actualReturnType + " but got " + returnType + ".",
+                    null)
+            );
+        }
+
+        return null;
+    }
 }
