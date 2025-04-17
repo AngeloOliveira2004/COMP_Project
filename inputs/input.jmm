@@ -6,7 +6,8 @@ class MethodsAndFields{
     }
 
     public int getField1(){
-        field1 = this.all(1,2,3,4,5);
+        int a;
+        field1 = this.all(a,2,3,4,5);
         return field1;
     }
 }
