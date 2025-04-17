@@ -103,7 +103,7 @@ public class VarAssignMentPass extends AnalysisVisitor {
         boolean isChildB = symbolTable.getClassName().equals(childType.getName());
 
 
-        if(variableAssignedType.equals(childType) || (isImportedA && isImportedB) || (isSuperA && isChildB)){
+        if((variableAssignedType.equals(childType)) || (isImportedA && isImportedB) || (isSuperA && isChildB)){
             node.putObject("type", childType);
         }else{
             addReport(

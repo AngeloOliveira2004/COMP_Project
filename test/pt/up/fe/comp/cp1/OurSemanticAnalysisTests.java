@@ -208,7 +208,7 @@ public class OurSemanticAnalysisTests {
     public void ArrayIndexRight2(){
         var result = TestUtils
                 .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ArrayIndexRight2.jmm"));
-        TestUtils.noErrors(result);
+        TestUtils.mustFail(result);
     }
 
     @Test

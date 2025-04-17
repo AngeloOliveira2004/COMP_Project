@@ -554,7 +554,7 @@ public class ExpressionPass  extends AnalysisVisitor {
             }
         }
 
-        jmmNode.putObject("type", parentAssignedType);
+        jmmNode.putObject("type", new Type(parentAssignedType.getName(),true));
 
         return null;
     }

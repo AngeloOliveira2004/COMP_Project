@@ -44,7 +44,6 @@ param
 
 methodDecl locals[boolean isStatic=false]
     : ('public')? type name=ID '(' (param ( ',' param)*)? ')' '{' varDecl* stmt* returnStmt '}'
-    | ('public')? type name=ID '(' (param ( ',' param)*)? ')' '{' varDecl* stmt* '}'
     | ('public')? 'static' type name=ID '(' param ')' '{' varDecl* stmt* '}' {$isStatic=true;}
     ;
 
