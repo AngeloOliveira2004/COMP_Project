@@ -449,7 +449,7 @@ public class ExpressionPass  extends AnalysisVisitor {
                     Stage.SEMANTIC,
                     jmmNode.getLine(),
                     jmmNode.getColumn(),
-                    "Int Expexted. " + childType + " found",
+                    "Integer Expected. " + childType + " found",
                     null)
             );
         }
@@ -471,7 +471,7 @@ public class ExpressionPass  extends AnalysisVisitor {
 
         List<String> imports = symbolTable.getImports();
 
-        if(superClassName != null && !superClassName.equals("None")) {
+        if(superClassName.isEmpty()) {
             if(obejectName.equals(superClassName)) {
                 jmmNode.putObject("type", new Type(obejectName , false));
                 return null;
