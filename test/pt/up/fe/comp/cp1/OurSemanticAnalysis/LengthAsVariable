@@ -1,0 +1,12 @@
+import A;
+import B;
+class NotAStatement2{
+    public int foo() {
+        A a;
+        int length;
+        int c;
+        a.foo();
+
+        return length;
+    }
+}

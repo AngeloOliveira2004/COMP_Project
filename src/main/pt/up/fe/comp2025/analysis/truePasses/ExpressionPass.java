@@ -228,6 +228,9 @@ public class ExpressionPass  extends AnalysisVisitor {
                 String methodName = node.get("value");
 
                 if(!node.getChildren().isEmpty() && node.getChildren().getFirst().getKind().equals(Kind.VAR_REF.toString())) {
+                    if(!node.getChildren().getFirst().hasAttribute("type")){
+                        this.setNodeType(node.getChildren().getFirst(), symbolTable);
+                    }
                     Type varRefType = parseTypeString(node.getChildren().getFirst().get("type"));
                     methodName = varRefType.getName();
                 }
@@ -237,6 +240,9 @@ public class ExpressionPass  extends AnalysisVisitor {
                         .anyMatch(imp -> imp.endsWith(finalMethodName + ']'));
 
                 if(isImported) {
+
+                    //If the method call is from an import variable, we have to climb up to the parent node and assign the proper variable type
+
                     JmmNode value = node.getParent();
                     JmmNode scope = this.getParentMethodNode(node);
                     String scopeName = scope.get("name");
@@ -248,6 +254,16 @@ public class ExpressionPass  extends AnalysisVisitor {
                     }
 
                     Type parentType = jmmSymbolTable.getVariableAssignedType(parentName, scopeName);
+
+                    switch (parentType.getName()) {
+                        case "Assignment":
+                            break;
+                        case "Expressionn":
+                            break;
+                        default:
+                            break;
+                    }
+
                     node.putObject("type", parentType);
                     break;
                 };

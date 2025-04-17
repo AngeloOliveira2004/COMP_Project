@@ -242,6 +242,13 @@ public class OurSemanticAnalysisTests {
         TestUtils.noErrors(result);
     }
 
+    @Test
+    public void LengthAsVariable(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/LengthAsVariable.jmm"));
+        TestUtils.noErrors(result);
+    }
+
 }
 
 
