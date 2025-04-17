@@ -111,7 +111,20 @@ public class IfandWhileandExpressionPass extends AnalysisVisitor {
 
     public Void visitExpressionStatement(JmmNode node , SymbolTable symbolTable) {
 
-        //check if the variable being called is an import;
+        JmmNode expressionNode = node.getChild(0);
+
+
+        if(!expressionNode.getKind().equals("MethodCall") && !expressionNode.getKind().startsWith("Logical") && !expressionNode.getKind().equals("Increment")) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            node.getLine(),
+                            node.getColumn(),
+                            "Not a statement.",
+                            null)
+            );
+
+        }
 
         return null;
     }
