@@ -107,6 +107,76 @@ public class MethodVerification extends AnalysisVisitor {
 
              var parametersMethodSize = parametersMethod.size();
 
+             // Verify if the arguments before the last one are not varargs
+             for(int i = 0; i < parametersMethodSize - 1; i++){
+                    if(parametersMethod.get(i).getType().get("vararg").equals("true")){
+                        addReport(Report.newError(
+                                Stage.SEMANTIC,
+                                node.getLine(),
+                                node.getColumn(),
+                                "Method " + methodName + " has no varargs.",
+                                null
+                        ));
+                        return null;
+                    }
+
+             }
+
+             // Check if the last argument is vararg
+             boolean isLastVararg = parametersMethod.getLast().getType().get("vararg").equals("true");
+
+             if(isLastVararg){
+
+                 // Check the size of the vararg arguments
+                 int varargSize = parametersCaller.size() - (parametersMethodSize - 1);
+
+                 // Get all the arguments that were called with
+                 List<JmmNode> varargArguments = parametersCaller.subList(parametersMethodSize - 1, parametersCaller.size());
+
+                 // Case where we get an array initializer
+                 if(varargArguments.size() == 1){
+
+
+                 }else{ // Separated arguments
+                     Type parameterMethod = parametersMethod.get(parametersMethodSize - 1).getType(); // Get the type of the last paramenter
+
+                     for (JmmNode parameterCaller : varargArguments) { // Iterate through the vararg arguments
+
+                         if (!parameterCaller.hasAttribute("type")) {
+                            new ExpressionPass().setNodeType(parameterCaller, table);
+                         }
+
+                         String parameterCallerType = parseTypeString(parameterCaller.get("type")).getName();
+
+                         if (!parameterMethod.getName().equals(parameterCallerType)) {
+                             addReport(Report.newError(
+                                     Stage.SEMANTIC,
+                                     parameterCaller.getLine(),
+                                     parameterCaller.getColumn(),
+                                     "Method " + methodName + " expects argument of type " + parameterMethod + ", but " + parameterCallerType + " was provided.",
+                                     null
+                             ));
+                         }
+                     }
+
+                 }
+
+
+                 if(parametersMethodSize - 1 != parametersCaller.size() - varargSize ){
+                     addReport(Report.newError(
+                             Stage.SEMANTIC,
+                             node.getLine(),
+                             node.getColumn(),
+                             "Method " + methodName + " has " + parametersMethodSize + " arguments, but " + (parametersCaller.size() - varargSize + 1) + " were provided.",
+                             null
+                     ));
+                     return null;
+                 }
+
+                 return null;
+
+             }
+
              //Check if the number of arguments is the same
              if(parametersMethodSize != parametersCaller.size()){
                  addReport(Report.newError(
