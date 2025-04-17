@@ -1,13 +1,18 @@
 class MethodsAndFields{
     int field1;
 
-    public int all(int... a){
+    public int all(int[] b , boolean l , int... a){
+
+            a = [1,2,3];
+
             return a[0];
     }
 
     public int getField1(){
-        int a;
-        field1 = this.all(a,2,3,4,5);
+        int[] a;
+        boolean l;
+        a = [1,3,4];
+        field1 = this.all(a, l , 5 );
         return field1;
     }
 }

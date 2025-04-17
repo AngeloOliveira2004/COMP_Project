@@ -481,6 +481,45 @@ public class ExpressionPass  extends AnalysisVisitor {
         JmmSymbolTable table = (JmmSymbolTable) symbolTable;
 
         JmmNode parent = jmmNode.getParent();
+
+        //if the parent is a method call, the array init is being passed directly as an argument
+        if(parent.getKind().equals(Kind.METHOD_CALL.toString())){
+            //So only have to check if all child nodes are the same type
+            //if so the type of the object will be the type of the child nodes. Otherwise error
+
+            JmmNode firstChild = jmmNode.getChildren().getFirst();
+
+            if(!firstChild.hasAttribute("type")) {
+                setNodeType(firstChild , symbolTable);
+            }
+
+            Type firstChildType = parseTypeString(firstChild.get("type"));
+
+            for(JmmNode child : jmmNode.getChildren()) {
+                if(!child.hasAttribute("type")) {
+                    setNodeType(child , symbolTable);
+                }
+
+                Type childType = parseTypeString(child.get("type"));
+
+                if(!childType.equals(firstChildType)) {
+                    addReport(
+                        Report.newError(
+                            Stage.SEMANTIC,
+                            jmmNode.getLine(),
+                            jmmNode.getColumn(),
+                            "All array elements must have the same type",
+                            null)
+                    );
+                    jmmNode.putObject("type", new Type("error" , false));
+                    return null;
+                }
+            }
+
+            jmmNode.putObject("type", new Type(firstChildType.getName() , true));
+            return null;
+        }
+
         JmmNode scope = this.getParentMethodNode(jmmNode);
 
         Type parentAssignedType = table.getVariableAssignedType(parent.get("value") , scope.get("name"));

@@ -135,7 +135,25 @@ public class MethodVerification extends AnalysisVisitor {
 
                  // Case where we get an array initializer
                  if(varargArguments.size() == 1){
+                     //verify if the argument is an array init or a single integer
+                     JmmNode varArgParam = parametersCaller.getLast();
 
+                     if(!varArgParam.hasAttribute("type")){
+                         new ExpressionPass().setNodeType(varArgParam , table);
+                     }
+
+                     Type varArgParamType = parseTypeString(varArgParam.get("type"));
+
+                     if(!(varArgParamType.equals(new Type("int" , false)) || varArgParamType.equals(new Type("int" , true)))){
+                         addReport(Report.newError(
+                             Stage.SEMANTIC,
+                             varArgParam.getLine(),
+                             varArgParam.getColumn(),
+                             "Var arg argument must be an integer or an array but " + varArgParamType +  " was provided.",
+                             null
+                         ));
+                         return null;
+                     }
 
                  }else{ // Separated arguments
                      Type parameterMethod = parametersMethod.get(parametersMethodSize - 1).getType(); // Get the type of the last paramenter
@@ -159,6 +177,32 @@ public class MethodVerification extends AnalysisVisitor {
                          }
                      }
 
+                     int normalMethodsSize = parametersCaller.size() - varargSize;
+
+                     for(int i = 0 ; i < normalMethodsSize ; i++){
+
+                         parameterMethod = parametersMethod.get(i).getType();
+
+                         JmmNode parameterCaller = parametersCaller.get(i);
+
+                         if (!parameterCaller.hasAttribute("type")) {
+                             new ExpressionPass().setNodeType(parameterCaller, table);
+                         }
+
+                         Type parameterCallerType = parseTypeString(parameterCaller.get("type"));
+
+                         if(!(parameterMethod.equals(parameterCallerType))){
+                             addReport(Report.newError(
+                                     Stage.SEMANTIC,
+                                     parameterCaller.getLine(),
+                                     parameterCaller.getColumn(),
+                                     "Method " + methodName + " expects argument of type " + parameterMethod + ", but " + parameterCallerType + " was provided.",
+                                     null
+                             ));
+                         }
+                     }
+
+                     return null;
                  }
 
 
@@ -174,7 +218,6 @@ public class MethodVerification extends AnalysisVisitor {
                  }
 
                  return null;
-
              }
 
              //Check if the number of arguments is the same
