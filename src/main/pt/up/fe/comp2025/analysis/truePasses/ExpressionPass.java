@@ -253,6 +253,17 @@ public class ExpressionPass  extends AnalysisVisitor {
                         return ;
                     }
 
+                    if(node.getParent().getKind().equals(Kind.RETURN_STMT.toString())) {
+                        JmmNode function = this.getParentMethodNode(node);
+
+                        String functionName = function.get("name");
+
+                        Type functionReturnType = ((JmmSymbolTable) symbolTable).getFunctionReturnType(functionName);
+
+                        node.putObject("type", functionReturnType);
+                        return;
+                    }
+
                     //If the method call is from an import variable, we have to climb up to the parent node and assign the proper variable type
 
                     JmmNode value = node.getParent();
