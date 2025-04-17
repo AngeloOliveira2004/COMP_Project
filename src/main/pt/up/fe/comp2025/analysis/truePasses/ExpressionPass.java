@@ -29,9 +29,9 @@ public class ExpressionPass  extends AnalysisVisitor {
         addVisit(Kind.ARRAY_INIT , this::visitArrayInit);
 
         addVisit(Kind.PARENTHESIZED_EXPR, this::visitParenthesizedExpression );
-        addVisit(Kind.NOT_EXPR , this::visitNotExpression);
         addVisit(Kind.BINARY_OP , this::visitBinaryOp);
-        addVisit(Kind.LOGICAL_COMPARATOR , this::visitLogicalComparator);
+        addVisit(Kind.NOT_EXPR , this::visitNotExpression);
+        addVisit(Kind.LOGICAL_COMPARATOR , this::visitLogical);
         addVisit(Kind.LOGICAL_AND , this::visitLogical);
         addVisit(Kind.LOGICAL_OR , this::visitLogical);
         addVisit(Kind.INCREMENT, this::visitIncrement);
@@ -656,90 +656,117 @@ public class ExpressionPass  extends AnalysisVisitor {
         return null;
     }
 
-    private Void visitLogicalComparator(JmmNode jmmNode, SymbolTable symbolTable) {
-
-        /* Logical Operand Logic
-* case "<", ">", "<=", ">=", "==", "!=" -> {
-                // For comparison operators
-                if (leftType.equals("int") && rightType.equals("int")) {
-                    jmmNode.put("type", "boolean");
-                } else {
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    jmmNode.getLine(),
-                                    jmmNode.getColumn(),
-                                    "Incompatible types for comparison: " + leftType + " " + operator + " " + rightType,
-                                    null)
-                    );
-                    jmmNode.put("type", "boolean"); // Default to boolean for error recovery
-                }
-            }
-            case "&&", "||" -> {
-                // For logical operators, both operands must be booleans
-                if (leftType.equals("boolean") && rightType.equals("boolean")) {
-                    jmmNode.put("type", "boolean");
-                } else {
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    jmmNode.getLine(),
-                                    jmmNode.getColumn(),
-                                    "Incompatible types for logical operation: " + leftType + " " + operator + " " + rightType,
-                                    null)
-                    );
-                    jmmNode.put("type", "boolean"); // Default to boolean for error recovery
-                }
-            }
-
-*
-* */
-
-        return null;
-    }
-
-
     private Void visitLogical(JmmNode jmmNode, SymbolTable symbolTable) {
-        /* Logical Operand Logic
-* case "<", ">", "<=", ">=", "==", "!=" -> {
-                // For comparison operators
-                if (leftType.equals("int") && rightType.equals("int")) {
-                    jmmNode.put("type", "boolean");
+        JmmNode leftNode = null;
+        JmmNode rightNode = null;
+        Type leftType = null;
+        Type rightType = null;
+
+        JmmSymbolTable jmmSymbolTable = (JmmSymbolTable) symbolTable;
+
+        String operator = jmmNode.get("op");
+
+        if (jmmNode.getChildren().size() == 2) {
+            leftNode = jmmNode.getChild(0);
+            rightNode = jmmNode.getChild(1);
+
+            // Process left operand
+            if (leftNode.getKind().equals(Kind.PARENTHESIZED_EXPR.toString())) {
+                this.visitParenthesizedExpression(leftNode, symbolTable);
+            } else if (leftNode.getKind().equals(Kind.BINARY_OP.toString())) {
+                this.visitBinaryOp(leftNode, symbolTable);
+            } else if (!visitedNodes.contains(leftNode)) {
+                setNodeType(leftNode, symbolTable);
+            }
+
+            // Process right operand
+            if (rightNode.getKind().equals(Kind.PARENTHESIZED_EXPR.toString())) {
+                this.visitParenthesizedExpression(rightNode, symbolTable);
+            } else if (rightNode.getKind().equals(Kind.BINARY_OP.toString())) {
+                this.visitBinaryOp(rightNode, symbolTable);
+            } else if (!visitedNodes.contains(rightNode)) {
+                setNodeType(rightNode, symbolTable);
+            }
+
+            leftType = parseTypeString(leftNode.get("type"));
+            rightType = parseTypeString(rightNode.get("type"));
+
+        }
+
+        switch (operator) {
+            case "<", ">", "<=", ">=", "==", "!=" -> {
+                if ((leftType.getName().equals("int") && rightType.getName().equals("int")) ||
+                        (leftType.getName().equals("boolean") && rightType.getName().equals("boolean"))) {
+                    jmmNode.putObject("type", new Type("boolean", false));
                 } else {
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    jmmNode.getLine(),
-                                    jmmNode.getColumn(),
-                                    "Incompatible types for comparison: " + leftType + " " + operator + " " + rightType,
-                                    null)
-                    );
-                    jmmNode.put("type", "boolean"); // Default to boolean for error recovery
+                    reportIncompatibleTypes(jmmNode, operator, leftType, rightType);
                 }
             }
             case "&&", "||" -> {
-                // For logical operators, both operands must be booleans
-                if (leftType.equals("boolean") && rightType.equals("boolean")) {
-                    jmmNode.put("type", "boolean");
+                if (leftType.getName().equals("boolean") && rightType.getName().equals("boolean")) {
+                    jmmNode.putObject("type", new Type("boolean", false));
                 } else {
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    jmmNode.getLine(),
-                                    jmmNode.getColumn(),
-                                    "Incompatible types for logical operation: " + leftType + " " + operator + " " + rightType,
-                                    null)
-                    );
-                    jmmNode.put("type", "boolean"); // Default to boolean for error recovery
+                    reportIncompatibleTypes(jmmNode, operator, leftType, rightType);
                 }
             }
-        *
-        * */
+            case "+=", "-=", "*=", "/=" -> {
+                if (leftType.getName().equals("int") && rightType.getName().equals("int")) {
+                    jmmNode.putObject("type", new Type("int", false));
+                } else {
+                    reportIncompatibleTypes(jmmNode, operator, leftType, rightType);
+                }
+            }
+            default -> {
+                addReport(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                jmmNode.getLine(),
+                                jmmNode.getColumn(),
+                                "Unsupported logical operator: " + operator,
+                                null)
+                );
+                jmmNode.putObject("type", new Type("error", false));
+            }
+        }
 
         return null;
     }
+
+    private void reportIncompatibleTypes(JmmNode node, String operator, Type left, Type right) {
+        addReport(
+                Report.newError(
+                        Stage.SEMANTIC,
+                        node.getLine(),
+                        node.getColumn(),
+                        "Incompatible types for operator '" + operator + "': " + left + " and " + right,
+                        null)
+        );
+        node.putObject("type", new Type("error", false));
+    }
+
 
     private Void visitIncrement(JmmNode jmmNode, SymbolTable symbolTable) {
+        String name = jmmNode.get("name");
+        String methodName = getParentMethodNode(jmmNode).get("name");
+
+        Type varType = jmmSymbolTable.getVariableAssignedType(name, methodName);
+
+        if (varType.getName().equals("int") && !varType.isArray()) {
+            jmmNode.putObject("type", new Type("int", false));
+        } else {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            jmmNode.getLine(),
+                            jmmNode.getColumn(),
+                            "Increment/Decrement operator can only be applied to integers. Found: " + varType,
+                            null
+                    )
+            );
+            jmmNode.putObject("type", new Type("error", false));
+        }
+
         return null;
     }
+
 }
