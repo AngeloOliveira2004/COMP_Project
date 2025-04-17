@@ -376,6 +376,34 @@ public class ExpressionPass  extends AnalysisVisitor {
             );
         }
 
+        JmmNode array = jmmNode.getChild(0);
+
+        this.setNodeType(array,symbolTable);
+
+        Type arrayType = parseTypeString(array.get("type"));
+
+        if(!arrayType.isArray()) {
+            addReport(
+                Report.newError(
+                    Stage.SEMANTIC,
+                    jmmNode.getLine(),
+                    jmmNode.getColumn(),
+                    "Cannot access length of non-array type " + nodeType.getName(),
+                    null)
+            );
+        }
+
+        if(!nodeType.getName().equals("int")) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            jmmNode.getLine(),
+                            jmmNode.getColumn(),
+                            "Array must be of type int but got" + nodeType.getName() + " instead",
+                            null)
+            );
+        }
+
         return null;
     }
 

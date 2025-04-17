@@ -187,7 +187,7 @@ public class OurSemanticAnalysisTests {
     public void noReturn2(){
         var result = TestUtils
                 .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/NoReturn2.jmm"));
-        TestUtils.noErrors(result);
+        TestUtils.mustFail(result);
     }
 
     @Test
