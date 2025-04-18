@@ -7,6 +7,8 @@ import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp.jmm.parser.JmmParserResult;
 import pt.up.fe.comp2025.analysis.JmmAnalysisImpl;
 import pt.up.fe.comp2025.backend.JasminBackendImpl;
+import pt.up.fe.comp2025.optimization.ConstantFolding;
+import pt.up.fe.comp2025.optimization.ConstantPropagation;
 import pt.up.fe.comp2025.optimization.JmmOptimizationImpl;
 import pt.up.fe.comp2025.parser.JmmParserImpl;
 import pt.up.fe.specs.util.SpecsIo;
@@ -45,6 +47,15 @@ public class Launcher {
         TestUtils.noErrors(semanticsResult.getReports());
         System.out.println(parserResult.getRootNode().toTree());
 
+
+        // Implementing Optimizations
+        System.out.println(semanticsResult.getConfig());
+
+        JmmOptimizationImpl optimize = new JmmOptimizationImpl();
+
+        var optimizeResult = optimize.optimize(semanticsResult);
+
+        System.out.println(optimizeResult.getRootNode().toTree());
 
         /*
         // Optimization stage

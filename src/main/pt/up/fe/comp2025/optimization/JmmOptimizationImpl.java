@@ -24,8 +24,18 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
     @Override
     public JmmSemanticsResult optimize(JmmSemanticsResult semanticsResult) {
+        if(semanticsResult.getConfig().containsKey("optimize") && semanticsResult.getConfig().get("optimize").equals("true")) {
+            ConstantFolding constantFolding = new ConstantFolding();
+            ConstantPropagation constantPropagation = new ConstantPropagation();
 
-        //TODO: Do your AST-based optimizations here
+            do{
+                constantFolding.setChange(false);
+                constantPropagation.setChange(false);
+                constantFolding.visit(semanticsResult.getRootNode());
+                constantPropagation.visit(semanticsResult.getRootNode());
+
+            }while(constantFolding.getChange() || constantPropagation.getChange() );
+        }
 
         return semanticsResult;
     }

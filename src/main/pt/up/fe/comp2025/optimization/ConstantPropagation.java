@@ -1,109 +1,82 @@
 package pt.up.fe.comp2025.optimization;
 
-import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.ast.JmmNode;
-import pt.up.fe.comp.jmm.ast.PostorderJmmVisitor;
+import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
+import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
+import pt.up.fe.comp2025.ast.Kind;
 
-import java.util.function.BiFunction;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-public class ConstantPropagation extends PostorderJmmVisitor<SymbolTable , Void> {
+public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
+
+    private final Map<String, String> constants = new HashMap<>();
+
+    private boolean change = false;
+
+    public boolean getChange() {
+        return change;
+    }
+
+    public void setChange(boolean change) {
+        this.change = change;
+    }
 
     @Override
     protected void buildVisitor() {
-
-//        IMPORT_DECL,
-//                PROGRAM,
-//                CLASS_DECL,
-//                VAR_DECL,
-//                TYPE,
-//                METHOD_DECL,
-//                PARAM_LIST,
-//                PARAM,
-//                STMT,
-//                ASSIGN_STMT,
-//                IF_STMT,
-//                WHILE_STMT,
-//                RETURN_STMT,
-//                EXPR_STMT,
-//                BINARY_OP,
-//                INTEGER_LITERAL,
-//                BOOLEAN_TRUE,
-//                BOOLEAN_FALSE,
-//                THIS_REF,
-//                VARARG,
-//                STRING_LITERAL,
-//                CHAR_LITERAL,
-//                METHOD_CALL,
-//                ARRAY_INIT,
-//                ARRAY_ACCESS,
-//                ARRAY_ASSIGN_STMT;
-//
-//        addVisit(Kind.RETURN_STMT, this::visit_Return_Stmt);
-//        addVisit(Kind.VAR_REF, this::visit_Var_Rer);
-//        addVisit(Kind.ArrayAccess, this::visit_ArrayAccess);
-//        addVisit(Kind.NewArray, this::visit_NewArray);
-//        addVisit(Kind.NewObject, this::visit_NewObject);
-//        addVisit(Kind.NotExpr, this::visit_NotExpr);
-//        addVisit(Kind.METHOD_CALL, this::visit_MethodCall);
-//        addVisit(Kind.BinaryOp, this::visit_BinaryOp);
-//        addVisit(Kind.LogicalComparator, this::visit_LogicalComparator);
-//        addVisit(Kind.LogicalAnd, this::visit_LogicalAnd);
-//        addVisit(Kind.LogicalOr, this::visit_LogicalOr);
-//        addVisit(Kind.LengthAccess, this::visit_LengthAccess);
-//        addVisit(Kind.FunctionCall, this::visit_FunctionCall);
-//        addVisit(Kind.ArrayInit, this::visit_ArrayInit);
-//        addVisit(Kind.ExprStmt, this::visit_ExprStmt);
-//        addVisit(Kind.AssignStmt, this::visit_AssignStmt);
-//        addVisit(Kind.ArrayAssignStmt, this::visit_ArrayAssignStmt);
-//    }
+        addVisit(Kind.METHOD_DECL, this::visitMethodDeclaration);
+        addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
+        addVisit(Kind.VAR_REF, this::visitIdentifier);
+        setDefaultValue(() -> null);
 
     }
 
-    /*
-    *     : '(' expr ')' #ParenthesizedExpr
-    | expr '[' expr ']' #ArrayAccess
-    | 'new' 'int' '[' expr ']' #NewArray
-    | 'new' name=ID '(' ')' #NewObject
-    | name='!' expr #NotExpr
-    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
-    | expr op=('*' | '/') expr #BinaryOp
-    | expr op=('+' | '-') expr #BinaryOp
-    | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
-    | expr op='&&' expr #LogicalAnd
-    | expr op='||' expr #LogicalOr
-    | expr '.' 'length' #LengthAccess
-    | name=ID '(' (expr (',' expr)*)? ')' #FunctionCall
-    | '[' (expr (',' expr)*)? ']' #ArrayInit
-    *
-    *
-    *
-    * returnStmt
-    : 'return' expr ';'
-    ;
+    //Visit assigns and put on map
+    //If var ref is on map and literal substitute
 
-    *
-    * stmt
-    : '{' stmt* '}' #BlockStmt
-    | 'if' '(' expr ')' stmt 'else' stmt #IfStmt
-    | 'while' '(' expr ')' stmt #WhileStmt
-    | expr ';' #ExprStmt
-    | value=ID '=' expr ';' #AssignStmt
-    | value=ID '[' expr ']' '=' expr ';' #ArrayAssignStmt
-    ;
-    * */
+    private Void visitIdentifier(JmmNode node, Void table) {
+        var varName = node.get("name");
 
-    private Void visitMethodDecl(JmmNode jmmNode, SymbolTable symbolTable) {
+        if (constants.containsKey(varName)) {
+            String constValue = constants.get(varName);
+
+            String newKind;
+            if (constValue.equals("true")) {
+                newKind = "BooleanTrue";
+            } else if (constValue.equals("false")) {
+                newKind = "BooleanFalse";
+            } else {
+                newKind = "IntegerLiteral";
+            }
+
+            JmmNode literal = new JmmNodeImpl(List.of(newKind, "Expr"));
+            literal.put("name", constValue);
+            node.replace(literal);
+
+            change = true;
+
+        }
 
         return null;
     }
 
-    @Override
-    public Void visit(JmmNode jmmNode) {
-        return super.visit(jmmNode);
+
+    private Void visitAssignment(JmmNode node, Void table) {
+        var expr = node.getChild(0);
+        var varName = node.get("value");
+        if(expr.getKind().startsWith("Boolean") || expr.getKind().endsWith("Literal")) {
+            constants.put(varName, expr.get("name"));
+        }else{
+            constants.remove(varName);
+        }
+
+        return null;
     }
 
-    @Override
-    public void addVisit(Object kind, BiFunction<JmmNode, SymbolTable, Void> method) {
-        super.addVisit(kind, method);
+    private Void visitMethodDeclaration(JmmNode node, Void table) {
+        // In here we clear the constants map
+        constants.clear();
+        return null;
     }
 }
