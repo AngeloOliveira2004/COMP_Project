@@ -664,8 +664,6 @@ public class ExpressionPass  extends AnalysisVisitor {
             this.visitParenthesizedExpression(childNode, symbolTable);
         } else if (childNode.getKind().equals(Kind.BINARY_OP.toString())) {
             this.visitBinaryOp(childNode, symbolTable);
-        } else if (childNode.getKind().startsWith("Logical")){
-            this.visitLogical(childNode, symbolTable);
         } else {
             setNodeType(childNode, symbolTable);
         }
