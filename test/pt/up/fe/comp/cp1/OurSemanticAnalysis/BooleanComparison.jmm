@@ -1,0 +1,9 @@
+class BooleanComparison {
+    public boolean foo() {
+        boolean x;
+        boolean y;
+        x = true;
+        y = false;
+        return x == y;
+    }
+}

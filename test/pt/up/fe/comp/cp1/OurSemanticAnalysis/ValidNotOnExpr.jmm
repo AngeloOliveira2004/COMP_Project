@@ -1,0 +1,9 @@
+class ValidNotOnOrExpr {
+    public boolean foo() {
+        boolean a;
+        boolean b;
+        a = true;
+        b = false;
+        return !(a || b); // should pass - complex, but valid
+    }
+}

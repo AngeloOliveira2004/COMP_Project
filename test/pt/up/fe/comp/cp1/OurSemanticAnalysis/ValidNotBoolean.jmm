@@ -1,0 +1,7 @@
+class ValidNotBoolean {
+    public boolean foo() {
+        boolean flag;
+        flag = true;
+        return !flag; // should pass
+    }
+}

@@ -249,6 +249,110 @@ public class OurSemanticAnalysisTests {
         TestUtils.noErrors(result);
     }
 
+    @Test
+    public void LessThan(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/LessThan.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void BooleanComparison(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanComparison.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void BooleanComparisonWrong(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/BooleanComparisonWrong.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+    @Test
+    public void ValidLogicalAND(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ValidLogicalAND.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void InvalidLogicalOR(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/InvalidLogicalOR.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+    @Test
+    public void ValidIntegerIncrement(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ValidIntegerIncrement.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void InvalidBooleanIncrement(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/InvalidBooleanIncrement.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+    @Test
+    public void ValidIntegerPlusEquals(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ValidIntegerPlusEquals.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void InvalidBooleanMultiplyEquals(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/InvalidBooleanMultiplyEquals.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+    @Test
+    public void LessThanParenthesis(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/LessThanParenthesis.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void LessThanMethodComparisonWithImport(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/LessThanMethodComparisonWithImport.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+    @Test
+    public void ValidNotBoolean(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ValidNotBoolean.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void InvalidNotInteger(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/InvalidNotInteger.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+    @Test
+    public void ValidNotOnExpr(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/ValidNotOnExpr.jmm"));
+        TestUtils.noErrors(result);
+    }
+
 }
 
 

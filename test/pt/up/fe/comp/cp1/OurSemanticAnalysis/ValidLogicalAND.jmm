@@ -1,0 +1,9 @@
+class ValidLogicalAND {
+    public boolean foo() {
+        boolean a;
+        boolean b;
+        a = true;
+        b = false;
+        return a && b;
+    }
+}

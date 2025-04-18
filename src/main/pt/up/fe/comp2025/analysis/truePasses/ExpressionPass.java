@@ -375,6 +375,11 @@ public class ExpressionPass  extends AnalysisVisitor {
                 Type secondVariableAssignedType = jmmSymbolTable.getVariableAssignedType(node.get("value") , currentMethod);
                 node.putObject("type", secondVariableAssignedType);
                 break;
+            case "LogicalAnd":
+            case "LogicalOr":
+            case "LogicalComparator":
+                this.visitLogical(node, symbolTable);
+                break;
             default:
                 addReport(
                         Report.newError(
@@ -653,6 +658,33 @@ public class ExpressionPass  extends AnalysisVisitor {
     }
 
     private Void visitNotExpression(JmmNode jmmNode, SymbolTable symbolTable) {
+        JmmNode childNode = jmmNode.getChild(0);
+
+        if (childNode.getKind().equals(Kind.PARENTHESIZED_EXPR.toString())) {
+            this.visitParenthesizedExpression(childNode, symbolTable);
+        } else if (childNode.getKind().equals(Kind.BINARY_OP.toString())) {
+            this.visitBinaryOp(childNode, symbolTable);
+        } else if (childNode.getKind().startsWith("Logical")){
+            this.visitLogical(childNode, symbolTable);
+        } else {
+            setNodeType(childNode, symbolTable);
+        }
+
+        Type childType = parseTypeString(childNode.get("type"));
+        if (childType.getName().equals("boolean")) {
+            jmmNode.putObject("type", new Type("boolean", false));
+        } else {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            jmmNode.getLine(),
+                            jmmNode.getColumn(),
+                            "Logical NOT operator can only be applied to boolean types. Found: " + childType,
+                            null)
+            );
+            jmmNode.putObject("type", new Type("error", false));
+        }
+
         return null;
     }
 
@@ -666,32 +698,30 @@ public class ExpressionPass  extends AnalysisVisitor {
 
         String operator = jmmNode.get("op");
 
-        if (jmmNode.getChildren().size() == 2) {
-            leftNode = jmmNode.getChild(0);
-            rightNode = jmmNode.getChild(1);
+        leftNode = jmmNode.getChild(0);
+        rightNode = jmmNode.getChild(1);
 
-            // Process left operand
-            if (leftNode.getKind().equals(Kind.PARENTHESIZED_EXPR.toString())) {
-                this.visitParenthesizedExpression(leftNode, symbolTable);
-            } else if (leftNode.getKind().equals(Kind.BINARY_OP.toString())) {
-                this.visitBinaryOp(leftNode, symbolTable);
-            } else if (!visitedNodes.contains(leftNode)) {
-                setNodeType(leftNode, symbolTable);
-            }
-
-            // Process right operand
-            if (rightNode.getKind().equals(Kind.PARENTHESIZED_EXPR.toString())) {
-                this.visitParenthesizedExpression(rightNode, symbolTable);
-            } else if (rightNode.getKind().equals(Kind.BINARY_OP.toString())) {
-                this.visitBinaryOp(rightNode, symbolTable);
-            } else if (!visitedNodes.contains(rightNode)) {
-                setNodeType(rightNode, symbolTable);
-            }
-
-            leftType = parseTypeString(leftNode.get("type"));
-            rightType = parseTypeString(rightNode.get("type"));
-
+        // Process left operand
+        if (leftNode.getKind().equals(Kind.PARENTHESIZED_EXPR.toString())) {
+            this.visitParenthesizedExpression(leftNode, symbolTable);
+        } else if (leftNode.getKind().equals(Kind.BINARY_OP.toString())) {
+            this.visitBinaryOp(leftNode, symbolTable);
+        } else if (!visitedNodes.contains(leftNode)) {
+            setNodeType(leftNode, symbolTable);
         }
+
+        // Process right operand
+        if (rightNode.getKind().equals(Kind.PARENTHESIZED_EXPR.toString())) {
+            this.visitParenthesizedExpression(rightNode, symbolTable);
+        } else if (rightNode.getKind().equals(Kind.BINARY_OP.toString())) {
+            this.visitBinaryOp(rightNode, symbolTable);
+        } else if (!visitedNodes.contains(rightNode)) {
+            setNodeType(rightNode, symbolTable);
+        }
+
+        leftType = parseTypeString(leftNode.get("type"));
+        rightType = parseTypeString(rightNode.get("type"));
+
 
         switch (operator) {
             case "<", ">", "<=", ">=", "==", "!=" -> {
@@ -748,6 +778,8 @@ public class ExpressionPass  extends AnalysisVisitor {
     private Void visitIncrement(JmmNode jmmNode, SymbolTable symbolTable) {
         String name = jmmNode.get("name");
         String methodName = getParentMethodNode(jmmNode).get("name");
+
+        JmmSymbolTable jmmSymbolTable = (JmmSymbolTable) symbolTable;
 
         Type varType = jmmSymbolTable.getVariableAssignedType(name, methodName);
 

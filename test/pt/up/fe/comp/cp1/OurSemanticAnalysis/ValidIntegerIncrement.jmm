@@ -1,0 +1,8 @@
+class ValidIntegerIncrement {
+    public int foo() {
+        int a;
+        a = 0;
+        a++;
+        return a;
+    }
+}

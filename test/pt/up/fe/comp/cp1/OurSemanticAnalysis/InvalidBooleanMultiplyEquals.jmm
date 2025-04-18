@@ -1,0 +1,8 @@
+class InvalidBooleanMultiplyEquals {
+    public int foo() {
+        boolean x;
+        x = true;
+        x *= false; // Should trigger semantic error
+        return 0;
+    }
+}

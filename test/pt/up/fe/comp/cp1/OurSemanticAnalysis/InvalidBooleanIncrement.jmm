@@ -1,0 +1,8 @@
+class InvalidBooleanIncrement {
+    public boolean foo() {
+        boolean flag;
+        flag = true;
+        flag++; // Should trigger semantic error
+        return flag;
+    }
+}

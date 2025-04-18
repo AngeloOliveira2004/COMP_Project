@@ -1,0 +1,11 @@
+import B;
+class LessThanMethodComparisonWithImport {
+    public boolean foo() {
+        int a;
+        int b;
+        B c;
+        a = 1;
+        b = 2;
+        return (a+b+b) < c.foo() ;
+    }
+}
