@@ -7,6 +7,7 @@ import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
+import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
 
 import java.util.List;
 
@@ -66,10 +67,14 @@ public class MethodVerification extends AnalysisVisitor {
 
         //Each method can either be called by this.etc or by a variable
         //This is specified in the first node of the children nodes
-
         JmmNode identifierNode = node.getChildren().getFirst();
 
-        if(identifierNode.getKind().equals(Kind.VAR_REF.toString())){
+        if(!identifierNode.hasAttribute("type")){
+            new ExpressionPass().visit(identifierNode, table);
+        }
+
+        if(identifierNode.getKind().equals(Kind.VAR_REF.toString())
+                && !this.parseTypeString(identifierNode.get("type")).getName().equals(table.getClassName())){
             this.verifyImportAndSuperclass(identifierNode, node, table);
             return null;
         }
@@ -86,7 +91,7 @@ public class MethodVerification extends AnalysisVisitor {
             current = current.getParent(); // Move up one level in the AST and reach the method
         }
 
-         if(verifyMethodExistence(methodName, table) == 1){
+        if(verifyMethodExistence(methodName, table) == 1){
 
              //Method exists in current class
              var parametersMethod = table.getParameters(methodName);
@@ -255,26 +260,30 @@ public class MethodVerification extends AnalysisVisitor {
                        ));
                    }
 
-//                 var isVarArg = Objects.requireNonNull(parameterMethod).getType().get("vararg").equals("true");
-//
-//                 if (isVarArg){
-//                     var reducedNodeChildren = node.getChildren().subList(i+1, node.getNumChildren());
-//                     varArgMethodVerification(reducedNodeChildren , table);
-//                     break;
-//                 }else{
-//
-//                     if(!(Objects.requireNonNull(parameterCallerType).getName().equals(parameterMethod.getType().getName()) && (parameterCallerType.isArray() == parameterMethod.getType().isArray()))){
-//                         addReport(Report.newError(
-//                                 Stage.SEMANTIC,
-//                                 parameterCaller.getLine(),
-//                                 parameterCaller.getColumn(),
-//                                 "Method " + methodName + " expects argument of type " + parameterMethod.getType() + ", but " + new Type(parameterCallerType.getName() , parameterCallerType.isArray())  + " was provided.",
-//                                 null
-//                         ));
-//                     }
-//                 }
+                   //TODO I think that we are forgetting of setting the node type
              }
-         }
+        }else{
+
+            if(table.getSuper().isEmpty()){
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        node.getLine(),
+                        node.getColumn(),
+                        "Method " + methodName + " does not exist in the current class.",
+                        null
+                ));
+                return null;
+            }else{
+                if(!identifierNode.hasAttribute("type")){
+                    new ExpressionPass().setNodeType(identifierNode, table);
+                }
+
+                Type type = this.parseTypeString(identifierNode.get("type"));
+
+                node.putObject("type", type);
+                //TODO I think that we are forgetting of setting the node type
+            }
+        }
 
         return null;
     }
@@ -291,9 +300,42 @@ public class MethodVerification extends AnalysisVisitor {
     }
 
     private void verifyImportAndSuperclass(JmmNode node , JmmNode parentNode , SymbolTable table) {
-        List<String> imports = table.getImports();
         String superClass = table.getSuper();
         Type identifierType = parseTypeString(node.get("type"));
+
+        //There is another check that needs to be done
+        /**
+         * Method Calls may be done directly with the object. Therefore, we have to check if the name of the
+         * node making that call is an import object or variable
+         *
+         * We can do this by getting the caller of the parent node and , if it is not a variable or field, checking
+         * if it is an import
+         * */
+        String caller = parentNode.get("caller");
+        String scopeName = this.getParentMethodNode(parentNode).get("name");
+
+        JmmSymbolTable symbolTable = (JmmSymbolTable) table;
+
+        Type callerType = symbolTable.getVariableAssignedType(caller , scopeName);
+
+        if(callerType.getName().equals("error")){
+            boolean isMethodImported = table.getImports().stream().anyMatch(imp -> imp.endsWith(caller + ']'));
+
+            if(isMethodImported){
+                parentNode.putObject("type" , identifierType);
+                return;
+            }else{
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        node.getLine(),
+                        node.getColumn(),
+                        "Method " + parentNode.get("value") + " does not exist in the current class.",
+                        null
+                ));
+                return;
+            }
+
+        }
 
         if(superClass.equals(identifierType.getName())){
             parentNode.putObject("type", identifierType);

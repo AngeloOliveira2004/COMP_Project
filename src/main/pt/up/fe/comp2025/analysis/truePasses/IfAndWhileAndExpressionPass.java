@@ -8,7 +8,7 @@ import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
-public class IfandWhileandExpressionPass extends AnalysisVisitor {
+public class IfAndWhileAndExpressionPass extends AnalysisVisitor {
 
     @Override
     public void buildVisitor() {
@@ -90,6 +90,22 @@ public class IfandWhileandExpressionPass extends AnalysisVisitor {
         }
 
         Type conditionType = this.parseTypeString(conditionNode.get("type"));
+
+        if(conditionNode.getKind().equals(Kind.LENGTH_ACCESS.toString())){
+            JmmNode logicalComparatorNode = null;
+            for(JmmNode child : conditionNode.getChildren()){
+                if(child.getKind().equals(Kind.LOGICAL_COMPARATOR.toString())){
+                    logicalComparatorNode = child;
+                }
+            }
+
+            if(logicalComparatorNode != null){
+                if(!logicalComparatorNode.hasAttribute("type")){
+                   new ExpressionPass().setNodeType(logicalComparatorNode , symbolTable);
+                }
+                conditionType = this.parseTypeString(logicalComparatorNode.get("type"));
+            }
+        }
 
         if(!conditionType.equals(new Type("boolean" , false))){
             addReport(

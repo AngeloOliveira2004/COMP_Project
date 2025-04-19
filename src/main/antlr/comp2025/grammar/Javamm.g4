@@ -62,19 +62,18 @@ type locals[boolean array=false , boolean vararg=false]
     | value=ID #Id
     ;
 
-expr
+expr locals [String caller = ""]
     : '(' expr ')' #ParenthesizedExpr
     | expr '[' expr ']' #ArrayAccess
     | 'new' 'int' '[' expr ']' #NewArray
     | 'new' name=ID '(' ')' #NewObject
     | name='!' expr #NotExpr
-    | expr '.' value=ID '(' (expr (',' expr)*)? ')' #MethodCall
+    | e=expr '.' value=ID '(' (expr (',' expr)*)? ')' {$caller = $e.text != null ? $e.text  : "";} #MethodCall
     | expr op=('*' | '/') expr #BinaryOp
     | expr op=('+' | '-') expr #BinaryOp
     | expr op=('<' | '>' | '==' | '!=' | '>=' |'<=' | '+=' | '/=' | '*=' | '-=') expr #LogicalComparator
     | expr op='&&' expr #LogicalAnd
     | expr op='||' expr #LogicalOr
-    | expr '.' name=ID #LengthAccess
     | '[' (expr (',' expr)*)? ']' #ArrayInit
     | name=INT #IntegerLiteral
     | name=ID op=('--' | '++') #Increment
@@ -82,5 +81,5 @@ expr
     | name='false' #BooleanFalse
     | name=ID #VarRef
     | name='this' #ThisRef
+    | e=expr '.' name=ID {$caller = $e.text != null ? ($e.text + "." + $name.text) : "";} #LengthAccess
     ;
-
