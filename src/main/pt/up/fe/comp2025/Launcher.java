@@ -57,15 +57,13 @@ public class Launcher {
 
         System.out.println(optimizeResult.getRootNode().toTree());
 
-        /*
-        // Optimization stage
+
         JmmOptimizationImpl ollirGen = new JmmOptimizationImpl();
         OllirResult ollirResult = ollirGen.toOllir(semanticsResult);
         TestUtils.noErrors(ollirResult.getReports());
 
         // Print OLLIR code
         System.out.println(ollirResult.getOllirCode());
-        */
 
         /*
         // Code generation stage

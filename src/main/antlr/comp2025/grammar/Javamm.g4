@@ -42,9 +42,9 @@ param
     ;
 
 
-methodDecl locals[boolean isStatic=false]
-    : ('public')? type name=ID '(' (param ( ',' param)*)? ')' '{' varDecl* stmt* returnStmt '}'
-    | ('public')? 'static' type name=ID '(' param ')' '{' varDecl* stmt* '}' {$isStatic=true;}
+methodDecl locals[boolean isStatic=false, boolean isPublic=false]
+    : ('public' {$isPublic=true;})? type name=ID '(' (param ( ',' param)*)? ')' '{' varDecl* stmt* returnStmt '}'
+    | ('public' {$isPublic=true;})? 'static' type name=ID '(' param ')' '{' varDecl* stmt* '}' {$isStatic=true;}
     ;
 
 returnStmt

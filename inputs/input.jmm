@@ -1,23 +1,16 @@
 class Lazysort {
-    public static void main(String[] args) {
-        int l;
-        int a;
-        int b;
-        int c;
-        l = 10;
-        l = 3*l + 10;
-        {
-            a = 0;
-            b = a;
-            {
-                a = 2;
-                b = 3;
-                c = a + b;
-            }
+    int i;
 
-        }
+    public static void main(String[] args){
+        int j;
+        j = 1;
 
-        l = a;
     }
 
+    public int foo(int a, int b) {
+        boolean c;
+        i = 1;
+        c = false;
+        return a + 1 + 1 + 1;
+    }
 }

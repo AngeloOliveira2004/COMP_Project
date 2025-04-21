@@ -89,6 +89,8 @@ public class ReturnStatmentPass extends AnalysisVisitor {
             );
         }
 
+        node.putObject("type", returnType);
+
         return null;
     }
 }
