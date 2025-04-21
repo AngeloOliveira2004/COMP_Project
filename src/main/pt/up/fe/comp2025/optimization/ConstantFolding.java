@@ -1,5 +1,6 @@
 package pt.up.fe.comp2025.optimization;
 
+import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp.jmm.ast.PostorderJmmVisitor;
@@ -55,9 +56,8 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
                 hierarchy.add("Expr");
             }
 
-
             var newNode = new JmmNodeImpl(hierarchy);
-
+            newNode.putObject("type", new Type("boolean", false));
             node.replace(newNode);
             change = true;
         }
@@ -92,6 +92,8 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
 
             newNode.put("name", String.valueOf(result));
 
+
+            newNode.putObject("type", new Type("int", false));
             node.replace(newNode);
             change = true;
         }
@@ -126,6 +128,21 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
         if(caseType == 1 || caseType == 2){
             var nodeLeft = node.getChildren().get(0);
             var nodeRight = node.getChildren().get(1);
+            boolean areBothIntegers = nodeLeft.getKind().startsWith("IntegerLiteral") && nodeRight.getKind().startsWith("IntegerLiteral");;
+            boolean areBothBooleans;
+
+             if(caseType == 1){
+                 areBothBooleans = nodeLeft.getKind().startsWith("Boolean") && nodeRight.getKind().startsWith("Boolean");
+
+                 if(!areBothIntegers && !areBothBooleans) {
+                     return null;
+                 }
+
+             }else{
+                 if(!areBothIntegers) {
+                     return null;
+                 }
+             }
 
             var leftValue = Integer.parseInt(nodeLeft.get("name"));
             var rightValue = Integer.parseInt(nodeRight.get("name"));
@@ -150,6 +167,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
 
             var newNode = new JmmNodeImpl(hierarchy);
 
+            newNode.putObject("type", new Type(areBothIntegers ? "int" : "boolean", false));
             node.replace(newNode);
             change = true;
 
@@ -182,6 +200,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
 
             assignment.add(binaryOp);
 
+            assignment.putObject("type", new Type("int", false));
             node.replace(assignment);
             change = true;
 
@@ -221,6 +240,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
 
             assignment.add(binaryOp);
 
+            assignment.putObject("type", new Type("int", false));
             node.replace(assignment);
             change = true;
         }

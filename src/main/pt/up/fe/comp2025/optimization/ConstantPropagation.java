@@ -51,6 +51,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
             }
 
             JmmNode literal = new JmmNodeImpl(List.of(newKind, "Expr"));
+            literal.put("type", node.get("type"));
             literal.put("name", constValue);
             node.replace(literal);
 
@@ -64,6 +65,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
     private Void visitAssignment(JmmNode node, Void table) {
         var expr = node.getChild(0);
+        visit(expr, null); // Visit children before to propagate constants
         var varName = node.get("value");
         if(expr.getKind().startsWith("Boolean") || expr.getKind().endsWith("Literal")) {
             constants.put(varName, expr.get("name"));
