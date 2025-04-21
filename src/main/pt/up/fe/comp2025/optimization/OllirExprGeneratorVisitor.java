@@ -4,6 +4,7 @@ import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
+import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
@@ -37,13 +38,21 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
         addVisit(BOOLEAN_FALSE, this::visitBoolean);
         addVisit(BOOLEAN_TRUE, this::visitBoolean);
 
-
-
-
-
-
+        /*
+        addVisit(Kind.ARRAY_ACCESS , this::visitArrayAccess);
+        addVisit(Kind.NEW_ARRAY , this::visitNewArray);
+        addVisit(Kind.NEW_OBJECT , this::visitNewObject);
+        addVisit(Kind.NOT_EXPR , this::visitNotExpression);
+        addVisit(Kind.THIS_REF , this::visitThisRef);
+        addVisit(Kind.LENGTH_ACCESS , this::visitLengthAccess);
+        addVisit(Kind.ARRAY_INIT , this::visitArrayInit);
+        addVisit(Kind.PARENTHESIZED_EXPR, this::visitParenthesizedExpression );
+         */
 
         // Already done by default
+        addVisit(Kind.LOGICAL_COMPARATOR , this::visitBinExpr);
+        addVisit(Kind.LOGICAL_AND , this::visitBinExpr);
+        addVisit(Kind.LOGICAL_OR , this::visitBinExpr);
         addVisit(BINARY_OP, this::visitBinExpr);
         setDefaultVisit(this::defaultVisit);
     }
@@ -76,7 +85,7 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
         computation.append(rhs.getComputation());
 
         // code to compute self
-        Type resType = types.getExprType(node);
+        Type resType = node.getObject("type",Type.class);
         String resOllirType = ollirTypes.toOllirType(resType);
         String code = ollirTypes.nextTemp() + resOllirType;
 

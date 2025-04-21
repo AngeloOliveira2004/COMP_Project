@@ -1,5 +1,6 @@
 package pt.up.fe.comp2025.optimization;
 
+import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
@@ -51,7 +52,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
             }
 
             JmmNode literal = new JmmNodeImpl(List.of(newKind, "Expr"));
-            literal.put("type", node.get("type"));
+            literal.putObject("type", node.getObject("type", Type.class));
             literal.put("name", constValue);
             node.replace(literal);
 
