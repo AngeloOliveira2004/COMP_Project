@@ -60,7 +60,33 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
 
     private OllirExprResult visitArrayAccess(JmmNode node, Void unused) {
 
-        return null;
+        // tmp0.i32 :=.i32 d.array.i32[2.i32].i32;
+        var id = visit(node.getChild(0)); // d.array.i32
+        var index = visit(node.getChild(1)); // 2.i32
+
+        StringBuilder computation = new StringBuilder();
+
+        computation.append(id.getComputation());
+        computation.append(index.getComputation());
+
+        var nextTempAvailable = ollirTypes.nextTemp();
+        var nextTempType = ollirTypes.toOllirType(types.getExprType(node));
+
+        computation.append(nextTempAvailable)
+                .append(nextTempType)
+                .append(SPACE)
+                .append(ASSIGN)
+                .append(nextTempType)
+                .append(SPACE)
+                .append(id.getCode())
+                .append('[')
+                .append(index.getCode())
+                .append(']')
+                .append(nextTempType)
+                .append(END_STMT);
+
+        return new OllirExprResult(nextTempAvailable + nextTempType,computation.toString());
+
     }
 
     private OllirExprResult visitThisRef(JmmNode node, Void unused) {

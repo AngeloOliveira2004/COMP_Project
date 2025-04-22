@@ -582,6 +582,12 @@ public class ExpressionPass  extends AnalysisVisitor {
                             );
                         }
                         break;
+                    case "BinaryOp":
+                        visitBinaryOp(offset,symbolTable);
+                        if(offset.getObject("type", Type.class).equals(new Type("int",false))){
+                            node.putObject("type", new Type("int", false));
+                        }
+                        break;
                     default:
                         addReport(
                                 Report.newError(

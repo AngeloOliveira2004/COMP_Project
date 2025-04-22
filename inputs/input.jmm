@@ -1,14 +1,11 @@
 class Lazysort {
     int i;
 
-    public static void main(String[] args){
-    }
-
     public int foo(int a, int b) {
-        boolean c;
         int[] d;
-        i = d[2];
-        c = false;
-        return a + 1 + 1 + 1;
+        int f;
+        f = 2;
+        i = d[f+1];
+        return 1;
     }
 }
