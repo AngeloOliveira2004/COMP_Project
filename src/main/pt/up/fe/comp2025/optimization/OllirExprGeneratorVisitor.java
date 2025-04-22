@@ -37,17 +37,18 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
         addVisit(INTEGER_LITERAL, this::visitInteger);
         addVisit(BOOLEAN_FALSE, this::visitBoolean);
         addVisit(BOOLEAN_TRUE, this::visitBoolean);
+        addVisit(Kind.THIS_REF , this::visitThisRef);
+        addVisit(Kind.ARRAY_ACCESS , this::visitArrayAccess);
 
         /*
-        addVisit(Kind.ARRAY_ACCESS , this::visitArrayAccess);
         addVisit(Kind.NEW_ARRAY , this::visitNewArray);
         addVisit(Kind.NEW_OBJECT , this::visitNewObject);
         addVisit(Kind.NOT_EXPR , this::visitNotExpression);
-        addVisit(Kind.THIS_REF , this::visitThisRef);
         addVisit(Kind.LENGTH_ACCESS , this::visitLengthAccess);
         addVisit(Kind.ARRAY_INIT , this::visitArrayInit);
         addVisit(Kind.PARENTHESIZED_EXPR, this::visitParenthesizedExpression );
          */
+
 
         // Already done by default
         addVisit(Kind.LOGICAL_COMPARATOR , this::visitBinExpr);
@@ -55,6 +56,18 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
         addVisit(Kind.LOGICAL_OR , this::visitBinExpr);
         addVisit(BINARY_OP, this::visitBinExpr);
         setDefaultVisit(this::defaultVisit);
+    }
+
+    private OllirExprResult visitArrayAccess(JmmNode node, Void unused) {
+
+        return null;
+    }
+
+    private OllirExprResult visitThisRef(JmmNode node, Void unused) {
+        var className = new Type(table.getClassName(), false);
+        String ollirClassType = ollirTypes.toOllirType(className);
+        String code = node.get("name") + ollirClassType;
+        return  new OllirExprResult(code);
     }
 
 
