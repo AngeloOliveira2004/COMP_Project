@@ -353,6 +353,12 @@ public class OurSemanticAnalysisTests {
         TestUtils.noErrors(result);
     }
 
+    @Test
+    public void FieldAccesOnMain1(){
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/cp1/OurSemanticAnalysis/FieldAccesOnMain1.jmm"));
+        TestUtils.mustFail(result);
+    }
 }
 
 
