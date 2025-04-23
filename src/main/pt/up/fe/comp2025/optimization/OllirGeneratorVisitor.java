@@ -53,11 +53,8 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(BLOCK_STMT, this::visitBlockStmt);
         addVisit(EXPR_STMT, this::visitExprStmt);
         addVisit(ARRAY_ASSIGN_STMT, this::visitArrayAssignStmt);
-
-        /*
         addVisit(IF_STMT, this::visitIfStmt);
         addVisit(WHILE_STMT, this::visitWhileStmt);
-        */
 
         setDefaultVisit(this::defaultVisit);
     }
@@ -132,8 +129,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     }
 
     private String visitArrayAssignStmt(JmmNode node, Void unused) {
-        // a = 1  -> a.i32 :=.i32 4.i32;
-        // a[0] = 1 -> a[1.i32].i32 :=.i32 2.i32;
 
         var index = exprVisitor.visit(node.getChild(0));
 
@@ -257,8 +252,78 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         return code.toString();
     }
 
+    private String visitIfStmt(JmmNode node, Void unused) {
+
+        StringBuilder code = new StringBuilder();
+
+        OllirExprResult condition = exprVisitor.visit(node.getChild(0));
+        code.append(condition.getComputation());
+
+        // Goto label for then and endif blocks
+        int currentLabel = ollirTypes.nextLabelIf();
+        String thenLabel = "then" + currentLabel;
+        String endIfLabel = "endif" + currentLabel;
+
+        // Append code for the first child (the condition)
+        code.append("if (")
+                .append(condition.getCode())
+                .append(") goto ")
+                .append(thenLabel)
+                .append(";\n");
+
+        // ELSE: node.getChild(2)
+        String elseCode = visit(node.getChild(2));
+        code.append(elseCode);
+
+        // GOTO endif
+        code.append("goto ").append(endIfLabel).append(";\n");
+
+        // THEN: node.getChild(1)
+        code.append(thenLabel).append(":\n");
+        String thenCode = visit(node.getChild(1));
+        code.append(thenCode);
+
+        // ENDIF
+        code.append(endIfLabel).append(":\n");
 
 
+        return code.toString();
+    }
+
+    private String visitWhileStmt(JmmNode node, Void unused) {
+        StringBuilder code = new StringBuilder();
+
+        OllirExprResult condition = exprVisitor.visit(node.getChild(0));
+
+        // Goto label for the while block
+        int currentLabel = ollirTypes.nextLabelWhile();
+        String whileLabel = "while" + currentLabel;
+        String endIfLabel = "endif" + currentLabel;
+
+        // WHILE: node.getChild(1)
+        code.append(whileLabel).append(":\n");
+        String whileCode = visit(node.getChild(1));
+
+        code.append(condition.getComputation());
+
+        // Append code for the first child (the condition)
+        code.append("if (")
+                .append("!.bool ")
+                .append(condition.getCode())
+                .append(") goto ")
+                .append(endIfLabel)
+                .append(";\n");
+
+        code.append(whileCode);
+
+        // GOTO endwhile
+        code.append("goto ").append(whileLabel).append(";\n");
+
+        // ENDIF
+        code.append(endIfLabel).append(":\n");
+
+        return code.toString();
+    }
 
     private String visitClass(JmmNode node, Void unused) {
 
