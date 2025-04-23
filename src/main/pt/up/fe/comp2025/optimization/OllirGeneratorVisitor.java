@@ -52,7 +52,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(ASSIGN_STMT, this::visitAssignStmt);
         addVisit(BLOCK_STMT, this::visitBlockStmt);
         addVisit(EXPR_STMT, this::visitExprStmt);
-        // addVisit(ARRAY_ASSIGN_STMT, this::visitArrayAssignStmt);
+        addVisit(ARRAY_ASSIGN_STMT, this::visitArrayAssignStmt);
 
         /*
         addVisit(IF_STMT, this::visitIfStmt);
@@ -129,6 +129,46 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         }
 
         return code.toString();
+    }
+
+    private String visitArrayAssignStmt(JmmNode node, Void unused) {
+        // a = 1  -> a.i32 :=.i32 4.i32;
+        // a[0] = 1 -> a[1.i32].i32 :=.i32 2.i32;
+
+        var index = exprVisitor.visit(node.getChild(0));
+
+        var rhs = exprVisitor.visit(node.getChild(1));
+
+        StringBuilder code = new StringBuilder();
+
+
+        // Add index computation
+        code.append(index.getComputation());
+
+        // Add rhs computation
+        code.append(rhs.getComputation());
+
+        // code to compute self
+        // statement has type of lhs
+        var left = node.get("value");
+
+        // see if variable is local/param or a field , if field must append something along the lines off : putfield(this, i.i32, 1.i32).V;
+
+        var varTypeOllir = ollirTypes.toOllirType(types.getExprType(node));
+
+        code.append(left)
+                .append("[")
+                .append(index.getCode())
+                .append("]")
+                .append(varTypeOllir)
+                .append(SPACE)
+                .append(ASSIGN)
+                .append(varTypeOllir)
+                .append(SPACE)
+                .append(rhs.getCode()).append(END_STMT);
+
+        return code.toString();
+
     }
 
 
