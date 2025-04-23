@@ -99,9 +99,7 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
 
         boolean isObjectStatic = false;
 
-        if(!node.getChild(0).getKind().equals("VarRef")){
-            isObjectStatic = true;
-        }
+        // Add logic here to see if the object calling it is static context or not
 
         if(isObjectStatic){
             computation.append("invokestatic(");
