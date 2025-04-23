@@ -231,6 +231,11 @@ public class ExpressionPass  extends AnalysisVisitor {
 
                         JmmNode grandParentNode = parentNode.getParent();
 
+                        if(grandParentNode.getKind().equals(Kind.EXPR_STMT.toString())) {
+                            node.putObject("type", new Type("void" , false));
+                            return;
+                        }
+
                         String assignedVariable = grandParentNode.get("value");
                         JmmNode scope = this.getParentMethodNode(grandParentNode);
 

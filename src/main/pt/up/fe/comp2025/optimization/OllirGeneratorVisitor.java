@@ -58,6 +58,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(WHILE_STMT, this::visitWhileStmt);
         addVisit(ARRAY_ASSIGN_STMT, this::visitArrayAssignStmt);
         */
+
         setDefaultVisit(this::defaultVisit);
     }
 
@@ -65,7 +66,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         StringBuilder code = new StringBuilder();
         var exprCode = exprVisitor.visit(node.getChild(0));
         code.append(exprCode.getComputation());
-        code.append(exprCode.getCode()).append(END_STMT);
+        code.append(exprCode.getCode()).append(exprCode.getCode().isEmpty() ? "" : END_STMT);
 
         return code.toString();
     }

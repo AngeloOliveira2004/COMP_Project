@@ -1,10 +1,18 @@
-import A;
-class Main{
+import IO;
 
-    int foo(){
-        int a;
-        a = A.foo();
-        return 0;
+class CompileMethodInvocation {
+
+    public static void main(String[] args) {
+
     }
 
+    public int foo() {
+        int a;
+
+        a = 1;
+
+        IO.println(a);
+
+        return 0;
+    }
 }

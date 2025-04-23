@@ -87,6 +87,8 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
 
         String code = "";
 
+        boolean isParentExprStmt = true;
+
         if(!node.getParent().getKind().equals("ExprStmt")){
             String nextTemp = ollirTypes.nextTemp();
             code = nextTemp + methodType;
@@ -95,25 +97,52 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
                     .append(ASSIGN)
                     .append(methodType)
                     .append(SPACE);
+            isParentExprStmt = false;
         }
 
         boolean isObjectStatic = false;
 
         // Add logic here to see if the object calling it is static context or not
+        // To verify this we must first see if the callers is an direct import , in case import A; , the object calling is A.foo() for example
 
+        isObjectStatic = table.getImports().stream().anyMatch(imp -> imp.endsWith(node.getChild(0).get("name") + ']'));
+
+        // This extra code is used in case we have an object with className , and I call the unique method of that class that has static in the name which is the main
+        /*
+        if(table.getClassName().equals(node.getChild(0).get("name"))){
+            JmmNode classDecl = node.getParent();
+
+            while(true){
+                if(!classDecl.getParent().getKind().equals("ClassDecl")){
+                    classDecl = node.getParent();
+                }else{
+                    break;
+                }
+            }
+
+            for(var method : classDecl.getChildren() ){
+                if(method.getKind().equals("MethodDecl") && method.get("name").equals(methodName)){
+                    isObjectStatic |= method.get("isStatic").equals("true");
+                    break;
+                }
+            }
+        }
+         */
+
+        // If the method is static, we need to call it with the class name , example : IO
+        // If the method is not static, we need to call it with the object name, example io.IO
         if(isObjectStatic){
-            computation.append("invokestatic(");
+            computation.append("invokestatic(").append(node.getChild(0).get("name"));
         }else{
-            computation.append("invokevirtual(");
+            computation.append("invokevirtual(").append(methodExpr.getCode());
         }
 
-        computation.append(methodExpr.getCode())
-                .append(", \"")
+        computation.append(", \"")
                 .append(methodName)
                 .append("\"")
                 .append(callArgs)
                 .append(")")
-                .append(methodType)
+                .append(isParentExprStmt ? ".V" : methodType)
                 .append(END_STMT);
 
 
