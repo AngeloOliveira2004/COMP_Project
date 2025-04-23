@@ -751,15 +751,17 @@ public class ExpressionPass  extends AnalysisVisitor {
             parentType = table.getVariableAssignedType(parent.get("value") , scope.get("name"));
         }
 
-        if(!(Objects.equals(parentType, new Type("int", false))) ) {
-            addReport(
-                    Report.newError(
-                            Stage.SEMANTIC,
-                            jmmNode.getLine(),
-                            jmmNode.getColumn(),
-                            ".length returns type int but " + parent.get("value") + " encountered",
-                            null)
-            );
+        if(!parent.getKind().equals("MethodCall")) {
+            if(!(Objects.equals(parentType, new Type("int", false))) ) {
+                addReport(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                jmmNode.getLine(),
+                                jmmNode.getColumn(),
+                                ".length returns type int but " + parent.get("value") + " encountered",
+                                null)
+                );
+            }
         }
 
         jmmNode.putObject("type", new Type("int" , false));
