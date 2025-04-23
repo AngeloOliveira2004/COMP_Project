@@ -1,20 +1,10 @@
-import C;
+import A;
 class Main{
-    public static void main(String[] args) {
-         int i;
-         int b;
-         C c;
-
-        i = 5;
-        b = i;
-
-        b = c.foo(i,b);
-
-    }
 
     int foo(){
         int a;
         a = A.foo();
         return 0;
     }
+
 }

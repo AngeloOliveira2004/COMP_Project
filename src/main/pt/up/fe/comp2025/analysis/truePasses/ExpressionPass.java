@@ -267,7 +267,6 @@ public class ExpressionPass  extends AnalysisVisitor {
                  *      is the method name imported? if yes just assume that the type is correct.
                  *      is it being called by a variable? if yes confirm if the variable is not actually an imported object
                 * */
-
                 String methodBeingCalledName = node.get("value");
 
                 /** First let's see if the method exists*/
@@ -281,6 +280,7 @@ public class ExpressionPass  extends AnalysisVisitor {
                 boolean doesMethodExist =
                         symbolTable.getMethods().contains(methodBeingCalledName)
                         && Objects.equals(varType.getName(), jmmSymbolTable.getClassName());
+
 
                 /** If the method does not exist we have to check 2 things:
                  *  Is the object that is calling the method of an imported type?
@@ -305,12 +305,20 @@ public class ExpressionPass  extends AnalysisVisitor {
                     boolean isImported = symbolTable.getImports().stream()
                             .anyMatch(imp -> imp.endsWith(callingNodeTypeName + ']'));
 
+                    /**
+                     * In cases like a = A.foo() we have to verify if the object calling the method call is not an import itself
+                     *
+                     * */
+                    String callerName = node.get("caller");
+
+                    boolean isImportedMethodCalling = symbolTable.getImports().contains("[" + callerName + "]");
+
                     /** If the method is either imported or part of the extended class we just assume the type that we need
                      *  However method calls can only happen inside :
                      *  EXPR_STMT , ASSIGN_STMT , RETURN_STMT , ARRAY_ASSIGN_STMT
                      *  Therefore we have to use a different logic for each one
                      * */
-                    if(isImported || doesSuperClassExist) {
+                    if(isImported || doesSuperClassExist || isImportedMethodCalling) {
 
                         String parentNodeKind = node.getParent().getKind();
 
