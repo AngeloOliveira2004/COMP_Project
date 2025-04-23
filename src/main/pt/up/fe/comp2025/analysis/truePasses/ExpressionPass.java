@@ -448,6 +448,11 @@ public class ExpressionPass  extends AnalysisVisitor {
                     return;
                 }
 
+
+                node.putObject("type", new Type("error" , false));
+
+                return;
+
 //
 //                String methodName = node.get("value");
 //
