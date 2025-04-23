@@ -52,11 +52,11 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(ASSIGN_STMT, this::visitAssignStmt);
         addVisit(BLOCK_STMT, this::visitBlockStmt);
         addVisit(EXPR_STMT, this::visitExprStmt);
+        // addVisit(ARRAY_ASSIGN_STMT, this::visitArrayAssignStmt);
 
         /*
         addVisit(IF_STMT, this::visitIfStmt);
         addVisit(WHILE_STMT, this::visitWhileStmt);
-        addVisit(ARRAY_ASSIGN_STMT, this::visitArrayAssignStmt);
         */
 
         setDefaultVisit(this::defaultVisit);

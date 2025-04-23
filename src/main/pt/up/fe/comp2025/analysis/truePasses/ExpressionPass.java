@@ -415,6 +415,7 @@ public class ExpressionPass  extends AnalysisVisitor {
                             || node.getParent().getKind().equals(Kind.EXPR_STMT.toString())
                             || node.getParent().getKind().equals(Kind.ASSIGN_STMT.toString())
                             || node.getParent().getKind().equals(Kind.RETURN_STMT.toString())
+                            || node.getParent().getKind().equals(Kind.ARRAY_ACCESS.toString())
                     ))
                     {
                         addReport(
