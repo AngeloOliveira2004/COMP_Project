@@ -1,8 +1,7 @@
-class Main {
+import C;
+class Main extends C {
     public static void main(String[] args) {
-        int[] i;
-        int j;
-        i = new int[10];
-        j = i.length;
+        C c;
+        c = new C();
     }
 }

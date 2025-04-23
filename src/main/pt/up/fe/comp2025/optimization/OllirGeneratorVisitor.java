@@ -44,6 +44,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     protected void buildVisitor() {
 
         addVisit(PROGRAM, this::visitProgram);
+        addVisit(IMPORT_DECL, this::visitImport);
         addVisit(CLASS_DECL, this::visitClass);
         addVisit(METHOD_DECL, this::visitMethodDecl);
         addVisit(PARAM, this::visitParam);
@@ -51,6 +52,17 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(ASSIGN_STMT, this::visitAssignStmt);
         addVisit(VAR_DECL, this::visitVarDecl);
         setDefaultVisit(this::defaultVisit);
+    }
+
+    private String visitImport(JmmNode node, Void unused) {
+        StringBuilder code = new StringBuilder();
+        String importName = node.get("name");
+
+        code.append("import ")
+                .append(parseImport(importName))
+                .append(";")
+                .append(NL);
+        return code.toString();
     }
 
 
@@ -190,6 +202,13 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         code.append(NL);
         code.append(table.getClassName());
+
+        if(!table.getSuper().isEmpty()){
+            code.append(SPACE)
+                .append("extends")
+                .append(SPACE)
+                .append(table.getSuper());
+        }
         
         code.append(L_BRACKET);
         code.append(NL);
@@ -244,4 +263,11 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         return "";
     }
+
+    public static String parseImport(String input) {
+        input = input.replace("[", "").replace("]", "").replace(" ", "");
+        String[] parts = input.split(",");
+        return String.join(".", parts);
+    }
+
 }

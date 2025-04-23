@@ -39,18 +39,14 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
         addVisit(INTEGER_LITERAL, this::visitInteger);
         addVisit(BOOLEAN_FALSE, this::visitBoolean);
         addVisit(BOOLEAN_TRUE, this::visitBoolean);
-        addVisit(Kind.THIS_REF , this::visitThisRef);
-        addVisit(Kind.ARRAY_ACCESS , this::visitArrayAccess);
-        addVisit(Kind.NEW_ARRAY , this::visitNewArray);
-        addVisit(Kind.NOT_EXPR , this::visitNotExpression);
-        addVisit(Kind.LENGTH_ACCESS , this::visitLengthAccess); // Perguntar ao professor porque não está a dar
-        addVisit(Kind.ARRAY_INIT , this::visitArrayInit);
-
-        /*
-        addVisit(Kind.PARENTHESIZED_EXPR, this::visitParenthesizedExpression );
+        addVisit(THIS_REF , this::visitThisRef);
+        addVisit(ARRAY_ACCESS , this::visitArrayAccess);
+        addVisit(NEW_ARRAY , this::visitNewArray);
+        addVisit(NOT_EXPR , this::visitNotExpression);
+        addVisit(LENGTH_ACCESS , this::visitLengthAccess); // Perguntar ao professor porque não está a dar
+        addVisit(ARRAY_INIT , this::visitArrayInit);
+        addVisit(PARENTHESIZED_EXPR, this::visitParenthesizedExpression);
         addVisit(Kind.NEW_OBJECT , this::visitNewObject);
-         */
-
 
         // Already done by default
         addVisit(Kind.LOGICAL_COMPARATOR , this::visitBinExpr);
@@ -58,6 +54,44 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
         addVisit(Kind.LOGICAL_OR , this::visitBinExpr);
         addVisit(BINARY_OP, this::visitBinExpr);
         setDefaultVisit(this::defaultVisit);
+    }
+
+    private OllirExprResult visitNewObject(JmmNode node, Void unused) {
+        // Example
+        // tmp0.C :=.C new(C).C;
+        // invokespecial(tmp0.C, "<init>").V;
+        // c.C :=.C tmp0.C;
+
+        String className = node.get("name");
+
+        String ollirClassType = ollirTypes.toOllirType(new Type(className, false));
+        String code = ollirTypes.nextTemp() + ollirClassType;
+
+        StringBuilder computation = new StringBuilder();
+
+        computation.append(code)
+                .append(SPACE)
+                .append(ASSIGN)
+                .append(ollirClassType)
+                .append(SPACE)
+                .append("new")
+                .append('(')
+                .append(className)
+                .append(')')
+                .append(ollirClassType)
+                .append(END_STMT);
+
+        computation.append("invokespecial(")
+                .append(code)
+                .append(", \"<init>\").V")
+                .append(END_STMT);
+        return new OllirExprResult(code, computation.toString());
+    }
+
+    private OllirExprResult visitParenthesizedExpression(JmmNode node, Void unused) {
+        var expr = visit(node.getChild(0));
+
+        return new OllirExprResult(expr.getCode(), expr.getComputation());
     }
 
     public OllirExprResult visitArrayInit(JmmNode node, Void unused) {
