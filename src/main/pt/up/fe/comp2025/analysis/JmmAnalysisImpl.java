@@ -1,5 +1,6 @@
 package pt.up.fe.comp2025.analysis;
 
+import jasmin.Main;
 import pt.up.fe.comp.jmm.analysis.JmmAnalysis;
 import pt.up.fe.comp.jmm.analysis.JmmSemanticsResult;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
@@ -34,7 +35,8 @@ public class JmmAnalysisImpl implements JmmAnalysis {
                 new ReturnStatmentPass(),
                 new MethodVerification(),
                 new IfAndWhileAndExpressionPass(),
-                new MethodDeclarationPass()
+                new MethodDeclarationPass(),
+                new MainPass()
         );
     }
 
