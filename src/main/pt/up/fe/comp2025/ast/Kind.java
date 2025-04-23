@@ -40,8 +40,7 @@ public enum Kind {
     ARRAY_ACCESS,
     ARRAY_ASSIGN_STMT,
     VAR_REF,
-
-
+    BLOCK_STMT,
     PARENTHESIZED_EXPR,
     NEW_ARRAY,
     NEW_OBJECT,

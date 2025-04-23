@@ -7,6 +7,7 @@ import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
@@ -46,15 +47,82 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
         addVisit(LENGTH_ACCESS , this::visitLengthAccess); // Perguntar ao professor porque não está a dar
         addVisit(ARRAY_INIT , this::visitArrayInit);
         addVisit(PARENTHESIZED_EXPR, this::visitParenthesizedExpression);
-        addVisit(Kind.NEW_OBJECT , this::visitNewObject);
+        addVisit(NEW_OBJECT , this::visitNewObject);
+        addVisit(METHOD_CALL, this::visitMethodCall); // Não está correto, quando faço assign deveria criar um temp
 
         // Already done by default
-        addVisit(Kind.LOGICAL_COMPARATOR , this::visitBinExpr);
-        addVisit(Kind.LOGICAL_AND , this::visitBinExpr);
-        addVisit(Kind.LOGICAL_OR , this::visitBinExpr);
+        addVisit(LOGICAL_COMPARATOR , this::visitBinExpr);
+        addVisit(LOGICAL_AND , this::visitBinExpr);
+        addVisit(LOGICAL_OR , this::visitBinExpr);
         addVisit(BINARY_OP, this::visitBinExpr);
         setDefaultVisit(this::defaultVisit);
     }
+
+    private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
+        var methodExpr = visit(node.getChild(0));
+
+        StringBuilder computation = new StringBuilder();
+        StringBuilder callArgs = new StringBuilder();
+        computation.append(methodExpr.getComputation());
+
+        // Get the call args and their respective computation and code
+        for (int i = 1; i < node.getNumChildren(); i++) {
+            var arg = node.getChild(i);
+            OllirExprResult argResult = visit(arg);
+            computation.append(argResult.getComputation());
+            callArgs.append(", ").append(argResult.getCode());
+        }
+
+
+        var methodName = node.get("value");
+        var methodType = ollirTypes.toOllirType(types.getExprType(node));
+
+        // If type is "super" or "imported", means it is not being stored, so is void, aka, ".V"
+        boolean isMethodTypeSuper = methodType.equals(".super");
+        boolean isMethodTypeImport = methodType.equals(".imported");
+
+        if(isMethodTypeImport || isMethodTypeSuper){
+            methodType = ".V";
+        }
+
+        String code = "";
+
+        if(!node.getParent().getKind().equals("ExprStmt")){
+            String nextTemp = ollirTypes.nextTemp();
+            code = nextTemp + methodType;
+            computation.append(code)
+                    .append(SPACE)
+                    .append(ASSIGN)
+                    .append(methodType)
+                    .append(SPACE);
+        }
+
+        boolean isObjectStatic = false;
+
+        if(!node.getChild(0).getKind().equals("VarRef")){
+            isObjectStatic = true;
+        }
+
+        if(isObjectStatic){
+            computation.append("invokestatic(");
+        }else{
+            computation.append("invokevirtual(");
+        }
+
+        computation.append(methodExpr.getCode())
+                .append(", \"")
+                .append(methodName)
+                .append("\"")
+                .append(callArgs)
+                .append(")")
+                .append(methodType)
+                .append(END_STMT);
+
+
+        return new OllirExprResult(code, computation.toString());
+    }
+
+
 
     private OllirExprResult visitNewObject(JmmNode node, Void unused) {
         // Example
@@ -85,6 +153,7 @@ public class OllirExprGeneratorVisitor extends PreorderJmmVisitor<Void, OllirExp
                 .append(code)
                 .append(", \"<init>\").V")
                 .append(END_STMT);
+
         return new OllirExprResult(code, computation.toString());
     }
 

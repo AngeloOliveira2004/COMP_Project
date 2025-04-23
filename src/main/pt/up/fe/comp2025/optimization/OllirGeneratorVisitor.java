@@ -50,8 +50,35 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(PARAM, this::visitParam);
         addVisit(RETURN_STMT, this::visitReturn);
         addVisit(ASSIGN_STMT, this::visitAssignStmt);
-        addVisit(VAR_DECL, this::visitVarDecl);
+        addVisit(BLOCK_STMT, this::visitBlockStmt);
+        addVisit(EXPR_STMT, this::visitExprStmt);
+
+        /*
+        addVisit(IF_STMT, this::visitIfStmt);
+        addVisit(WHILE_STMT, this::visitWhileStmt);
+        addVisit(ARRAY_ASSIGN_STMT, this::visitArrayAssignStmt);
+        */
         setDefaultVisit(this::defaultVisit);
+    }
+
+    private String visitExprStmt(JmmNode node, Void unused) {
+        StringBuilder code = new StringBuilder();
+        var exprCode = exprVisitor.visit(node.getChild(0));
+        code.append(exprCode.getComputation());
+        code.append(exprCode.getCode()).append(END_STMT);
+
+        return code.toString();
+    }
+
+    private String visitBlockStmt(JmmNode node, Void unused) {
+        StringBuilder code = new StringBuilder();
+
+        for (var child : node.getChildren()) {
+            var childCode = visit(child);
+            code.append(childCode);
+        }
+
+        return code.toString();
     }
 
     private String visitImport(JmmNode node, Void unused) {
@@ -129,10 +156,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         String code = id + typeCode;
 
         return code;
-    }
-
-    private String visitVarDecl(JmmNode node, Void unused) {
-        return "";
     }
 
     private String visitMethodDecl(JmmNode node, Void unused) {

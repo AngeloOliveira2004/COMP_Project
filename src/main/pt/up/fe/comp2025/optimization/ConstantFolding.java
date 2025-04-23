@@ -190,19 +190,22 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             List<String> idHierarchy = List.of("VarRef", "Expr");
             JmmNode identifier = new JmmNodeImpl(idHierarchy);
             identifier.put("name", leftValue);
+            identifier.putObject("type", new Type("int", false));
 
             // Create integer literal node with value 1
             List<String> intLitHierarchy = List.of("IntegerLiteral", "Expr");
             JmmNode intLiteral = new JmmNodeImpl(intLitHierarchy);
             intLiteral.put("name", "1");
+            intLiteral.putObject("type", new Type("int", false));
 
             // Assemble tree with first identifier then the intLiteral, then assignment (x = binaryOp)
             binaryOp.add(identifier);
             binaryOp.add(intLiteral);
+            binaryOp.putObject("type", new Type("int", false));
 
             assignment.add(binaryOp);
-
             assignment.putObject("type", new Type("int", false));
+
             node.replace(assignment);
             change = true;
 
