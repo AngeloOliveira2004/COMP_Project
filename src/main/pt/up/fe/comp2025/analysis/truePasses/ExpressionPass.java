@@ -520,36 +520,14 @@ public class ExpressionPass  extends AnalysisVisitor {
                     case "MethodCall":
                         //If the method call is not an imported one, we have to check if the return type is int
                         //otherwise we just assume that it is correct
-                        String methodName = offset.get("value");
 
-
-                        if(!symbolTable.getMethods().contains(methodName)){
-                            addReport(
-                                    Report.newError(
-                                            Stage.SEMANTIC,
-                                            node.getLine(),
-                                            node.getColumn(),
-                                            "Method call not supported on ArrayAccess",
-                                            null)
-                            );
-                            node.putObject("type", new Type("error" , false));
-                        }else{
-                            Type returnType = symbolTable.getReturnType(methodName);
-
-                            if(!returnType.getName().equals("int")){
-                                addReport(
-                                        Report.newError(
-                                                Stage.SEMANTIC,
-                                                node.getLine(),
-                                                node.getColumn(),
-                                                "Array Access must be done with Integer.  " + returnType.getName() + " encountered",
-                                                null)
-                                );
-                                node.putObject("type", new Type("error" , false));
-                            }
-
+                        if(!offset.hasAttribute("type")){
+                            this.setNodeType(offset, symbolTable);
                         }
 
+                        Type type = parseTypeString(offset.get("type"));
+
+                        node.putObject("type", type);
 
                         break;
                     default:
