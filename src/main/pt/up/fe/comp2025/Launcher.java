@@ -61,6 +61,11 @@ public class Launcher {
         OllirResult ollirResult = ollirGen.toOllir(semanticsResult);
         TestUtils.noErrors(ollirResult.getReports());
 
+        //Generate Register Allocation
+
+        ollirResult = optimize.optimize(ollirResult);
+
+
         /*
         // Code generation stage
         JasminBackendImpl jasminGen = new JasminBackendImpl();
