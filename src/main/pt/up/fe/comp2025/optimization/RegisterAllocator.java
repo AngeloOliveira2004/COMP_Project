@@ -23,19 +23,18 @@ public class RegisterAllocator {
 
 
     public void allocateRegisters() {
+        // Build the CFGs graph
+        classUnit.buildCFGs();
+        classUnit.buildVarTables();
+
         for(Method method: classUnit.getMethods()){
             if(method.isConstructMethod()) continue;
-
-            // Build the cfg for the method
-            method.buildCFG();
 
             List<Instruction> instructionList = method.getInstructions();
 
             // Build the interference graph
             Map<Instruction, Set<String>> def = new HashMap<>();
             Map<Instruction, Set<String>> use = new HashMap<>();
-            Map<Instruction, Set<String>> in = new HashMap<>();
-            Map<Instruction, Set<String>> out = new HashMap<>();
 
             for(Instruction instruction: instructionList){
 
