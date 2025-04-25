@@ -27,7 +27,15 @@ public class VarargTransformation extends PreorderJmmVisitor<SymbolTable,Void> {
 
         var parametersMethod = table.getParameters(methodName);
 
+        if(parametersMethod == null){
+            return null;
+        }
+
         // Get the last paramater of the method
+        if(parametersMethod.isEmpty()){
+            return null;
+        }
+
         var lastParameter = parametersMethod.getLast();
 
         // If the last parameter is not vararg, don't need to do anything
@@ -46,7 +54,6 @@ public class VarargTransformation extends PreorderJmmVisitor<SymbolTable,Void> {
             System.out.println(parametersCaller.getFirst().getHierarchy());
             return null;
         }
-
 
         List<String> hierarchy = new ArrayList<>();
 
