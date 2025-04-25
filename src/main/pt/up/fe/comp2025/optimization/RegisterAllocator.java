@@ -48,6 +48,20 @@ public class RegisterAllocator {
             Map<Instruction, List<Operand>> outSet = inAndOut.getLast();
 
             // Build the interference graph
+            // InterferenceGraph interferenceGraph = new InterferenceGraph(method, inSet, outSet);
+
+            // interferenceGraph.buildGraph();
+
+            // interferenceGraph.colorGraph();
+
+            // Allocate registers
+
+            // Map<Instruction, Set<Operand>> interferenceMap = interferenceGraph.getInterferenceMap();
+
+
+
+
+
 
 
 
