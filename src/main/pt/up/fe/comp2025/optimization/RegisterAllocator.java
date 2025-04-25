@@ -39,10 +39,6 @@ public class RegisterAllocator {
             for(Instruction instruction: instructionList){
 
             }
-
-            for(Instruction instruction: method.getInstructions()){
-
-            }
         }
 
     }
