@@ -42,7 +42,14 @@ public class RegisterAllocator {
             if(method.isConstructMethod()) continue;
 
             // Liveness analysis for the respective method
-            List<Map<Instruction, List<Operand>>> in_out_sets = this.livenessAnalysis.generateLivenessSetsForMethod(method);
+            List<Map<Instruction, List<Operand>>> inAndOut = this.livenessAnalysis.generateLivenessSetsForMethod(method);
+
+            Map<Instruction, List<Operand>> inSet = inAndOut.getFirst();
+            Map<Instruction, List<Operand>> outSet = inAndOut.getLast();
+
+            // Build the interference graph
+
+
 
 
         }

@@ -6,10 +6,7 @@ import pt.up.fe.comp.jmm.ast.JmmNode;
 
 import java.lang.annotation.ElementType;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class LivenessAnalysis {
 
@@ -37,7 +34,81 @@ public class LivenessAnalysis {
 
         }
 
-        return null;
+        ArrayList<Instruction> instructionsList = method.getInstructions();
+
+        while(true){
+
+            // In the first operation it starts with the in and out sets empty
+            // On the first on forward they should already have something from the first pass , and we try to improve it
+            Map<Instruction, List<Operand>> inCopy = new HashMap<>(in);
+            Map<Instruction, List<Operand>> outCopy = new HashMap<>(out);
+
+            for(Instruction instruction: instructionsList){
+
+                // In this we need to see if the instruction has a successor , if it has we need to add the out set of the successor to the in set
+                boolean hasOnlySuccessor = instruction.getSucc1() != null;
+                boolean isSuccessorLeaf = instruction.getSucc1().getNodeType() == NodeType.END;
+
+                boolean hasTwoSucessors = instruction.getSucc2() != null;
+
+                // If the sucessor is not a leaf, this means that the current Instruction out is the same has the successor in
+
+                List<Operand> inst_out = new ArrayList<>();
+
+                if(!isSuccessorLeaf && hasOnlySuccessor){
+                    inst_out = in.get(instruction.getSucc1());
+                    if(hasTwoSucessors){
+                        inst_out.addAll(in.get(instruction.getSucc2()));
+                    }
+                }
+
+                out.replace(instruction, inst_out);
+
+                List<Operand> temp_out = out.get(instruction);
+
+                if (!temp_out.isEmpty()) {
+
+                    int operand_index = 0;
+                    while (operand_index < method.getVarTable().size()) {
+
+                        boolean operandNull = temp_out.get(operand_index) == null;
+                        boolean isDefined = this.def.get(instruction).get(operand_index) != null;
+
+                        if (!operandNull && isDefined) {
+                            outCopy.remove(operand_index);
+                            operand_index--;
+                        } else {
+                            temp_out.set(operand_index, null);
+                        }
+                        operand_index++;
+                    }
+
+                    temp_out.addAll(in.get(instruction.getSucc2()));
+
+                    in.replace(instruction, temp_out);
+                }
+            }
+
+            boolean changed = false;
+            for (Instruction instruction : instructionsList) {
+                if (!Objects.equals(this.in.get(instruction), inCopy.get(instruction)) ||
+                        !Objects.equals(this.out.get(instruction), outCopy.get(instruction))) {
+                    changed = true;
+                    break;
+                }
+            }
+
+            if (!changed) {
+                break;
+            }
+
+        }
+
+        List<Map<Instruction, List<Operand>>> method_in_out = new ArrayList<>();
+        method_in_out.add(in);
+        method_in_out.add(out);
+
+        return method_in_out;
     }
 
     public List<Operand> getDefMapping(Instruction instruction, HashMap<String, Descriptor> varTable){

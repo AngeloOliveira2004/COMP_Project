@@ -2,7 +2,6 @@ import A;
 class ComplexArrayAccess {
     public static void main(String[] args) {
         int[] val;
-        val = new int[5];
         val[0] = 1;
        val[1] = 2;
        val[2] = 3;
