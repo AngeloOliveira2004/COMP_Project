@@ -29,10 +29,37 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         addVisit(Kind.METHOD_DECL, this::visitMethodDeclaration);
         addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
         addVisit(Kind.VAR_REF, this::visitIdentifier);
+        addVisit(Kind.IF_STMT, this::visitLoop);
+        addVisit(Kind.WHILE_STMT, this::visitLoop);
         setDefaultValue(() -> null);
 
     }
 
+    private Void visitLoop(JmmNode node, Void table) {
+        // Save the current constants state
+        Map<String, String> backupConstants = new HashMap<>(constants);
+
+        // Visit condition
+        visit(node.getChild(0), null);
+
+        // Visit the body of the loop
+        for (int i = 1; i < node.getNumChildren(); i++) {
+            visit(node.getChild(i), null);
+        }
+
+        // invalidate all modified variables in the loop body
+        for (String var : constants.keySet()) {
+            if (!backupConstants.containsKey(var) || !backupConstants.get(var).equals(constants.get(var))) {
+                backupConstants.remove(var);
+            }
+        }
+
+        // Restore the valid constants only
+        constants.clear();
+        constants.putAll(backupConstants);
+
+        return null;
+    }
     //Visit assigns and put on map
     //If var ref is on map and literal substitute
 
