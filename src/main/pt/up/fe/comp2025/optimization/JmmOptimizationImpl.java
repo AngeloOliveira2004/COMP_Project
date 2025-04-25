@@ -33,9 +33,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
             do{
                 constantFolding.setChange(false);
                 constantPropagation.setChange(false);
-                constantFolding.visit(semanticsResult.getRootNode());
                 constantPropagation.visit(semanticsResult.getRootNode());
-
+                constantFolding.visit(semanticsResult.getRootNode());
             }while(constantFolding.getChange() || constantPropagation.getChange() );
         }
 
