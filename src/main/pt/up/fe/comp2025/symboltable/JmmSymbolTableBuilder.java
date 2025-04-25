@@ -30,8 +30,8 @@ public class JmmSymbolTableBuilder {
     private static Report newError(JmmNode node, String message) {
         return Report.newError(
                 Stage.SEMANTIC,
-                node.getLine(),
-                node.getColumn(),
+                node != null ? node.getLine() : 0,
+                node != null ? node.getColumn() : 0,
                 message,
                 null);
     }

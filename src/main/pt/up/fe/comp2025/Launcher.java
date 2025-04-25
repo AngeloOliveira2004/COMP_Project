@@ -10,6 +10,7 @@ import pt.up.fe.comp2025.backend.JasminBackendImpl;
 import pt.up.fe.comp2025.optimization.ConstantFolding;
 import pt.up.fe.comp2025.optimization.ConstantPropagation;
 import pt.up.fe.comp2025.optimization.JmmOptimizationImpl;
+import pt.up.fe.comp2025.optimization.VarargTransformation;
 import pt.up.fe.comp2025.parser.JmmParserImpl;
 import pt.up.fe.specs.util.SpecsIo;
 import pt.up.fe.specs.util.SpecsSystem;
@@ -46,6 +47,10 @@ public class Launcher {
         System.out.println(semanticsResult);
         TestUtils.noErrors(semanticsResult.getReports());
         System.out.println(parserResult.getRootNode().toTree());
+
+        // Transform Varargs into Array
+        VarargTransformation varargTransformation = new VarargTransformation();
+        varargTransformation.visit(semanticsResult.getRootNode(), semanticsResult.getSymbolTable());
 
 
         // Implementing Optimizations
