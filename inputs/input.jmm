@@ -1,9 +1,14 @@
 class ComplexArrayAccess {
-	public static void main(String[] args) {
-	    int j;
-	    j = 1;
-	    while(true){
-	        j = j + 1;
-	    }
-	}
+    public static void main(String[] args) {
+        int j;
+        int a;
+        j = 1;
+        a = 1+j;
+        if(a < 3){
+            j = j + 1;
+        }
+        else{
+            j = j + 1;
+        }
+    }
 }

@@ -29,7 +29,6 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         addVisit(Kind.METHOD_DECL, this::visitMethodDeclaration);
         addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
         addVisit(Kind.VAR_REF, this::visitIdentifier);
-        addVisit(Kind.IF_STMT, this::visitLoop);
         addVisit(Kind.WHILE_STMT, this::visitLoop);
         setDefaultValue(() -> null);
 
