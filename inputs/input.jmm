@@ -1,11 +1,22 @@
 import A;
 class ComplexArrayAccess {
     public static void main(String[] args) {
+        boolean b;
+        boolean c;
+        boolean d;
+        boolean e;
+        boolean r;
         int[] val;
         val[0] = 1;
        val[1] = 2;
        val[2] = 3;
        val[3] = 4;
        val[4] = 5;
+       b = false;
+       c = true;
+       d = false;
+       e = true;
+
+       r = b < c && d < e;
     }
 }
