@@ -29,10 +29,35 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         addVisit(Kind.METHOD_DECL, this::visitMethodDeclaration);
         addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
         addVisit(Kind.VAR_REF, this::visitIdentifier);
+        addVisit(Kind.IF_STMT, this::visitLoop);
+        addVisit(Kind.WHILE_STMT, this::visitLoop);
         setDefaultValue(() -> null);
 
     }
 
+    private Void visitLoop(JmmNode node, Void table) {
+        // Get the children of the loop node
+        List<JmmNode> children = node.getChildren();
+
+        if (children.isEmpty()) {
+            return null;
+        }
+
+        // remove condition
+        children.removeFirst();
+        // access block statement children
+        List<JmmNode> statements = children.getFirst().getChildren();
+
+        // fetch children
+        for (JmmNode child : statements) {
+            if (child.getKind().equals("AssignStmt")) {
+                String assignedVar = child.get("value");
+                constants.remove(assignedVar); // Remove from constants
+            }
+        }
+
+        return null;
+    }
     //Visit assigns and put on map
     //If var ref is on map and literal substitute
 
