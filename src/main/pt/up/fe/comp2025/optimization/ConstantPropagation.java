@@ -12,7 +12,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
     private final Map<String, String> constants = new HashMap<>();
 
-    private final Set<String> assignedInConditional = new HashSet<>();
+    private final Set<String> taintedVars = new HashSet<>();
 
     private boolean change = false;
 
@@ -80,7 +80,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
             }
         }
 
-        assignedInConditional.addAll(assignedVars);
+        taintedVars.addAll(assignedVars);
 
         return null;
     }
@@ -96,7 +96,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         children.removeFirst();
         // access block statement children
         List<JmmNode> statements = children.getFirst().getChildren();
-
+        Set<String> taintedInLoop = new HashSet<>();
         // fetch children
         for (JmmNode child : statements) {
             if (child.getKind().equals("AssignStmt")) {
@@ -105,10 +105,11 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
                 if (usesVariable(op, assignedVar)) {
                     constants.remove(assignedVar);
+                    taintedInLoop.add(assignedVar);
                 }
             }
         }
-
+        taintedVars.addAll(taintedInLoop);
         return null;
     }
     //Visit assigns and put on map
@@ -117,7 +118,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
     private Void visitIdentifier(JmmNode node, Void table) {
         var varName = node.get("name");
 
-        if (constants.containsKey(varName) && !assignedInConditional.contains(varName)) {
+        if (constants.containsKey(varName) && !taintedVars.contains(varName)) {
             String constValue = constants.get(varName);
 
             String newKind;
@@ -149,7 +150,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         var varName = node.get("value");
 
         // If tainted, don't propagate
-        if (assignedInConditional.contains(varName)) {
+        if (taintedVars.contains(varName)) {
             constants.remove(varName);
         } else {
             // If assigned value is a constant, propagate
@@ -161,9 +162,9 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         }
 
         // untaint if tainted variables were reassigned
-        for (String taintedVar : new HashSet<>(assignedInConditional)) {
+        for (String taintedVar : new HashSet<>(taintedVars)) {
             if (usesVariable(expr, taintedVar)) {
-                assignedInConditional.remove(taintedVar);
+                taintedVars.remove(taintedVar);
             }
         }
 

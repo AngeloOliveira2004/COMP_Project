@@ -72,9 +72,9 @@ public class JmmSymbolTableBuilder {
             }
         }
 
-        if(!isSuperClassImported && !superClassName.isEmpty()){
+        /*if(!isSuperClassImported && !superClassName.isEmpty()){
             reports.add(newError(classDecl, "Superclass " + superClassName + " is not imported"));
-        }
+        }*/
 
 
         return new JmmSymbolTable(className,superClassName, methods, returnTypes, params, locals, fields, imports);
