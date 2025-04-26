@@ -1,22 +1,27 @@
-import A;
-class ComplexArrayAccess {
-    public static void main(String[] args) {
-        boolean b;
-        boolean c;
-        boolean d;
-        boolean e;
-        boolean r;
-        int[] val;
-        val[0] = 1;
-       val[1] = 2;
-       val[2] = 3;
-       val[3] = 4;
-       val[4] = 5;
-       b = false;
-       c = true;
-       d = false;
-       e = true;
+class LoopPropagationTest {
+    public int foo(){
+          int a;
+          int i;
+          int d;
+          a = 2;
 
-       r = b < c && d < e;
+          if(3 < a){
+            a = 4;
+            i = a; // i = a;
+            if(3 < a){
+                d = a; // d = 4;
+                i = a; // i = 4;
+            }else{
+                d = i; // d = 4;
+                a = i; // a = 4;
+            }
+            i = a;
+          }else{
+            i = a; // i = 2;
+            a = 3;
+            d = a; // d = 3;
+          }
+
+          return a;
     }
 }
