@@ -36,27 +36,25 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
     }
 
     private Void visitLoop(JmmNode node, Void table) {
-        // Save the current constants state
-        Map<String, String> backupConstants = new HashMap<>(constants);
+        // Get the children of the loop node
+        List<JmmNode> children = node.getChildren();
 
-        // Visit condition
-        visit(node.getChild(0), null);
-
-        // Visit the body of the loop
-        for (int i = 1; i < node.getNumChildren(); i++) {
-            visit(node.getChild(i), null);
+        if (children.isEmpty()) {
+            return null;
         }
 
-        // invalidate all modified variables in the loop body
-        for (String var : constants.keySet()) {
-            if (!backupConstants.containsKey(var) || !backupConstants.get(var).equals(constants.get(var))) {
-                backupConstants.remove(var);
+        // remove condition
+        children.removeFirst();
+        // access block statement children
+        List<JmmNode> statements = children.getFirst().getChildren();
+
+        // fetch children
+        for (JmmNode child : statements) {
+            if (child.getKind().equals("AssignStmt")) {
+                String assignedVar = child.get("value");
+                constants.remove(assignedVar); // Remove from constants
             }
         }
-
-        // Restore the valid constants only
-        constants.clear();
-        constants.putAll(backupConstants);
 
         return null;
     }
