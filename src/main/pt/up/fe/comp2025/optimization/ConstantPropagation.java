@@ -6,13 +6,13 @@ import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
     private final Map<String, String> constants = new HashMap<>();
+
+    private final Set<String> assignedInConditional = new HashSet<>();
 
     private boolean change = false;
 
@@ -30,10 +30,60 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         addVisit(Kind.ASSIGN_STMT, this::visitAssignment);
         addVisit(Kind.VAR_REF, this::visitIdentifier);
         addVisit(Kind.WHILE_STMT, this::visitLoop);
+        addVisit(Kind.IF_STMT, this::visitConditional);
         setDefaultValue(() -> null);
 
     }
+    private Void visitConditional(JmmNode node, Void table) {
+        // method that propagates if and else separately so as to not mess up assignments
+        List<JmmNode> children = node.getChildren();
 
+        JmmNode if_clause = children.get(1);
+        JmmNode else_clause = children.get(2);
+
+        Map<String, String> initialConstants = new HashMap<>(constants);
+        Set<String> assignedVars = new HashSet<>();
+
+        // propagate if
+        Map<String, String> constantsIf = new HashMap<>(initialConstants);
+        constants.clear();
+        constants.putAll(constantsIf);
+
+        for (JmmNode stmt : if_clause.getChildren()) {
+            if (stmt.getKind().equals("AssignStmt")){
+                assignedVars.add(stmt.get("value"));
+                visitAssignment(stmt, table);
+            }
+        }
+
+        // propagate else
+        Map<String, String> constantsElse = new HashMap<>(initialConstants);
+        constants.clear();
+        constants.putAll(constantsElse);
+
+        for (JmmNode stmt : else_clause.getChildren()) {
+            if (stmt.getKind().equals("AssignStmt")){
+                assignedVars.add(stmt.get("value"));
+                visitAssignment(stmt, table);
+            }
+        }
+
+        // merge
+        constants.clear();
+
+
+        for (String var : initialConstants.keySet()) {
+            if (constantsIf.containsKey(var) && constantsElse.containsKey(var)) {
+                if (constantsIf.get(var).equals(constantsElse.get(var))) {
+                    constants.put(var, constantsIf.get(var));
+                }
+            }
+        }
+
+        assignedInConditional.addAll(assignedVars);
+
+        return null;
+    }
     private Void visitLoop(JmmNode node, Void table) {
         // Get the children of the loop node
         List<JmmNode> children = node.getChildren();
@@ -51,7 +101,11 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         for (JmmNode child : statements) {
             if (child.getKind().equals("AssignStmt")) {
                 String assignedVar = child.get("value");
-                constants.remove(assignedVar); // Remove from constants
+                JmmNode op = child.getChild(0);
+
+                if (usesVariable(op, assignedVar)) {
+                    constants.remove(assignedVar);
+                }
             }
         }
 
@@ -63,7 +117,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
     private Void visitIdentifier(JmmNode node, Void table) {
         var varName = node.get("name");
 
-        if (constants.containsKey(varName)) {
+        if (constants.containsKey(varName) && !assignedInConditional.contains(varName)) {
             String constValue = constants.get(varName);
 
             String newKind;
@@ -90,12 +144,27 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
     private Void visitAssignment(JmmNode node, Void table) {
         var expr = node.getChild(0);
-        visit(expr, null); // Visit children before to propagate constants
+        visit(expr, null);
+
         var varName = node.get("value");
-        if(expr.getKind().startsWith("Boolean") || expr.getKind().endsWith("Literal")) {
-            constants.put(varName, expr.get("name"));
-        }else{
+
+        // If tainted, don't propagate
+        if (assignedInConditional.contains(varName)) {
             constants.remove(varName);
+        } else {
+            // If assigned value is a constant, propagate
+            if (expr.getKind().startsWith("Boolean") || expr.getKind().endsWith("Literal")) {
+                constants.put(varName, expr.get("name"));
+            } else {
+                constants.remove(varName);
+            }
+        }
+
+        // untaint if tainted variables were reassigned
+        for (String taintedVar : new HashSet<>(assignedInConditional)) {
+            if (usesVariable(expr, taintedVar)) {
+                assignedInConditional.remove(taintedVar);
+            }
         }
 
         return null;
@@ -105,5 +174,19 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         // In here we clear the constants map
         constants.clear();
         return null;
+    }
+
+    private boolean usesVariable(JmmNode node, String variableName) {
+        if (node.getKind().equals("VarRef") && node.get("name").equals(variableName)) {
+            return true;
+        }
+
+        for (JmmNode child : node.getChildren()) {
+            if (usesVariable(child, variableName)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
