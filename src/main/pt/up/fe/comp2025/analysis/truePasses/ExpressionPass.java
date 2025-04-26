@@ -946,7 +946,14 @@ public class ExpressionPass  extends AnalysisVisitor {
 
 
         switch (operator) {
-            case "<", ">", "<=", ">=", "==", "!=" -> {
+            case "<", ">", "<=", ">=" -> {
+                if ((leftType.getName().equals("int") && rightType.getName().equals("int"))) {
+                    jmmNode.putObject("type", new Type("boolean", false));
+                } else {
+                    reportIncompatibleTypes(jmmNode, operator, leftType, rightType);
+                }
+            }
+            case "==", "!=" -> {
                 if ((leftType.getName().equals("int") && rightType.getName().equals("int")) ||
                         (leftType.getName().equals("boolean") && rightType.getName().equals("boolean"))) {
                     jmmNode.putObject("type", new Type("boolean", false));
@@ -954,6 +961,7 @@ public class ExpressionPass  extends AnalysisVisitor {
                     reportIncompatibleTypes(jmmNode, operator, leftType, rightType);
                 }
             }
+
             case "&&", "||" -> {
                 if (leftType.getName().equals("boolean") && rightType.getName().equals("boolean")) {
                     jmmNode.putObject("type", new Type("boolean", false));

@@ -170,6 +170,7 @@ public class ConstantFolding extends PostorderJmmVisitor<Void, Void> {
             var newNode = new JmmNodeImpl(hierarchy);
 
             newNode.putObject("type", new Type(areBothIntegers ? "int" : "boolean", false));
+            newNode.put("name", String.valueOf(result));
             node.replace(newNode);
             change = true;
 

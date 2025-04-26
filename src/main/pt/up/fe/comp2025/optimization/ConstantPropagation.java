@@ -58,9 +58,10 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
         return null;
     }
+
+
     //Visit assigns and put on map
     //If var ref is on map and literal substitute
-
     private Void visitIdentifier(JmmNode node, Void table) {
         var varName = node.get("name");
 
