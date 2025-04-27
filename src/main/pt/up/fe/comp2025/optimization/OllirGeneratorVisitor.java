@@ -36,7 +36,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         this.table = table;
         this.types = new TypeUtils(table);
         this.ollirTypes = new OptUtils(types);
-        exprVisitor = new OllirExprGeneratorVisitor(table);
+        exprVisitor = new OllirExprGeneratorVisitor(table, ollirTypes);
     }
 
 
@@ -202,12 +202,27 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         boolean isStatic = node.getBoolean("isStatic", false);
 
+        boolean isVararg = false;
+
+        var lastNodeParam = node.getChildren(PARAM).getLast();
+        var paramType = lastNodeParam.getChild(0);
+        var isVaragsChild = paramType.get("vararg");
+
+        if(isVaragsChild.equals("true")){
+            isVararg = true;
+        }
+;
+
         if (isPublic) {
             code.append("public ");
         }
 
         if (isStatic) {
             code.append("static ");
+        }
+
+        if (isVararg) {
+            code.append("varargs ");
         }
 
         // name

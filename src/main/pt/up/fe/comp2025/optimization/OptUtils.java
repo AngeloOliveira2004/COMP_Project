@@ -17,6 +17,8 @@ public class OptUtils {
     private final AccumulatorMap<String> temporaries;
     private int prefixIf;
     private int prefixWhile;
+    private int andTemp;
+    private int orTemp;
 
     private final TypeUtils types;
 
@@ -25,6 +27,8 @@ public class OptUtils {
         this.temporaries = new AccumulatorMap<>();
         this.prefixIf = 0;
         this.prefixWhile = 0;
+        this.andTemp = 0;
+        this.orTemp = 0;
     }
 
 
@@ -49,6 +53,16 @@ public class OptUtils {
     public int nextLabelWhile() {
 
         return this.prefixWhile++;
+    }
+
+    public int nextAndTemp() {
+
+        return this.andTemp++;
+    }
+
+    public int nextOrTemp() {
+
+        return this.orTemp++;
     }
 
 
