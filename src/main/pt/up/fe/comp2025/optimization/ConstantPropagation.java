@@ -67,9 +67,8 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
         if(this.ifStmtCounter == 0){
             this.insideIfStmt = false;
+            this.varsModifiedIfStmt.clear();
         }
-
-        this.varsModifiedIfStmt.clear();
 
         return null;
     }

@@ -261,6 +261,8 @@ public class MethodVerification extends AnalysisVisitor {
                    }
 
                    //TODO I think that we are forgetting of setting the node type
+
+                     node.putObject("type", parameterMethod);
              }
         }else{
 

@@ -204,12 +204,10 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         boolean isVararg = false;
 
-        var lastNodeParam = node.getChildren(PARAM).getLast();
-        var paramType = lastNodeParam.getChild(0);
-        var isVaragsChild = paramType.get("vararg");
+        var params = table.getParameters(node.get("name"));
 
-        if(isVaragsChild.equals("true")){
-            isVararg = true;
+        if (!params.isEmpty()) {
+            isVararg = params.getLast().getType().get("vararg").equals("true");
         }
 ;
 
