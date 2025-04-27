@@ -1,5 +1,6 @@
 package pt.up.fe.comp2025.analysis.truePasses;
 
+import pt.up.fe.comp.jmm.analysis.table.Symbol;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.report.Report;
@@ -41,9 +42,26 @@ public class MainPass extends AnalysisVisitor {
                     }
 
 
+                }else if (child.getKind().equals(Kind.ASSIGN_STMT.toString())) {
+                    String assigned = child.get("value");
+                    for (Symbol field: symbolTable.getFields()){
+                        String fieldName = field.getName();
+                        if(fieldName.equals(assigned)) {
+                            addReport(
+                                    Report.newError(
+                                            Stage.SEMANTIC,
+                                            mainNode.getLine(),
+                                            mainNode.getColumn(),
+                                            "Main cannot access field methods.",
+                                            null)
+                            );
+                        }
+                    }
+
                 }else{
                     dfsAux(mainNode , child , symbolTable);
                 }
+
             }
         }
 

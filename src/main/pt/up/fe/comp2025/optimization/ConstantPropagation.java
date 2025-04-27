@@ -61,6 +61,8 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
         this.ifStmtCounter--;
 
+        getVariablesUsedInWhileAndIf(node, varsModifiedIfStmt);
+
         for (var variable : varsModifiedIfStmt){
             this.constants.remove(variable);
         }
@@ -78,7 +80,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         Set<String> variables = new HashSet<>();
 
         // Get all variables used in the while condition
-        getVariablesUsedInWhile(node, variables);
+        getVariablesUsedInWhileAndIf(node, variables);
 
         // Remove variables that are modified inside the while from the propagation map
         for (var variable : variables){
@@ -159,7 +161,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         return null;
     }
 
-    private void getVariablesUsedInWhile(JmmNode whileStmtNode, Set<String> variables){
+    private void getVariablesUsedInWhileAndIf(JmmNode whileStmtNode, Set<String> variables){
         for (var directChild : whileStmtNode.getChildren()){
 
             if(directChild.getKind().equals(Kind.ASSIGN_STMT.toString())){
@@ -167,7 +169,7 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
             }
 
             // We must also check not directly connected children, calling it recursively
-            getVariablesUsedInWhile(directChild, variables);
+            getVariablesUsedInWhileAndIf(directChild, variables);
         }
     }
 
