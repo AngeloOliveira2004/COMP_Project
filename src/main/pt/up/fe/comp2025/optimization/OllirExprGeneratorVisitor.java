@@ -409,13 +409,46 @@ import static pt.up.fe.comp2025.ast.Kind.*;
 
     private OllirExprResult visitVarRef(JmmNode node, Void unused) {
 
-        var id = node.get("name");
-        Type type = types.getExprType(node);
-        String ollirType = ollirTypes.toOllirType(type);
+        // See if is a local variable , a field or a static method
 
-        String code = id + ollirType;
+        var methodDecl = types.getMethodNameByChild(node);
 
-        return new OllirExprResult(code);
+        var isLocalOrParam = types.isLocalOrParam(node.get("name"), methodDecl);
+
+        String code = "";
+
+        if(isLocalOrParam){
+            var id = node.get("name");
+            Type type = types.getExprType(node);
+            String ollirType = ollirTypes.toOllirType(type);
+
+            return new OllirExprResult(id + ollirType);
+
+        }else{
+
+            var nextTempAvailable = ollirTypes.nextTemp();
+
+            var nextTempType = ollirTypes.toOllirType(types.getExprType(node));
+
+            StringBuilder computation = new StringBuilder();
+
+            computation.append(nextTempAvailable)
+                    .append(nextTempType)
+                    .append(SPACE)
+                    .append(ASSIGN)
+                    .append(nextTempType)
+                    .append(SPACE)
+                    .append("getfield(this, ")
+                    .append(node.get("name"))
+                    .append(nextTempType)
+                    .append(")")
+                    .append(nextTempType)
+                    .append(END_STMT);
+
+            return new OllirExprResult(nextTempAvailable + nextTempType, computation.toString());
+
+        }
+
     }
 
     private OllirExprResult visitLogicalAndOr(JmmNode node, Void unused) {

@@ -1,38 +1,30 @@
-class PropIfSpam {
-    public int foo(){
-      int a;
-      int b;
-      a = 1;
-      if( true ){
-        a = 2;
-        b = 2;
-        if(true){
-            this.echo(a);
-            a = 3;
-        }
-        else{
-            this.echo(b);
-        }
-        this.echo(b);
-      }
-      else{
-        if(true){
-            this.echo(a);
-        }
-        else{
-            b = 2;
-            this.echo(b);
-        }
-        this.echo(b);
-      }
-      return a;
+import io;
+import Quicksort;
+
+class CompileBasic extends Quicksort {
+
+    int intField;
+    boolean boolField;
+
+    public int method1() {
+        return intField;
     }
 
-    public int echo(int a){
-        return a;
+    public boolean method2(int intField) {
+        boolean boolField;
+
+        boolField = intField < 0;
+
+        return boolField;
     }
+
+    public int method3(int value) {
+        intField = value;
+
+        return intField;
+    }
+
 
     public static void main(String[] args) {
-
     }
 }

@@ -14,8 +14,6 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
     private boolean change = false;
 
-    private Set<String> varsModifiedIfStmt = new HashSet<>();
-
     private boolean insideIfStmt = false;
 
     private int ifStmtCounter = 0;
@@ -61,6 +59,8 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
         this.ifStmtCounter--;
 
+        Set<String> varsModifiedIfStmt = new HashSet<>();
+
         getVariablesUsedInWhileAndIf(node, varsModifiedIfStmt);
 
         for (var variable : varsModifiedIfStmt){
@@ -69,7 +69,6 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
 
         if(this.ifStmtCounter == 0){
             this.insideIfStmt = false;
-            this.varsModifiedIfStmt.clear();
         }
 
         return null;
@@ -140,11 +139,6 @@ public class ConstantPropagation extends PreorderJmmVisitor<Void,Void> {
         var expr = node.getChild(0);
         visit(expr, null); // Visit children before to propagate constants
         var varName = node.get("value");
-
-        if(insideIfStmt) {
-            // If the variable is changed inside the if statement, we need to remove it from the constants map
-            varsModifiedIfStmt.add(varName);
-        }
 
         if(expr.getKind().startsWith("Boolean") || expr.getKind().endsWith("Literal")) {
             constants.put(varName, expr.get("name"));

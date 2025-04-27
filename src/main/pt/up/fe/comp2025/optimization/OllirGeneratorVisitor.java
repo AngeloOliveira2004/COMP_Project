@@ -55,8 +55,20 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(ARRAY_ASSIGN_STMT, this::visitArrayAssignStmt);
         addVisit(IF_STMT, this::visitIfStmt);
         addVisit(WHILE_STMT, this::visitWhileStmt);
+        addVisit(VAR_DECL, this::visitVarDecl);
 
         setDefaultVisit(this::defaultVisit);
+    }
+
+    private String visitVarDecl(JmmNode jmmNode, Void unused) {
+        StringBuilder code = new StringBuilder();
+
+        var typeCode = ollirTypes.toOllirType(jmmNode.getChild(0));
+        var id = jmmNode.get("name");
+
+        code.append(".field public ").append(id).append(typeCode).append(END_STMT);
+
+        return code.toString();
     }
 
     private String visitExprStmt(JmmNode node, Void unused) {
@@ -108,7 +120,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         var varTypeOllir = ollirTypes.toOllirType(types.getExprType(node));
 
-        if(types.isField(left)){
+        if(!types.isLocalOrParam(left, types.getMethodNameByChild(node))){
             code.append("putfield(this, ")
                     .append(left)
                     .append(varTypeOllir)
@@ -354,6 +366,12 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         
         code.append(L_BRACKET);
         code.append(NL);
+        code.append(NL);
+
+        for(var fieldDecl : node.getChildren(VAR_DECL)){
+            code.append(visit(fieldDecl));
+        }
+
         code.append(NL);
 
         code.append(buildConstructor());

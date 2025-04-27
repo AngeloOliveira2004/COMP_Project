@@ -26,6 +26,7 @@ public class TypeUtils {
     }
 
     public boolean isLocalOrParam(String variableName, String methodName) {
+
         for(var symbol : table.getLocalVariables(methodName)) {
             if (symbol.getName().equals(variableName)) {
                 return true;
@@ -41,14 +42,12 @@ public class TypeUtils {
         return false;
     }
 
-    public boolean isField(String variableName) {
-        for(var symbol : table.getFields()) {
-            if (symbol.getName().equals(variableName)) {
-                return true;
-            }
+    public String getMethodNameByChild(JmmNode node) {
+        while(!node.getKind().equals(Kind.METHOD_DECL.toString())){
+            node = node.getParent();
         }
 
-        return false;
+        return node.get("name");
     }
 
     public static Type convertType(JmmNode typeNode) {
