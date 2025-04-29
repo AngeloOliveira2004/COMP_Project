@@ -107,6 +107,7 @@ public class LivenessAnalysis {
         List<Map<Instruction, List<Operand>>> method_in_out = new ArrayList<>();
         method_in_out.add(in);
         method_in_out.add(out);
+        method_in_out.add(def);
 
         return method_in_out;
     }
