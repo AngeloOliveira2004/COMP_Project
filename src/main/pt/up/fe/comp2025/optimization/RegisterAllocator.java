@@ -56,7 +56,7 @@ public class RegisterAllocator {
             interferenceGraph.buildGraph();
             interferenceGraph.printGraph(); // FOR DEBUGGING ONLY
 
-            // interferenceGraph.colorGraph();
+            interferenceGraph.colorGraph(registers);
 
             // Allocate registers
 
