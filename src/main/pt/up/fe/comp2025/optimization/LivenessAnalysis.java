@@ -162,15 +162,18 @@ public class LivenessAnalysis {
 
                 var argumentsCall = callInstruction.getArguments();
 
-                // Add the first argument if it is an operand if not can , be a case of a literal
-                if(argumentsCall.getFirst() instanceof Operand){
-                    operands.add((Operand) argumentsCall.getFirst());
-                }
+                if(!argumentsCall.isEmpty()){
 
-                // Add the rest of the arguments , separated this call since I think that might have to add some cases later
-                for(var operand: argumentsCall.subList(1, argumentsCall.size())){
-                    if(operand instanceof Operand){
-                        operands.add((Operand) operand);
+                    // Add the first argument if it is an operand if not can , be a case of a literal
+                    if(argumentsCall.getFirst() instanceof Operand){
+                        operands.add((Operand) argumentsCall.getFirst());
+                    }
+
+                    // Add the rest of the arguments , separated this call since I think that might have to add some cases later
+                    for(var operand: argumentsCall.subList(1, argumentsCall.size())){
+                        if(operand instanceof Operand){
+                            operands.add((Operand) operand);
+                        }
                     }
                 }
 
@@ -267,7 +270,7 @@ public class LivenessAnalysis {
 
         }
 
-        return null;
+        return operands;
 
     }
 

@@ -46,6 +46,7 @@ public class RegisterAllocator {
             // Liveness analysis for the respective method
             List<Map<Instruction, List<Operand>>> inAndOut = this.livenessAnalysis.generateLivenessSetsForMethod(method);
 
+            // Get the in, out and def sets , based on the liveness analysis done before
             Map<Instruction, List<Operand>> inSet = inAndOut.getFirst();
             Map<Instruction, List<Operand>> outSet = inAndOut.get(1);
             Map<Instruction, List<Operand>> defSet = inAndOut.getLast();
@@ -54,6 +55,7 @@ public class RegisterAllocator {
             InterferenceGraph interferenceGraph = new InterferenceGraph(method,defSet, inSet, outSet);
 
             interferenceGraph.buildGraph();
+            System.out.println("Interference graph for method " + method.getMethodName() + ":");
             interferenceGraph.printGraph(); // FOR DEBUGGING ONLY
 
             // interferenceGraph.colorGraph();
