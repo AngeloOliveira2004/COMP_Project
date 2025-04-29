@@ -11,18 +11,19 @@ public class InterferenceGraph {
     private final Map<Operand, Set<Operand>> graph = new HashMap<>();
     private final Map<Instruction, List<Operand>> def;
     private final Map<Instruction, List<Operand>> out;
+    private final Map<Instruction, List<Operand>> in;
+    private final Method method;
 
-    public InterferenceGraph( Map<Instruction, List<Operand>> def, Map<Instruction, List<Operand>> out) {
+    public InterferenceGraph( Method method,Map<Instruction, List<Operand>> def, Map<Instruction, List<Operand>> in, Map<Instruction, List<Operand>> out) {
         this.def = def;
         this.out = out;
-        buildGraph();
+        this.in = in;
+        this.method = method;
     }
 
-    private void buildGraph() {
+    public void buildGraph() {
         for (Instruction instruction : def.keySet()) {
             Set<Operand> defOutUnion = new HashSet<>();
-
-            // Union of def and out sets
             if (def.containsKey(instruction)) {
                 defOutUnion.addAll(def.get(instruction));
             }
@@ -30,15 +31,19 @@ public class InterferenceGraph {
                 defOutUnion.addAll(out.get(instruction));
             }
 
-            // For every pair of variables in the union, add undirected edge
-            for (Operand op1 : defOutUnion) {
-                graph.putIfAbsent(op1, new HashSet<>());
+            List<Operand> in_operands = in.getOrDefault(instruction, Collections.emptyList());
 
-                for (Operand op2 : defOutUnion) {
-                    if (!op1.equals(op2)) {
-                        graph.putIfAbsent(op2, new HashSet<>());
-                        graph.get(op1).add(op2);
-                        graph.get(op2).add(op1); // non directed graph
+            // Intersect in with union of def and out
+            for (Operand inOp : in_operands) {
+                if (defOutUnion.contains(inOp)) continue;
+
+                graph.putIfAbsent(inOp, new HashSet<>());
+
+                for (Operand other : defOutUnion) {
+                    if (!inOp.equals(other)) {
+                        graph.putIfAbsent(other, new HashSet<>());
+                        graph.get(inOp).add(other);
+                        graph.get(other).add(inOp); // undirected
                     }
                 }
             }
