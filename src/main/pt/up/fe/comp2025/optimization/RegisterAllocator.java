@@ -58,7 +58,7 @@ public class RegisterAllocator {
             System.out.println("Interference graph for method " + method.getMethodName() + ":");
             interferenceGraph.printGraph(); // FOR DEBUGGING ONLY
 
-            // interferenceGraph.colorGraph();
+            interferenceGraph.colorGraph(registers);
 
             // Allocate registers
 
