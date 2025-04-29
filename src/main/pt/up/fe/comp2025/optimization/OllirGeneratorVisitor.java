@@ -1,11 +1,15 @@
 package pt.up.fe.comp2025.optimization;
 
+import pt.up.fe.comp.jmm.analysis.table.Symbol;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.AJmmVisitor;
 import pt.up.fe.comp.jmm.ast.JmmNode;
+import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
@@ -146,7 +150,43 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         var rhs = exprVisitor.visit(node.getChild(1));
 
+        var variableName = node.get("value");
+
+        OllirExprResult nodeVisit = null;
+
         StringBuilder code = new StringBuilder();
+
+        // code to compute the name of the variable since it is not a expr , we need to visit it differently
+
+        boolean alternative = false;
+
+        String nextTemp = "";
+
+        if(!types.isLocalOrParam(variableName, types.getMethodNameByChild(node))){
+            alternative = true;
+            List<String> hierarchy = new ArrayList<>();
+            hierarchy.add("VarRef");
+            hierarchy.add("Expr");
+            var newNode = new JmmNodeImpl(hierarchy);
+
+            Type newNodeType = null;
+
+            for(Symbol target : table.getFields()){
+                if(target.getName().equals(variableName)){
+                    newNodeType = target.getType();
+                }
+
+            }
+
+            newNode.put("name", variableName);
+            newNode.putObject("type", newNodeType);
+            newNode.setParent(node);
+
+            nodeVisit = exprVisitor.visit(newNode);
+
+            code.append(nodeVisit.getComputation());
+
+        }
 
 
         // Add index computation
@@ -163,7 +203,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         var varTypeOllir = ollirTypes.toOllirType(types.getExprType(node));
 
-        code.append(left)
+        code.append(alternative ? nodeVisit.getCode() : left)
                 .append("[")
                 .append(index.getCode())
                 .append("]")
