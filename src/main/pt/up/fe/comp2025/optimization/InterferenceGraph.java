@@ -64,7 +64,14 @@ public class InterferenceGraph {
                     return;
                 }
             }
-        } else {
+        } else if ( k == -1){
+            // calculate set of operands from graph to find out number of variables
+            int var_num = graph.size();
+            if (!tryColorGraph(var_num)) {
+                System.err.println("Graph cannot be colored with " + k + " registers.");
+            }
+        }
+        else {
             if (!tryColorGraph(k)) {
                 System.err.println("Graph cannot be colored with " + k + " registers."); // throw error if register number is too small
             }

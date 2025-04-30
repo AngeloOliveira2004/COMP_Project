@@ -4,10 +4,13 @@ class Test {
         int b;
         int c;
         int d;
-        a = args.length;
-        b = a + 1;
-        c = b + a;
-        d = c + b;
-        a = d + c;
+        c = 0;
+        while(true){
+            c = c + 1;
+        }
+
+        d = c;
+        c = 8;
+        b = c;
     }
 }
