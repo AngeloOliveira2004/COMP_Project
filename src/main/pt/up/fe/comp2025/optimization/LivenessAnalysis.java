@@ -10,10 +10,10 @@ import java.util.*;
 
 public class LivenessAnalysis {
 
-    private Map<Instruction, List<Operand>> def; // Def map ,  Def: Write to a variable (e.g., instruction a = 0 will have `a` in its def set)
-    private Map<Instruction, List<Operand>> use; // Use map , Use: Read of a variable (e.g., instruction a = b + c will have `b` and `c` in its use set)
-    private Map<Instruction, List<Operand>> in; // In map , In: What variables are live in any of the incoming edges of the node
-    private Map<Instruction, List<Operand>> out; // Out map , Out: What variables are live in any of the outgoing edges of the node
+    private Map<Instruction, Set<String>> def; // Def map ,  Def: Write to a variable (e.g., instruction a = 0 will have `a` in its def set)
+    private Map<Instruction, Set<String>> use; // Use map , Use: Read of a variable (e.g., instruction a = b + c will have `b` and `c` in its use set)
+    private Map<Instruction, Set<String>> in; // In map , In: What variables are live in any of the incoming edges of the node
+    private Map<Instruction, Set<String>> out; // Out map , Out: What variables are live in any of the outgoing edges of the node
 
     public LivenessAnalysis(){
         this.def = new HashMap<>();
@@ -23,13 +23,13 @@ public class LivenessAnalysis {
     }
 
 
-    public List<Map<Instruction, List<Operand>>> generateLivenessSetsForMethod(Method method) {
+    public List<Map<Instruction, Set<String>>> generateLivenessSetsForMethod(Method method) {
         // Initialize maps
         for (Instruction instruction : method.getInstructions()) {
             def.put(instruction, getDefMapping(instruction, method.getVarTable()));
             use.put(instruction, getUseMapping(instruction));
-            in.put(instruction, new ArrayList<>());
-            out.put(instruction, new ArrayList<>());
+            in.put(instruction, new HashSet<>());
+            out.put(instruction, new HashSet<>());
         }
 
         boolean changed;
@@ -38,34 +38,36 @@ public class LivenessAnalysis {
             changed = false;
 
             // Deep copies of current IN and OUT for change tracking
-            Map<Instruction, List<Operand>> inCopy = new HashMap<>();
-            Map<Instruction, List<Operand>> outCopy = new HashMap<>();
+            Map<Instruction, Set<String>> inCopy = new HashMap<>();
+            Map<Instruction, Set<String>> outCopy = new HashMap<>();
 
             for (Instruction inst : method.getInstructions()) {
-                inCopy.put(inst, new ArrayList<>(in.get(inst)));
-                outCopy.put(inst, new ArrayList<>(out.get(inst)));
+                inCopy.put(inst, new HashSet<>(in.get(inst)));
+                outCopy.put(inst, new HashSet<>(out.get(inst)));
             }
 
             for (Instruction instruction : method.getInstructions()) {
                 // OUT[n] = ∪ IN[s] for all successors s
-                Set<Operand> newOut = new HashSet<>();
+                Set<String> newOut = new HashSet<>();
                 if (instruction.getSucc1() != null && instruction.getSucc1().getNodeType() != NodeType.END) {
                     newOut.addAll(in.get(instruction.getSucc1().toInstruction()));
                 }
                 if (instruction.getSucc2() != null && instruction.getSucc2().getNodeType() != NodeType.END) {
                     newOut.addAll(in.get(instruction.getSucc2().toInstruction()));
                 }
-                out.put(instruction, new ArrayList<>(newOut));
+                out.put(instruction, newOut);
 
                 // IN[n] = USE[n] ∪ (OUT[n] − DEF[n])
-                Set<Operand> newIn = new HashSet<>(use.getOrDefault(instruction, List.of()));
-                List<Operand> defOperands = def.getOrDefault(instruction, List.of());
+                Set<String> useSet = use.getOrDefault(instruction, Set.of());
+                Set<String> defSet = def.getOrDefault(instruction, Set.of());
 
-                Set<Operand> outMinusDef = new HashSet<>(out.get(instruction));
-                defOperands.forEach(outMinusDef::remove);
+                Set<String> outMinusDef = new HashSet<>(newOut);
+                outMinusDef.removeAll(defSet);
+
+                Set<String> newIn = new HashSet<>(useSet);
                 newIn.addAll(outMinusDef);
 
-                in.put(instruction, new ArrayList<>(newIn));
+                in.put(instruction, newIn);
             }
 
             // Check if IN or OUT changed
@@ -76,13 +78,17 @@ public class LivenessAnalysis {
                     break;
                 }
             }
+
         } while (changed);
+
+
+        printLivenessSets(method);
 
         return List.of(in, out, def);
     }
 
 
-    public List<Operand> getDefMapping(Instruction instruction, HashMap<String, Descriptor> varTable){
+    public HashSet<String> getDefMapping(Instruction instruction, HashMap<String, Descriptor> varTable){
         // The def set contains the variables that are defined in the instruction , which means that this can only happen when the
         // instruction is an assignment (being it an array assignment or a normal assignment)
 
@@ -97,27 +103,28 @@ public class LivenessAnalysis {
             // 2. The variable is not a literal (If a literal the value should be acessed directly)
 
             if(dest.isLiteral() || descriptor.getScope().equals(VarScope.PARAMETER) || descriptor.getScope().equals(VarScope.FIELD)){
-                return new ArrayList<>();
+                return new HashSet<>();
             }
 
             // If the variable is not a literal and is not a parameter or a field , then we can add it to the def set
-            List<Operand> defSet = new ArrayList<>();
-            defSet.add((Operand) dest);
+            HashSet<String> defSet = new HashSet<>();
+            String stringOperand = ((Operand) dest).getName();
+            defSet.add(stringOperand);
 
             return defSet;
         }
 
-        return new ArrayList<>();
+        return new HashSet<>();
     }
 
-    public List<Operand> getUseMapping(Instruction instruction){
+    public HashSet<String> getUseMapping(Instruction instruction){
         // The use set contains the variables that are used in the instruction , which means that this can happen in any instruction
         // Which means we will have to handle all the instructions in here ; _ ;
         // Oh nevermind , we don't need to visit GOTO instruction since it doesn't use any variables , just change control flow
 
         var instructionType = instruction.getInstType();
 
-        List<Operand> operands = new ArrayList<>();
+        HashSet<String> operands = new HashSet<>();
 
         switch (instructionType) {
             case InstructionType.ASSIGN:
@@ -133,20 +140,23 @@ public class LivenessAnalysis {
                 var argumentsCall = callInstruction.getArguments();
 
                 if (callInstruction.getCaller() instanceof Operand) {
-                    operands.add((Operand) callInstruction.getCaller());
+                    String operandString = ((Operand) callInstruction.getCaller()).getName();
+                    operands.add(operandString);
                 }
 
                 if(!argumentsCall.isEmpty()){
 
                     // Add the first argument if it is an operand if not can , be a case of a literal
                     if(argumentsCall.getFirst() instanceof Operand){
-                        operands.add((Operand) argumentsCall.getFirst());
+                        String operandString = ((Operand) argumentsCall.getFirst()).getName();
+                        operands.add(operandString);
                     }
 
                     // Add the rest of the arguments , separated this call since I think that might have to add some cases later
                     for(var operand: argumentsCall.subList(1, argumentsCall.size())){
                         if(operand instanceof Operand){
-                            operands.add((Operand) operand);
+                            String operandString = ((Operand) operand).getName();
+                            operands.add(operandString);
                         }
                     }
                 }
@@ -159,7 +169,8 @@ public class LivenessAnalysis {
 
                 for(var operand: branchInstruction.getOperands()){
                     if(operand instanceof Operand){
-                        operands.add((Operand) operand);
+                        String operandString = ((Operand) operand).getName();
+                        operands.add(operandString);
                     }
                 }
 
@@ -175,7 +186,8 @@ public class LivenessAnalysis {
                 if (returnInstruction.hasReturnValue() && optionalOperand.isPresent()) {
                     Element operand = optionalOperand.get();
                     if (operand instanceof Operand op) {
-                        operands.add(op);
+                        String operandString = op.getName();
+                        operands.add(operandString);
                     }
                 }
 
@@ -186,7 +198,8 @@ public class LivenessAnalysis {
                 PutFieldInstruction putFieldInstruction = (PutFieldInstruction) instruction;
                 var operand = putFieldInstruction.getOperands().get(2);
                 if(operand instanceof Operand){
-                    operands.add((Operand) operand);
+                    String operandString = ((Operand) operand).getName();
+                    operands.add(operandString);
                 }
                 break;
 
@@ -197,11 +210,13 @@ public class LivenessAnalysis {
                 var firstOperand = getFieldInstruction.getOperands().get(0);
                 var secondOperand = getFieldInstruction.getOperands().get(1);
                 if(firstOperand instanceof Operand){
-                    operands.add((Operand) firstOperand);
+                    String operandString = ((Operand) firstOperand).getName();
+                    operands.add(operandString);
                 }
 
                 if(secondOperand instanceof Operand){
-                    operands.add((Operand) secondOperand);
+                    String operandString = ((Operand) secondOperand).getName();
+                    operands.add(operandString);
                 }
 
                 break;
@@ -212,7 +227,8 @@ public class LivenessAnalysis {
                 var unaryOperand = unaryOpInstruction.getOperand();
 
                 if(unaryOperand instanceof Operand){
-                    operands.add((Operand) unaryOperand);
+                    String operandString = ((Operand) unaryOperand).getName();
+                    operands.add(operandString);
                 }
 
                 break;
@@ -224,7 +240,8 @@ public class LivenessAnalysis {
                 if(binaryOpInstruction.getOperands() != null){
                     for(var binaryOperand : binaryOpInstruction.getOperands()){
                         if(binaryOperand instanceof Operand){
-                            operands.add((Operand) binaryOperand);
+                            String operandString = ((Operand) binaryOperand).getName();
+                            operands.add(operandString);
                         }
                     }
                 }
@@ -237,7 +254,8 @@ public class LivenessAnalysis {
                 SingleOpInstruction singleOpInstruction = (SingleOpInstruction) instruction;
                 var singleOperand = singleOpInstruction.getSingleOperand();
                 if(singleOperand instanceof Operand){
-                    operands.add((Operand) singleOperand);
+                    String operandString = ((Operand) singleOperand).getName();
+                    operands.add(operandString);
                 }
 
                 break;
@@ -247,5 +265,18 @@ public class LivenessAnalysis {
         return operands;
 
     }
+
+    public void printLivenessSets(Method method) {
+        System.out.println("Liveness for method " + method.getMethodName() + ":");
+        for (Instruction inst : method.getInstructions()) {
+            System.out.println("Instr: " + inst);
+            System.out.println("  DEF: " + def.get(inst));
+            System.out.println("  USE: " + use.get(inst));
+            System.out.println("  IN : " + in.get(inst));
+            System.out.println("  OUT: " + out.get(inst));
+            System.out.println();
+        }
+    }
+
 
 }
