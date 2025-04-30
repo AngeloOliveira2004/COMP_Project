@@ -41,8 +41,6 @@ public class RegisterAllocator {
         for(Method method: classUnit.getMethods()){
             if(method.isConstructMethod()) continue;
 
-            var a = method.getInstructions();
-
             // Liveness analysis for the respective method
             List<Map<Instruction, List<Operand>>> inAndOut = this.livenessAnalysis.generateLivenessSetsForMethod(method);
 

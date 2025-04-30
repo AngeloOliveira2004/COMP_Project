@@ -153,7 +153,7 @@ public class LivenessAnalysis {
             case InstructionType.ASSIGN:
                 // In case of an assignment , should only verify if the variables of the expr on the right side of the assignment are used
                 AssignInstruction currentInstruction = (AssignInstruction) instruction;
-                getUseMapping(currentInstruction.getRhs());
+                operands = getUseMapping(currentInstruction.getRhs());
                 break;
 
             case InstructionType.CALL: // Review this case later
@@ -161,6 +161,10 @@ public class LivenessAnalysis {
                 CallInstruction callInstruction = (CallInstruction) instruction;
 
                 var argumentsCall = callInstruction.getArguments();
+
+                if (callInstruction.getCaller() instanceof Operand) {
+                    operands.add((Operand) callInstruction.getCaller());
+                }
 
                 if(!argumentsCall.isEmpty()){
 
