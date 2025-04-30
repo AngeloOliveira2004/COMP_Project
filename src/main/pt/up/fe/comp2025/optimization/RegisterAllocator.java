@@ -60,19 +60,36 @@ public class RegisterAllocator {
 
             interferenceGraph.colorGraph(registers);
 
-            // Allocate registers
-
-            // Map<Instruction, Set<Operand>> interferenceMap = interferenceGraph.getInterferenceMap();
-
-
-
-
-
-
-
-
+            applyColoringToVarTable(method, interferenceGraph.getColoring());
 
         }
 
     }
+
+    public static void applyColoringToVarTable(Method method, Map<String, Integer> coloring) {
+        var varTable = method.getVarTable();
+        int baseOffset = method.isStaticMethod() ? 0 : 1; // account for 'this'
+        baseOffset += method.getParams().size(); // skip parameters
+
+        for (Map.Entry<String, Integer> entry : coloring.entrySet()) {
+            String varName = entry.getKey();
+            int assignedColor = entry.getValue();
+
+            if (!varTable.containsKey(varName)) continue;
+
+            boolean isReserved = "this".equals(varName) ||
+                    method.getParams().stream()
+                            .filter(e -> e instanceof Operand)
+                            .map(e -> ((Operand) e).getName())
+                            .anyMatch(varName::equals);
+
+            if (!isReserved) {
+                var descriptor = varTable.get(varName);
+                descriptor.setVirtualReg(baseOffset + assignedColor);
+            }
+        }
+    }
+
+
+
 }

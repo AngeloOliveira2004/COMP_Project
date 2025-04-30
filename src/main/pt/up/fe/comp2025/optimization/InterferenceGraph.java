@@ -47,6 +47,13 @@ public class InterferenceGraph {
     }
 
     public void colorGraph(int k) {
+        // Remove variables that don't need color
+        for (String var : new HashSet<>(graph.keySet())) {
+            if (!isAllocatableVariable(method, var)) {
+                graph.remove(var);
+            }
+        }
+
         if (k == 0) {
             for (int trialK = 1; ; trialK++) {
                 if (tryColorGraph(trialK)) return;
@@ -127,4 +134,14 @@ public class InterferenceGraph {
     public Map<String, Integer> getColoring() {
         return colorGraph;
     }
+
+    private boolean isAllocatableVariable(Method method, String varName) {
+        if ("this".equals(varName)) return false;
+
+        return method.getParams().stream()
+                .filter(e -> e instanceof Operand)
+                .map(e -> ((Operand) e).getName())
+                .noneMatch(varName::equals);
+    }
+
 }
