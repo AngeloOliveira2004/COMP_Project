@@ -86,7 +86,10 @@ public class InterferenceGraph {
                 if (graphCopy.get(node).size() < k) {
                     stack.push(node);
                     for (String neighbor : graphCopy.get(node)) {
-                        graphCopy.get(neighbor).remove(node);
+                        Set<String> neighborSet = graphCopy.get(neighbor);
+                        if (neighborSet != null) {
+                            neighborSet.remove(node);
+                        }
                     }
                     graphCopy.remove(node);
                     removed = true;

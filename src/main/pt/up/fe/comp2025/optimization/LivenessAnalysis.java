@@ -203,6 +203,7 @@ public class LivenessAnalysis {
                 }
                 break;
 
+            /*
             case InstructionType.GETFIELD:
 
                 // In case of a getfield , should only add the first two operands since the other last doesn't matter
@@ -221,6 +222,7 @@ public class LivenessAnalysis {
 
                 break;
 
+             */
             case InstructionType.UNARYOPER:
                 // In case of a unary operator , should add the operand with no need for extra-logic
                 UnaryOpInstruction unaryOpInstruction = (UnaryOpInstruction) instruction;

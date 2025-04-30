@@ -59,8 +59,15 @@ public class RegisterAllocator {
             interferenceGraph.printGraph(); // FOR DEBUGGING ONLY
 
             interferenceGraph.colorGraph(registers);
-
             applyColoringToVarTable(method, interferenceGraph.getColoring());
+
+            // Print the coloring result
+            System.out.println("Coloring result for method " + method.getMethodName() + ":");
+            for (Map.Entry<String, Integer> entry : interferenceGraph.getColoring().entrySet()) {
+                System.out.println("Variable: " + entry.getKey() + ", Color: " + entry.getValue());
+            }
+
+
 
         }
 
