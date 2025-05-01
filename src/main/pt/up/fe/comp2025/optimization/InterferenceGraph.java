@@ -64,16 +64,6 @@ public class InterferenceGraph {
             for (int trialK = 1; ; trialK++) {
                 if (tryColorGraph(trialK)) return;
             }
-        } else if (k == -1) {
-            int varNum = graph.size();
-            if (!tryColorGraph(varNum)) {
-                reports.add(new Report(
-                        ReportType.ERROR,
-                        Stage.OPTIMIZATION,
-                        -1, -1,
-                        "Graph cannot be colored with inferred number of registers."
-                ));
-            }
         } else {
             for(int trialK = 1; trialK <= k; trialK++) {
                 if (tryColorGraph(trialK)) return;

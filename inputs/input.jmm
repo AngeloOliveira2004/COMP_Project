@@ -1,11 +1,22 @@
 class RegAlloc {
+    int j;
     int foo(int a) {
         int x;
         int y;
         int z;
         x = y;
         y = x;
-        z = x + z + a;
+        z = x + y + z;
+        return z;
+    }
+
+    int blah(int a) {
+        int x;
+        int y;
+        int z;
+        x = y;
+        y = x;
+        z = x + y + z;
         return z;
     }
 }

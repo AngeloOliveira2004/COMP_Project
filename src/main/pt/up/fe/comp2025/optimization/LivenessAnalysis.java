@@ -26,6 +26,13 @@ public class LivenessAnalysis {
 
 
     public List<Map<Instruction, Set<String>>> generateLivenessSetsForMethod(Method method) {
+
+        // Clear previous state
+        this.def.clear();
+        this.use.clear();
+        this.in.clear();
+        this.out.clear();
+
         // Initialize maps
         for (Instruction instruction : method.getInstructions()) {
             def.put(instruction, getDefMapping(instruction, method.getVarTable()));
@@ -51,12 +58,15 @@ public class LivenessAnalysis {
             for (Instruction instruction : method.getInstructions()) {
                 // OUT[n] = ∪ IN[s] for all successors s
                 Set<String> newOut = new HashSet<>();
-                if (instruction.getSucc1() != null && instruction.getSucc1().getNodeType() != NodeType.END) {
-                    newOut.addAll(in.get(instruction.getSucc1().toInstruction()));
+
+                for(Node succ : instruction.getSuccessors()) {
+                    if(succ instanceof Instruction sucessorInstruction &&
+                            sucessorInstruction.getNodeType() != NodeType.END) {
+                        newOut.addAll(in.get(sucessorInstruction));
+                    }
                 }
-                if (instruction.getSucc2() != null && instruction.getSucc2().getNodeType() != NodeType.END) {
-                    newOut.addAll(in.get(instruction.getSucc2().toInstruction()));
-                }
+
+
                 out.put(instruction, newOut);
 
                 // IN[n] = USE[n] ∪ (OUT[n] − DEF[n])

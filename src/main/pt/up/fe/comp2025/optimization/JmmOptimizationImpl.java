@@ -46,9 +46,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
         var compilerConfig = CompilerConfig.getRegisterAllocation(ollirResult.getConfig());
 
-        if(compilerConfig == -1) {
-            return ollirResult;
-        }else{
+        if(compilerConfig >= 0) {
             RegisterAllocator registerAllocator = new RegisterAllocator(ollirResult, compilerConfig); //Hardcoded for now
             registerAllocator.allocateRegisters();
         }
