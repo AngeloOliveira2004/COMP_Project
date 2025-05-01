@@ -4,6 +4,11 @@ import org.specs.comp.ollir.Method;
 import org.specs.comp.ollir.Operand;
 import org.specs.comp.ollir.inst.Instruction;
 
+import pt.up.fe.comp.jmm.report.Report;
+import pt.up.fe.comp.jmm.report.ReportType;
+import pt.up.fe.comp.jmm.report.Stage;
+
+
 import java.util.*;
 
 public class InterferenceGraph {
@@ -13,6 +18,7 @@ public class InterferenceGraph {
     private final Map<Instruction, Set<String>> out;
     private final Map<Instruction, Set<String>> in;
     private final Method method;
+    private final List<Report> reports = new ArrayList<>();
 
     private final Map<String, Integer> colorGraph = new HashMap<>(); // Variable name to register
 
@@ -61,12 +67,24 @@ public class InterferenceGraph {
         } else if (k == -1) {
             int varNum = graph.size();
             if (!tryColorGraph(varNum)) {
-                System.err.println("Graph cannot be colored with inferred number of registers.");
+                reports.add(new Report(
+                        ReportType.ERROR,
+                        Stage.OPTIMIZATION,
+                        -1, -1,
+                        "Graph cannot be colored with inferred number of registers."
+                ));
             }
         } else {
-            if (!tryColorGraph(k)) {
-                System.err.println("Graph cannot be colored with " + k + " registers.");
+            for(int trialK = 1; trialK <= k; trialK++) {
+                if (tryColorGraph(trialK)) return;
             }
+
+            reports.add(new Report(
+                    ReportType.ERROR,
+                    Stage.OPTIMIZATION,
+                    -1, -1,
+                    "Graph cannot be colored with " + k + " registers."
+                ));
         }
     }
 
@@ -146,5 +164,10 @@ public class InterferenceGraph {
                 .map(e -> ((Operand) e).getName())
                 .noneMatch(varName::equals);
     }
+
+    public List<Report> getReports() {
+        return reports;
+    }
+
 
 }

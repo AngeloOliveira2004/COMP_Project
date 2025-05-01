@@ -3,9 +3,9 @@ class RegAlloc {
         int x;
         int y;
         int z;
-        x = a;
+        x = y;
         y = x;
-        z = x + y + a;
+        z = x + z + a;
         return z;
     }
 }

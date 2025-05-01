@@ -2,6 +2,8 @@ package pt.up.fe.comp2025.optimization;
 
 import org.specs.comp.ollir.*;
 import org.specs.comp.ollir.inst.*;
+import org.specs.comp.ollir.type.ClassKind;
+import org.specs.comp.ollir.type.ClassType;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 
 import java.lang.annotation.ElementType;
@@ -139,7 +141,8 @@ public class LivenessAnalysis {
 
                 var argumentsCall = callInstruction.getArguments();
 
-                if (callInstruction.getCaller() instanceof Operand) {
+                if (callInstruction.getCaller() instanceof Operand && !ClassType.is(callInstruction.getCaller().getType(), ClassKind.CLASS) &&
+                        !ClassType.is(callInstruction.getCaller().getType(), ClassKind.THIS)) {
                     String operandString = ((Operand) callInstruction.getCaller()).getName();
                     operands.add(operandString);
                 }
@@ -197,32 +200,14 @@ public class LivenessAnalysis {
                 // In case of a putfield , should only add the third operand since the other two don't matter
                 PutFieldInstruction putFieldInstruction = (PutFieldInstruction) instruction;
                 var operand = putFieldInstruction.getOperands().get(2);
+
+                // The first operand is a this , and the second is the field , so we only need to add it to the use set , only if the second operand is not a literal
                 if(operand instanceof Operand){
                     String operandString = ((Operand) operand).getName();
                     operands.add(operandString);
                 }
                 break;
 
-            /*
-            case InstructionType.GETFIELD:
-
-                // In case of a getfield , should only add the first two operands since the other last doesn't matter
-                GetFieldInstruction getFieldInstruction = (GetFieldInstruction) instruction;
-                var firstOperand = getFieldInstruction.getOperands().get(0);
-                var secondOperand = getFieldInstruction.getOperands().get(1);
-                if(firstOperand instanceof Operand){
-                    String operandString = ((Operand) firstOperand).getName();
-                    operands.add(operandString);
-                }
-
-                if(secondOperand instanceof Operand){
-                    String operandString = ((Operand) secondOperand).getName();
-                    operands.add(operandString);
-                }
-
-                break;
-
-             */
             case InstructionType.UNARYOPER:
                 // In case of a unary operator , should add the operand with no need for extra-logic
                 UnaryOpInstruction unaryOpInstruction = (UnaryOpInstruction) instruction;

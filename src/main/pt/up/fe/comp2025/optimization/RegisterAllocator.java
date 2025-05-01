@@ -5,6 +5,7 @@ import org.specs.comp.ollir.Method;
 import org.specs.comp.ollir.OllirErrorException;
 import org.specs.comp.ollir.Operand;
 import org.specs.comp.ollir.inst.Instruction;
+import pt.up.fe.comp.TestUtils;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 
@@ -59,15 +60,16 @@ public class RegisterAllocator {
             interferenceGraph.printGraph(); // FOR DEBUGGING ONLY
 
             interferenceGraph.colorGraph(registers);
+
             applyColoringToVarTable(method, interferenceGraph.getColoring());
+
+            TestUtils.noErrors(interferenceGraph.getReports());
 
             // Print the coloring result
             System.out.println("Coloring result for method " + method.getMethodName() + ":");
             for (Map.Entry<String, Integer> entry : interferenceGraph.getColoring().entrySet()) {
                 System.out.println("Variable: " + entry.getKey() + ", Color: " + entry.getValue());
             }
-
-
 
         }
 
