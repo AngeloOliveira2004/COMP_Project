@@ -86,9 +86,9 @@ public class JmmSymbolTable extends AJmmSymbolTable {
         return print();
     }
 
-    public Type getVariableAssignedType(String variableName , String ScopeName){
+    public Type getVariableAssignedType(String variableName , String scopeName){
 
-        List<Symbol> functionVariables = locals.get(ScopeName);
+        List<Symbol> functionVariables = locals.get(scopeName);
 
         for(Symbol symbol : functionVariables){
             if (symbol.getName().equals(variableName)){
@@ -102,12 +102,10 @@ public class JmmSymbolTable extends AJmmSymbolTable {
             }
         }
 
-        for (String method : methods) {
-            List<Symbol> methodParams = params.get(method);
-            for (Symbol symbol : methodParams) {
-                if (symbol.getName().equals(variableName)) {
-                    return symbol.getType();
-                }
+        List<Symbol> methodParams = params.get(scopeName);
+        for (Symbol symbol : methodParams) {
+            if (symbol.getName().equals(variableName)) {
+                return symbol.getType();
             }
         }
 
