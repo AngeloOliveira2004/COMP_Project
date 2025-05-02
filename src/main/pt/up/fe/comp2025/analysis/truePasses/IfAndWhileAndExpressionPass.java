@@ -10,6 +10,12 @@ import pt.up.fe.comp2025.ast.Kind;
 
 public class IfAndWhileAndExpressionPass extends AnalysisVisitor {
 
+    ExpressionPass expressionPass;
+
+    public IfAndWhileAndExpressionPass(ExpressionPass expressionPass){
+        this.expressionPass = expressionPass;
+    }
+
     @Override
     public void buildVisitor() {
         addVisit(Kind.IF_STMT , this::visitIfStatement);
@@ -60,7 +66,7 @@ public class IfAndWhileAndExpressionPass extends AnalysisVisitor {
         JmmNode conditionNode = node.getChildren().getFirst();
 
         if(!conditionNode.hasAttribute("type")){
-            new ExpressionPass().setNodeType(conditionNode , symbolTable);
+            this.expressionPass.setNodeType(conditionNode , symbolTable);
         }
 
         Type conditioType = this.parseTypeString(conditionNode.get("type"));
@@ -86,7 +92,7 @@ public class IfAndWhileAndExpressionPass extends AnalysisVisitor {
         JmmNode conditionNode = node.getChildren().getFirst();
 
         if(!conditionNode.hasAttribute("type")){
-            new ExpressionPass().setNodeType(conditionNode , symbolTable);
+            this.expressionPass.setNodeType(conditionNode , symbolTable);
         }
 
         Type conditionType = this.parseTypeString(conditionNode.get("type"));
@@ -101,7 +107,7 @@ public class IfAndWhileAndExpressionPass extends AnalysisVisitor {
 
             if(logicalComparatorNode != null){
                 if(!logicalComparatorNode.hasAttribute("type")){
-                   new ExpressionPass().setNodeType(logicalComparatorNode , symbolTable);
+                    this.expressionPass.setNodeType(logicalComparatorNode , symbolTable);
                 }
                 conditionType = this.parseTypeString(logicalComparatorNode.get("type"));
             }

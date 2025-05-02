@@ -88,8 +88,6 @@ import static pt.up.fe.comp2025.ast.Kind.*;
 
         String code = "";
 
-        boolean isParentExprStmt = true;
-
         if(!node.getParent().getKind().equals("ExprStmt")){
             String nextTemp = ollirTypes.nextTemp();
             code = nextTemp + methodType;
@@ -98,10 +96,9 @@ import static pt.up.fe.comp2025.ast.Kind.*;
                     .append(ASSIGN)
                     .append(methodType)
                     .append(SPACE);
-            isParentExprStmt = false;
         }
 
-        boolean isObjectStatic = false;
+        boolean isObjectStatic;
 
         // Add logic here to see if the object calling it is static context or not
         // To verify this we must first see if the callers is an direct import , in case import A; , the object calling is A.foo() for example
@@ -143,7 +140,7 @@ import static pt.up.fe.comp2025.ast.Kind.*;
                 .append("\"")
                 .append(callArgs)
                 .append(")")
-                .append(isParentExprStmt ? ".V" : methodType)
+                .append(methodType)
                 .append(END_STMT);
 
 

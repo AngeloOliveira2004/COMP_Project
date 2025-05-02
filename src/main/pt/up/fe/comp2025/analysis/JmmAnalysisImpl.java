@@ -29,14 +29,16 @@ public class JmmAnalysisImpl implements JmmAnalysis {
      * @return
      */
     private List<AnalysisVisitor> buildPasses(SymbolTable table) {
+        ExpressionPass expressionPass = new ExpressionPass();
         return List.of(
-                new ExpressionPass(),
-                new VarAssignMentPass(),
-                new ReturnStatmentPass(),
-                new MethodVerification(),
-                new IfAndWhileAndExpressionPass(),
+                expressionPass,
+                new VarAssignMentPass(expressionPass),
+                new ReturnStatmentPass(expressionPass),
+                new MethodVerification(expressionPass),
+                new IfAndWhileAndExpressionPass(expressionPass),
                 new MethodDeclarationPass(),
-                new MainPass()
+                new MainPass(),
+                new MethodCallType()
         );
     }
 
@@ -92,6 +94,20 @@ public class JmmAnalysisImpl implements JmmAnalysis {
             }
 
         }
+
+            // Added this extra logic to verify if any of the other passes has a object inside (expression pass with errors on them)
+            var passReports = analysisVisitors.getFirst().analyze(rootNode, table);
+
+            var hasSymbolTableErrors = passReports.stream()
+                    .anyMatch(report -> report.getType() == ReportType.ERROR);
+
+            reports.addAll(passReports);
+
+            // Return early in case of error report
+            if (hasSymbolTableErrors) {
+                System.out.println("Found errors: " + reports);
+                return new JmmSemanticsResult(semanticsResult, reports);
+            }
 
 
         return new JmmSemanticsResult(semanticsResult, reports);

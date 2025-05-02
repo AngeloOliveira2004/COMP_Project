@@ -234,6 +234,20 @@ public class ExpressionPass  extends AnalysisVisitor {
                             return;
                         }
 
+                        if(grandParentNode.getKind().equals(Kind.METHOD_CALL.toString()) && parentNode.getKind().equals(Kind.METHOD_CALL.toString())){
+                            addReport(
+                                    Report.newError(
+                                            Stage.SEMANTIC,
+                                            node.getLine(),
+                                            node.getColumn(),
+                                            "Method calls not supported inside another method call ",
+                                            null)
+                            );
+                            node.putObject("type", new Type("error" , false));
+                            return;
+
+                        }
+
                         String assignedVariable = grandParentNode.get("value");
                         JmmNode scope = this.getParentMethodNode(grandParentNode);
 
@@ -255,6 +269,24 @@ public class ExpressionPass  extends AnalysisVisitor {
                     node.putObject("type", new Type("error" , false));
                     return;
                 }else{
+                    JmmNode parentNode = node.getParent();
+
+                    JmmNode grandParentNode = parentNode.getParent();
+
+                    if(grandParentNode.getKind().equals(Kind.METHOD_CALL.toString()) && parentNode.getKind().equals(Kind.METHOD_CALL.toString())){
+                        addReport(
+                                Report.newError(
+                                        Stage.SEMANTIC,
+                                        node.getLine(),
+                                        node.getColumn(),
+                                        "Method calls not supported inside another method call ",
+                                        null)
+                        );
+                        node.putObject("type", new Type("error" , false));
+                        return;
+
+                    }
+
                     node.putObject("type", variableType);
                 }
 
@@ -393,7 +425,6 @@ public class ExpressionPass  extends AnalysisVisitor {
                                 }
 
                                 return;
-
                             default:
                                 addReport(
                                     Report.newError(

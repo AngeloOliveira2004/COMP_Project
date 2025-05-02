@@ -13,6 +13,12 @@ import java.util.List;
 
 public class MethodVerification extends AnalysisVisitor {
 
+    ExpressionPass expressionPass;
+
+    public MethodVerification(ExpressionPass expressionPass){
+        this.expressionPass = expressionPass;
+    }
+
     @Override
     protected void buildVisitor() {
         addVisit(Kind.METHOD_CALL, this::visitMethodCall);
@@ -70,7 +76,7 @@ public class MethodVerification extends AnalysisVisitor {
         JmmNode identifierNode = node.getChildren().getFirst();
 
         if(!identifierNode.hasAttribute("type")){
-            new ExpressionPass().visit(identifierNode, table);
+            this.expressionPass.visit(identifierNode, table);
         }
 
         if(identifierNode.getKind().equals(Kind.VAR_REF.toString())
@@ -144,7 +150,7 @@ public class MethodVerification extends AnalysisVisitor {
                      JmmNode varArgParam = parametersCaller.getLast();
 
                      if(!varArgParam.hasAttribute("type")){
-                         new ExpressionPass().setNodeType(varArgParam , table);
+                         this.expressionPass.setNodeType(varArgParam , table);
                      }
 
                      Type varArgParamType = parseTypeString(varArgParam.get("type"));
@@ -166,7 +172,7 @@ public class MethodVerification extends AnalysisVisitor {
                      for (JmmNode parameterCaller : varargArguments) { // Iterate through the vararg arguments
 
                          if (!parameterCaller.hasAttribute("type")) {
-                            new ExpressionPass().setNodeType(parameterCaller, table);
+                            this.expressionPass.setNodeType(parameterCaller, table);
                          }
 
                          String parameterCallerType = parseTypeString(parameterCaller.get("type")).getName();
@@ -191,7 +197,7 @@ public class MethodVerification extends AnalysisVisitor {
                          JmmNode parameterCaller = parametersCaller.get(i);
 
                          if (!parameterCaller.hasAttribute("type")) {
-                             new ExpressionPass().setNodeType(parameterCaller, table);
+                             this.expressionPass.setNodeType(parameterCaller, table);
                          }
 
                          Type parameterCallerType = parseTypeString(parameterCaller.get("type"));
@@ -243,7 +249,7 @@ public class MethodVerification extends AnalysisVisitor {
                    JmmNode parameterCaller = parametersCaller.get(i);
 
                    if(!parameterCaller.hasAttribute("type")){
-                       new ExpressionPass().setNodeType(parameterCaller , table);
+                       this.expressionPass.setNodeType(parameterCaller , table);
                    }
 
                    Type parameterMethod = parametersMethod.get(i).getType();
@@ -277,7 +283,7 @@ public class MethodVerification extends AnalysisVisitor {
                 return null;
             }else{
                 if(!identifierNode.hasAttribute("type")){
-                    new ExpressionPass().setNodeType(identifierNode, table);
+                    this.expressionPass.setNodeType(identifierNode, table);
                 }
 
                 Type type = this.parseTypeString(identifierNode.get("type"));

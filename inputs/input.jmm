@@ -1,22 +1,18 @@
-class RegAlloc {
-    int j;
-    int foo(int a) {
-        int x;
-        int y;
-        int z;
-        x = y;
-        y = x;
-        z = x + y + z;
-        return z;
+import C;
+
+class AssumeArguments {
+
+    public static void main(String[] args) {
+
     }
 
-    int blah(int a) {
-        int x;
-        int y;
-        int z;
-        x = y;
-        y = x;
-        z = x + y + z;
-        return z;
+    public int bar() {
+        C a;
+        boolean b;
+
+        a = new C();
+        b = true;
+
+        return a.foo(b);
     }
 }

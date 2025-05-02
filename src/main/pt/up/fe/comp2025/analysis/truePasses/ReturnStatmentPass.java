@@ -7,6 +7,7 @@ import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
+import pt.up.fe.comp2025.analysis.AnalysisPass;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
@@ -19,6 +20,12 @@ import java.util.function.BiFunction;
 * is the same as it was declared in the function
 * */
 public class ReturnStatmentPass extends AnalysisVisitor {
+
+    ExpressionPass expressionPass;
+
+    public ReturnStatmentPass(ExpressionPass expressionPass){
+        this.expressionPass = expressionPass;
+    }
 
     @Override
     public void buildVisitor() {
@@ -72,7 +79,7 @@ public class ReturnStatmentPass extends AnalysisVisitor {
         JmmSymbolTable jmmSymbolTable = (JmmSymbolTable) symbolTable;
 
         if(!returnNode.hasAttribute("type")){
-            new ExpressionPass().setNodeType(returnNode , symbolTable);
+            this.expressionPass.setNodeType(returnNode , symbolTable);
         }
 
         Type returnType = parseTypeString(returnNode.get("type"));

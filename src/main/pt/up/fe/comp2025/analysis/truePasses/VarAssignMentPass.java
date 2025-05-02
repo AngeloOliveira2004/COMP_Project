@@ -11,6 +11,12 @@ import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
 
 public class VarAssignMentPass extends AnalysisVisitor {
 
+    ExpressionPass expressionPass;
+
+    public VarAssignMentPass(ExpressionPass expressionPass){
+        this.expressionPass = expressionPass;
+    }
+
     @Override
     public void buildVisitor() {
         addVisit(Kind.ASSIGN_STMT , this::visitAssignStatement);
@@ -70,7 +76,7 @@ public class VarAssignMentPass extends AnalysisVisitor {
         JmmNode child = node.getChildren().getFirst();
 
         if(!child.hasAttribute("type")){
-            new ExpressionPass().setNodeType(child, symbolTable);
+            this.expressionPass.setNodeType(child, symbolTable);
         }
 
         JmmSymbolTable table = (JmmSymbolTable) symbolTable;
@@ -124,11 +130,11 @@ public class VarAssignMentPass extends AnalysisVisitor {
         JmmNode assignmentNode = node.getChildren().getLast();
 
         if(!offsetNode.hasAttribute("type")){
-            new ExpressionPass().setNodeType(offsetNode, symbolTable);
+            this.expressionPass.setNodeType(offsetNode, symbolTable);
         }
 
         if(!assignmentNode.hasAttribute("type")){
-            new ExpressionPass().setNodeType(assignmentNode, symbolTable);
+            this.expressionPass.setNodeType(assignmentNode, symbolTable);
         }
 
         JmmSymbolTable table = (JmmSymbolTable) symbolTable;
