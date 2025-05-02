@@ -71,6 +71,8 @@ public class RegisterAllocator {
                 System.out.println("Variable: " + entry.getKey() + ", Color: " + entry.getValue());
             }
 
+            System.out.println(method.getVarTable());
+
         }
 
     }

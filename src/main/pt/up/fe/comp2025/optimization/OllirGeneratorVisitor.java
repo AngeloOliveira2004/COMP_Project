@@ -262,7 +262,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
             isVararg = params.getLast().getType().get("vararg").equals("true");
         }
 ;
-
         if (isPublic) {
             code.append("public ");
         }
@@ -277,7 +276,12 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         // name
         var name = node.get("name");
-        code.append(name);
+
+        if(name.equals("varargs")){
+            code.append("\"varargs\"");
+        }else{
+            code.append(name);
+        }
 
         // params
         code.append("(");

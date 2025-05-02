@@ -61,20 +61,31 @@ public class InterferenceGraph {
         }
 
         if (k == 0) {
-            for (int trialK = 1; ; trialK++) {
+            for (int trialK = 0; ; trialK++) {
                 if (tryColorGraph(trialK)) return;
             }
         } else {
-            for(int trialK = 1; trialK <= k; trialK++) {
+            int trialK;
+            // Try to color with k registers
+            for(trialK = 0; trialK <= k; trialK++) {
                 if (tryColorGraph(trialK)) return;
             }
 
-            reports.add(new Report(
-                    ReportType.ERROR,
-                    Stage.OPTIMIZATION,
-                    -1, -1,
-                    "Graph cannot be colored with " + k + " registers."
-                ));
+            // If it fails, try to color with k+1 registers , until it reaches so we can print the value inside the error
+            for(trialK = k + 1; ; trialK++) {
+                if (tryColorGraph(trialK)){
+
+                reports.add(new Report(
+                        ReportType.ERROR,
+                        Stage.OPTIMIZATION,
+                        -1, -1,
+                        "Graph cannot be colored with " + k + " registers. It need at least " + trialK + " registers."
+                        ));
+
+                return;
+
+                }
+            }
         }
     }
 

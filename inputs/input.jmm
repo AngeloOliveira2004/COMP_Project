@@ -1,18 +1,19 @@
-import C;
+class VarArgsTest {
 
-class AssumeArguments {
-
-    public static void main(String[] args) {
-
+    public int foo() {
+        int a;
+        boolean b;
+        b = false;
+        a = this.varargs(true , [1,2,3] , false , [] , [10, 20, 30]);
+        return a;
     }
 
-    public int bar() {
-        C a;
-        boolean b;
+    public int varargs(boolean b , int[] c , boolean d , int[] f  , int... a) {
 
-        a = new C();
-        b = true;
+        int m;
 
-        return a.foo(b);
+        m = a [0];
+
+        return 1;
     }
 }
