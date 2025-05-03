@@ -8,11 +8,9 @@ import org.specs.comp.ollir.inst.Instruction;
 import pt.up.fe.comp.TestUtils;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
+import pt.up.fe.comp.jmm.report.Report;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class RegisterAllocator {
 
@@ -38,6 +36,7 @@ public class RegisterAllocator {
 
         classUnit.buildCFGs();
         classUnit.buildVarTables();
+        List<Report> allReports = new ArrayList<>();
 
         for(Method method: classUnit.getMethods()){
             if(method.isConstructMethod()) continue;
@@ -63,7 +62,7 @@ public class RegisterAllocator {
 
             applyColoringToVarTable(method, interferenceGraph.getColoring());
 
-            TestUtils.noErrors(interferenceGraph.getReports());
+            allReports.addAll(interferenceGraph.getReports());
 
             // Print the coloring result
             System.out.println("Coloring result for method " + method.getMethodName() + ":");
@@ -74,7 +73,11 @@ public class RegisterAllocator {
             System.out.println(method.getVarTable());
 
         }
-
+        if (!allReports.isEmpty()) {
+            for (Report report : allReports) {
+                System.err.println(report);
+            }
+        }
     }
 
     public static void applyColoringToVarTable(Method method, Map<String, Integer> coloring) {

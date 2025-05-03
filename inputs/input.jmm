@@ -1,15 +1,23 @@
 class VarArgsTest {
 
     public int foo(int a) {
-        return a;
+        int j;
+        int c;
+        j = 9;
+        c = 9;
+        return a + j + c;
     }
 
     public int varargs(boolean b , int[] c , boolean d , int[] f  , int[] a) {
 
         int m;
+        int k;
+        int y;
+
+        k = y + c[0];
 
         m = a [0];
 
-        return 1;
+        return m + k;
     }
 }
