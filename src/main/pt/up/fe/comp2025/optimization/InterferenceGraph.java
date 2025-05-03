@@ -79,7 +79,7 @@ public class InterferenceGraph {
                         ReportType.ERROR,
                         Stage.OPTIMIZATION,
                         -1, -1,
-                        "Graph cannot be colored with " + k + " registers. It need at least " + trialK + " registers."
+                        "Graph for method " + method.getMethodName() +" cannot be colored with " + k + " registers. It need at least " + trialK + " registers."
                         ));
 
                 return;
