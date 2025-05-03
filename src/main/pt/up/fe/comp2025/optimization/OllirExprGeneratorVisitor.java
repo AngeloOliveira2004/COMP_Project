@@ -7,6 +7,7 @@ import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
+import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -413,6 +414,16 @@ import static pt.up.fe.comp2025.ast.Kind.*;
         var isLocalOrParam = types.isLocalOrParam(node.get("name"), methodDecl);
 
         String code = "";
+
+        // For a case where the variable I am calling is a static method , like directly an import
+        // Example : import A; A.foo()
+
+        JmmSymbolTable jmmSymbolTable = (JmmSymbolTable) this.table;
+
+        if(node.getParent().getKind().equals("MethodCall") && jmmSymbolTable.getVariableAssignedType(node.get("name"), methodDecl).getName().equals("error")
+            && node.getParent().getChild(0).getIndexOfSelf() == node.getIndexOfSelf()){
+            return new OllirExprResult(node.get("name"));
+        }
 
         if(isLocalOrParam){
             var id = node.get("name");

@@ -18,7 +18,7 @@ public class InterferenceGraph {
     private final Map<Instruction, Set<String>> out;
     private final Map<Instruction, Set<String>> in;
     private final Method method;
-    private final List<Report> reports = new ArrayList<>();
+    private final List<Integer> reports = new ArrayList<>();
 
     private final Map<String, Integer> colorGraph = new HashMap<>(); // Variable name to register
 
@@ -75,12 +75,9 @@ public class InterferenceGraph {
             for(trialK = k + 1; ; trialK++) {
                 if (tryColorGraph(trialK)){
 
-                reports.add(new Report(
-                        ReportType.ERROR,
-                        Stage.OPTIMIZATION,
-                        -1, -1,
-                        "Graph for method " + method.getMethodName() +" cannot be colored with " + k + " registers. It need at least " + trialK + " registers."
-                        ));
+
+                // If it fails , we save the value of k in the reports , so later we print only one report with the max number of registers needed by the most register demanding method
+                reports.add(trialK);
 
                 return;
 
@@ -166,7 +163,7 @@ public class InterferenceGraph {
                 .noneMatch(varName::equals);
     }
 
-    public List<Report> getReports() {
+    public List<Integer> getReports() {
         return reports;
     }
 

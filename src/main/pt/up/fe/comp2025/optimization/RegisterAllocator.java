@@ -9,6 +9,8 @@ import pt.up.fe.comp.TestUtils;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp.jmm.report.Report;
+import pt.up.fe.comp.jmm.report.ReportType;
+import pt.up.fe.comp.jmm.report.Stage;
 
 import java.util.*;
 
@@ -17,11 +19,13 @@ public class RegisterAllocator {
     private int registers;
     private ClassUnit classUnit;
     private LivenessAnalysis livenessAnalysis;
+    private List<Report> reports;
 
     public RegisterAllocator(OllirResult ollirResult, int registersCount){
         this.classUnit = ollirResult.getOllirClass();
         this.registers = registersCount; // If value is 0 , try to use the minimum possible , else it should use the number specified
         this.livenessAnalysis = new LivenessAnalysis();
+        this.reports = new ArrayList<>();
     }
 
 
@@ -36,7 +40,7 @@ public class RegisterAllocator {
 
         classUnit.buildCFGs();
         classUnit.buildVarTables();
-        List<Report> allReports = new ArrayList<>();
+        List<Integer> allReports = new ArrayList<>();
 
         for(Method method: classUnit.getMethods()){
             if(method.isConstructMethod()) continue;
@@ -74,10 +78,17 @@ public class RegisterAllocator {
 
         }
         if (!allReports.isEmpty()) {
-            for (Report report : allReports) {
-                System.err.println(report);
-            }
+            Integer maxReport = allReports.stream().max(Integer::compareTo).orElse(0);
+
+            reports.add(new Report(
+                    ReportType.ERROR,
+                    Stage.OPTIMIZATION,
+                    -1, -1,
+                    "Code could not be colored with " + registers + " registers. It need at least " + maxReport + " registers."
+            ));
         }
+
+        TestUtils.noErrors(reports);
     }
 
     public static void applyColoringToVarTable(Method method, Map<String, Integer> coloring) {

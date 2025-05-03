@@ -149,6 +149,10 @@ public class LivenessAnalysis {
                 // In case of a call , should only verify if the variables of the parameters are used
                 CallInstruction callInstruction = (CallInstruction) instruction;
 
+                if(callInstruction.getInvocationKind().equals("New")){
+                    break;
+                }
+
                 var argumentsCall = callInstruction.getArguments();
 
                 if (callInstruction.getCaller() instanceof Operand && !ClassType.is(callInstruction.getCaller().getType(), ClassKind.CLASS) &&

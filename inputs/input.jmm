@@ -1,21 +1,27 @@
+import A;
 class VarArgsTest {
 
-    public int varargs(boolean b , int[] c , boolean d , int[] f  , int[] a) {
-
-            int m;
-            int k;
-            int y;
-
-            k = y + c[0];
-
-            m = a [0];
-
-            return m + k;
-    }
-
-    public int foo(int a) {
+    public int foo() {
+        int a;
+        boolean b;
+        a = this.varargs(true , [1,2] , false , [] , [10, 20, 30]);
+        A.foo(new A(), b, 2);
         return a;
     }
 
+    public int varargs(boolean b , int[] c , boolean d , int[] f  , int[] a) {
 
+        int m;
+        int bed;
+        int xish;
+        int wabliu;
+
+
+        bed = c[0];
+        xish = c[0];
+        wabliu = c[0];
+        m = a [0] + bed + xish + wabliu;
+
+        return 1;
+    }
 }
