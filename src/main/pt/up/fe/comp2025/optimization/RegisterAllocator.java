@@ -69,10 +69,19 @@ public class RegisterAllocator {
             allReports.addAll(interferenceGraph.getReports());
 
             // Print the coloring result
+
+            int baseOffsetDebug = method.isStaticMethod() ? 0 : 1;
+            baseOffsetDebug += method.getParams().size();
+
+
+            System.out.println("\n------ COLORING RESULT ------\n");
+
             System.out.println("Coloring result for method " + method.getMethodName() + ":");
             for (Map.Entry<String, Integer> entry : interferenceGraph.getColoring().entrySet()) {
-                System.out.println("Variable: " + entry.getKey() + ", Color: " + entry.getValue());
+                System.out.println("Variable: " + entry.getKey() + ", Color: " + (baseOffsetDebug + entry.getValue()));
             }
+
+            System.out.println("\n------ VAR TABLE ------\n");
 
             System.out.println(method.getVarTable());
 

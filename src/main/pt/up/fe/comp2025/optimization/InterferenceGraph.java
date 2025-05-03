@@ -75,7 +75,6 @@ public class InterferenceGraph {
             for(trialK = k + 1; ; trialK++) {
                 if (tryColorGraph(trialK)){
 
-
                 // If it fails , we save the value of k in the reports , so later we print only one report with the max number of registers needed by the most register demanding method
                 reports.add(trialK);
 
