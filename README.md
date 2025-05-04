@@ -1,3 +1,9 @@
 # Compiler Project
 
-Contains a reference implementation for the compiler project.
+## CP2 Delivery
+
+### Implemented optimizations
+
+ - Constant Propagation
+ - Constant Folding
+ - Register Allocation
