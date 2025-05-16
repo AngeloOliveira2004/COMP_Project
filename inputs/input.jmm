@@ -15,6 +15,7 @@ class VarArgsTest {
         int bed;
         int xish;
         int wabliu;
+        int i;
 
 
         bed = c[0];
