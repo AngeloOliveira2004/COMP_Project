@@ -7,7 +7,9 @@ import pt.up.fe.specs.util.SpecsCheck;
 import pt.up.fe.specs.util.exceptions.NotImplementedException;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public class JasminUtils {
 
@@ -27,12 +29,25 @@ public class JasminUtils {
 
     public String toJasminType(String typeName) {
         return switch (typeName) {
-            case "int" -> "I";
-            case "boolean" -> "Z";
-            case "void" -> "V";
+            case "INT32" -> "I";
+            case "INT32[]" -> "[I";
+            case "STRING" -> "Ljava/lang/String;";
+            case "STRING[]" -> "[Ljava/lang/String;";
+            case "BOOLEAN" -> "Z";
+            case "VOID" -> "V";
             case "Object" -> "Ljava/lang/Object;";
-            case "String" -> "Ljava/lang/String;";
             default -> typeName;
         };
+    }
+
+    public int getLimitLocals(Method method){
+        Set<Integer> locals = new HashSet<>();
+        locals.add(0); // base case for the method
+
+        for(var variable : method.getVarTable().values()){
+            locals.add(variable.getVirtualReg());
+        }
+
+        return locals.size();
     }
 }

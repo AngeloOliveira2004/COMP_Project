@@ -1,9 +1,6 @@
 package pt.up.fe.comp2025.backend;
 
-import org.specs.comp.ollir.ClassUnit;
-import org.specs.comp.ollir.LiteralElement;
-import org.specs.comp.ollir.Method;
-import org.specs.comp.ollir.Operand;
+import org.specs.comp.ollir.*;
 import org.specs.comp.ollir.inst.AssignInstruction;
 import org.specs.comp.ollir.inst.BinaryOpInstruction;
 import org.specs.comp.ollir.inst.ReturnInstruction;
@@ -128,8 +125,14 @@ public class JasminGenerator {
         return code.toString();
     }
 
-
     private String generateMethod(Method method) {
+        //Example:
+        // .method <PUBLIC> <Static> ([ARGS])? ([RETURN])
+        // .limit stack n
+        // .limit locals n
+        // <code>
+        // .end method
+
         //System.out.println("STARTING METHOD " + method.getMethodName());
         // set method
         currentMethod = method;
@@ -139,24 +142,35 @@ public class JasminGenerator {
         // calculate modifier
         var modifier = types.getModifier(method.getMethodAccessModifier());
 
+        if(method.isStaticMethod()){
+            modifier += "static ";
+        }
+
         var methodName = method.getMethodName();
 
-        // TODO: Hardcoded param types and return type, needs to be expanded
-        var params = "I";
-        var returnType = "I";
+        var paramTypes = new StringBuilder();
 
+        // Get the specific parameter types for that method
+        for (var param : method.getParams()) {
+            var paramType = types.toJasminType(param.getType().toString());
+            paramTypes.append(paramType);
+        }
+
+        var params = paramTypes.toString();
+        var returnType = types.toJasminType(method.getReturnType().toString());
+
+        // generate method signature : .method <PUBLIC,PRIVATE,PROTECTED> <STATIC> ([ARGS])? ([RETURN])
         code.append("\n.method ").append(modifier)
                 .append(methodName)
                 .append("(" + params + ")" + returnType).append(NL);
 
         // Add limits
-        code.append(TAB).append(".limit stack 99").append(NL);
-        code.append(TAB).append(".limit locals 99").append(NL);
+        code.append(TAB).append(".limit stack 99").append(NL); // Like this for now , might need to discover how stack works later on
+        code.append(TAB).append(".limit locals ").append(types.getLimitLocals(method)).append(NL);
 
         for (var inst : method.getInstructions()) {
             var instCode = StringLines.getLines(apply(inst)).stream()
                     .collect(Collectors.joining(NL + TAB, TAB, NL));
-
             code.append(instCode);
         }
 
@@ -234,8 +248,13 @@ public class JasminGenerator {
     private String generateReturn(ReturnInstruction returnInst) {
         var code = new StringBuilder();
 
-        // TODO: Hardcoded for int type, needs to be expanded
-        code.append("ireturn").append(NL);
+        var returnType = currentMethod.getReturnType().toString();
+
+        if(returnType.equals("VOID")){
+            code.append("return").append(NL); // In case the return type is void we put "return"
+        }else{
+            code.append("ireturn").append(NL); //The other case types
+        }
 
         return code.toString();
     }

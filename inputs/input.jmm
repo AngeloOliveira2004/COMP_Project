@@ -1,10 +1,15 @@
-class HelloWorld {
+class MyClass {
 
-    public int foo(int a, int b){
-       int j;
-       j = j + a;
+    public boolean foo(int[] a, int b){
+       int c;
 
-       return j;
+       c = 10 + 20;
+
+       return true;
+    }
+
+    public static void main(String[] args){
+
     }
 
 }
