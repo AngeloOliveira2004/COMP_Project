@@ -183,6 +183,9 @@ public class JasminGenerator {
     }
 
     private String generateAssign(AssignInstruction assign) {
+        // For assignments , we have various cases we need to handle
+        // TODO
+
         var code = new StringBuilder();
 
         // generate code for loading what's on the right
@@ -200,9 +203,12 @@ public class JasminGenerator {
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
 
+        String storeInstr = switch (operand.getType().toString()) {
+            case "INT32", "BOOLEAN" -> "istore_";
+            default -> "astore_";
+        };
 
-        // TODO: Hardcoded for int type, needs to be expanded
-        code.append("istore ").append(reg.getVirtualReg()).append(NL);
+        code.append(storeInstr).append(reg.getVirtualReg()).append(NL);
 
         return code.toString();
     }
