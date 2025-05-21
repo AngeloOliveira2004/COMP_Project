@@ -183,10 +183,19 @@ public class JasminGenerator {
     }
 
     private String generateAssign(AssignInstruction assign) {
-        // For assignments , we have various cases we need to handle
         // TODO
 
         var code = new StringBuilder();
+
+        //First we need to know if we are dealing with a variable assignment or an array assignment:
+        if(assign.getDest() instanceof ArrayOperand){
+            var arrayOperand  = (ArrayOperand) assign.getDest();
+
+            // Generate the array reference loading
+            code.append(loadArrayVariable(arrayOperand));
+
+            var index = assign.getRhs();
+        }
 
         // generate code for loading what's on the right
         code.append(apply(assign.getRhs()));
@@ -218,7 +227,24 @@ public class JasminGenerator {
     }
 
     private String generateLiteral(LiteralElement literal) {
-        return "ldc " + literal.getLiteral() + NL;
+        var literalValue = literal.getLiteral();
+
+        try {
+            int value = Integer.parseInt(literalValue);
+
+            if (value >= -1 && value <= 5) {
+                return "iconst_" + (value == -1 ? "m1" : value ) + NL;
+            } else if (value >= -128 && value <= 127) {
+                return "bipush " + value + NL;
+            } else if (value >= -32768 && value <= 32767) {
+                return "sipush " + value + NL;
+            } else {
+                return "ldc " + value + NL;
+            }
+
+        } catch (NumberFormatException e) {
+            return "ldc " + literalValue + NL;
+        }
     }
 
     private String generateOperand(Operand operand) {
@@ -264,4 +290,25 @@ public class JasminGenerator {
 
         return code.toString();
     }
+
+    private String loadArrayVariable(ArrayOperand operand) {
+        var reg = currentMethod.getVarTable().get(operand.getName());
+        int regNum = reg.getVirtualReg();
+        String type = operand.getType().toString();
+
+        // Choose correct store instruction
+        String storeInstr;
+        switch (type) {
+            case "INT32", "BOOLEAN":
+                storeInstr = (regNum <= 3) ? "istore_" + regNum : "istore " + regNum;
+                break;
+            default:
+                storeInstr = (regNum <= 3) ? "astore_" + regNum : "astore " + regNum;
+                break;
+        }
+
+        return storeInstr;
+
+    }
+
 }

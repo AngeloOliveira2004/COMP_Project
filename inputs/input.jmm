@@ -1,11 +1,16 @@
 class MyClass {
 
-    public boolean foo(int[] a, int b){
+    public int foo(int g){
+       int a;
+       int b;
        int c;
+       int d;
+       a = 0;
+       b = g;
+       c = a + b;
+       d = g + c;
 
-       c = 10 + 20;
-
-       return true;
+       return 1;
     }
 
     public static void main(String[] args){
