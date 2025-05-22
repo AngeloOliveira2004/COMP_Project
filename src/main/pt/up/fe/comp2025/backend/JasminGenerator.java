@@ -188,8 +188,7 @@ public class JasminGenerator {
         var code = new StringBuilder();
 
         //First we need to know if we are dealing with a variable assignment or an array assignment:
-        if(assign.getDest() instanceof ArrayOperand){
-            var arrayOperand  = (ArrayOperand) assign.getDest();
+        if(assign.getDest() instanceof ArrayOperand arrayOperand){
 
             // Generate the array reference loading
             code.append(loadArrayVariable(arrayOperand));
