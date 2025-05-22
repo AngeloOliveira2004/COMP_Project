@@ -248,29 +248,82 @@ public class JasminGenerator {
     }
 
     private String generateOperand(Operand operand) {
-        // get register
+        //get register
         var reg = currentMethod.getVarTable().get(operand.getName());
+        int index = reg.getVirtualReg();
+        String type = operand.getType().toString();
 
-        // TODO: Hardcoded for int type, needs to be expanded
-        return "iload " + reg.getVirtualReg() + NL;
+        String instruction;
+
+        switch (type) {
+            case "INT32", "BOOLEAN" -> instruction = "iload";
+            case "STRING[]", "STRING", "INT32[]", "OBJECTREF", "THIS" -> instruction = "aload";
+            default -> throw new IllegalArgumentException("Unsupported operand type: " + type);
+        }
+
+        return instruction + "_" + index + NL;
+
     }
 
     private String generateBinaryOp(BinaryOpInstruction binaryOp) {
         var code = new StringBuilder();
 
-        // load values on the left and on the right
-        code.append(apply(binaryOp.getLeftOperand()));
-        code.append(apply(binaryOp.getRightOperand()));
+        var left = binaryOp.getLeftOperand();
+        var right = binaryOp.getRightOperand();
+
+        // Only consider INT32 , for this case
+        if (left.getType().toString().equals("INT32") && (binaryOp.getOperation().getOpType() == OperationType.ADD || binaryOp.getOperation().getOpType() == OperationType.SUB)) {
+
+            // Check for iinc pattern: variable + constant
+            if (left instanceof Operand && right instanceof LiteralElement) {
+                int increment = Integer.parseInt(((LiteralElement) right).getLiteral());
+
+                if(binaryOp.getOperation().getOpType() == OperationType.SUB){
+                    increment = -increment;
+                }
+
+                if(increment > -128 && increment < 127){
+                    // Get variable index
+                    int varIndex = currentMethod.getVarTable().get(((Operand) left).getName()).getVirtualReg();
+
+                    return "iinc " + varIndex + " " + increment + NL;
+                }
+            }
+
+            // Also check if constant is on the left side
+            if (right instanceof Operand && left instanceof LiteralElement) {
+                int increment = Integer.parseInt(((LiteralElement) left).getLiteral());
+
+                if(binaryOp.getOperation().getOpType() == OperationType.SUB){
+                    increment = -increment;
+                }
+
+                if(increment > -128 && increment < 127){
+                    // Get variable index
+                    int varIndex = currentMethod.getVarTable().get(((Operand) right).getName()).getVirtualReg();
+
+                    return "iinc " + varIndex + " " + increment + NL;
+                }
+            }
+        }
+
+        // Load values on the left and on the right
+        code.append(apply(left));
+        code.append(apply(right));
+
+        // verify operation type
+        var op = switch (binaryOp.getOperation().getOpType()) {
+            case ADD -> "add";
+            case SUB -> "sub";
+            case MUL -> "mul";
+            case DIV -> "div";
+            case AND -> "and";
+            case OR -> "or";
+            default -> throw new NotImplementedException(binaryOp.getOperation().getOpType());
+        };
 
         // TODO: Hardcoded for int type, needs to be expanded
         var typePrefix = "i";
-
-        // apply operation
-        var op = switch (binaryOp.getOperation().getOpType()) {
-            case ADD -> "add";
-            case MUL -> "mul";
-            default -> throw new NotImplementedException(binaryOp.getOperation().getOpType());
-        };
 
         code.append(typePrefix + op).append(NL);
 
@@ -281,6 +334,12 @@ public class JasminGenerator {
         var code = new StringBuilder();
 
         var returnType = currentMethod.getReturnType().toString();
+
+        // If the return values has an operand and is not empty it should be also added to the code
+        if(returnInst.getOperand().isPresent()){
+            // load return value
+            code.append(apply(returnInst.getOperand().get()));
+        }
 
         if(returnType.equals("VOID")){
             code.append("return").append(NL); // In case the return type is void we put "return"

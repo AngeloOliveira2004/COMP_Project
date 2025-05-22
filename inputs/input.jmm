@@ -5,10 +5,7 @@ class MyClass {
        int b;
        int c;
        int d;
-       a = 0;
-       b = g;
-       c = a + b;
-       d = g + c;
+       c = c - 120;
 
        return 1;
     }
