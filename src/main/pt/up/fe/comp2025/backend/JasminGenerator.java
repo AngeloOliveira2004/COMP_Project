@@ -59,8 +59,6 @@ public class JasminGenerator {
         // generators.put(GotoInstruction.class, this::generateGoto);
     }
 
-
-
     private String apply(TreeNode node) {
         var code = new StringBuilder();
 
@@ -186,21 +184,9 @@ public class JasminGenerator {
     }
 
     private String generateAssign(AssignInstruction assign) {
-        // TODO
-
         var code = new StringBuilder();
 
-        //First we need to know if we are dealing with a variable assignment or an array assignment:
-        if(assign.getDest() instanceof ArrayOperand arrayOperand){
-
-            // Generate the array reference loading
-            code.append(loadArrayVariable(arrayOperand));
-
-            var index = assign.getRhs();
-        }else{
-            // generate code for loading what's on the left
-            code.append(apply(assign.getDest()));
-        }
+        code.append((apply(assign.getDest()))); // Operand so must do different things if it's an array or not
 
         var codeRhs = apply(assign.getRhs());
 
@@ -209,7 +195,7 @@ public class JasminGenerator {
             return codeRhs;
         }
 
-        code.append(apply(assign.getRhs()));
+        code.append(codeRhs);
 
         // store value in the stack in destination
         var lhs = assign.getDest();
@@ -223,12 +209,16 @@ public class JasminGenerator {
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
 
-        String storeInstr = switch (operand.getType().toString()) {
-            case "INT32", "BOOLEAN" -> "istore_";
-            default -> "astore_";
-        };
+        String storeInstr;
 
-        code.append(storeInstr).append(reg.getVirtualReg()).append(NL);
+        if(operand instanceof ArrayOperand) {
+            // This is for the int array operand
+            storeInstr = "iastore ";
+            code.append(storeInstr).append(NL);
+        }else{
+            storeInstr = types.getStoreInstruction(operand.getType().toString(), reg.getVirtualReg());
+            code.append(storeInstr).append(reg.getVirtualReg()).append(NL);
+        }
 
         return code.toString();
     }
@@ -260,18 +250,23 @@ public class JasminGenerator {
 
     private String generateOperand(Operand operand) {
         //get register
+        StringBuilder code = new StringBuilder();
+
         var reg = currentMethod.getVarTable().get(operand.getName());
         int index = reg.getVirtualReg();
         String type = operand.getType().toString();
 
         String instruction;
 
-        switch (type) {
-            case "INT32", "BOOLEAN" -> instruction = "iload";
-            default -> instruction = "aload";
+        instruction = types.getLoadInstruction(type, index);
+
+        code.append(instruction).append(index).append(NL);
+
+        if(operand instanceof ArrayOperand arrayOperand){
+            code.append(apply(arrayOperand.getIndexOperands().getFirst()));
         }
 
-        return instruction + "_" + index + NL;
+        return code.toString();
 
     }
 
@@ -415,14 +410,8 @@ public class JasminGenerator {
 
         // Choose correct store instruction
         String storeInstr;
-        switch (type) {
-            case "INT32", "BOOLEAN":
-                storeInstr = "istore_" + regNum;
-                break;
-            default:
-                storeInstr = "astore_" + regNum;
-                break;
-        }
+
+        storeInstr = types.getStoreInstruction(type, regNum);
 
         return storeInstr;
 

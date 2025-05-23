@@ -66,6 +66,20 @@ public class JasminUtils {
         return locals.size();
     }
 
+    public String getStoreInstruction(String typeName, int registerIndex) {
+        return switch (typeName) {
+            case "INT32", "BOOLEAN" -> registerIndex < 3 ? "istore_" : "istore ";
+            default -> registerIndex < 3 ? "astore_" : "astore ";
+        };
+    }
+
+    public String getLoadInstruction(String typeName, int registerIndex) {
+        return switch (typeName) {
+            case "INT32", "BOOLEAN" -> registerIndex < 3 ? "iload_" : "iload ";
+            default -> registerIndex < 3 ? "aload_" : "aload ";
+        };
+    }
+
     public int getCurrentBinaryCounter(){
         return currentBinaryCounter++;
     }

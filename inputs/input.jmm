@@ -2,7 +2,7 @@ import C.B.A;
 class HelloWorld {
 
     public static void main(String[] args) {
-        boolean a;
-        a = 5 < 6;
+        int[] a;
+        a[0] = 5;
     }
 }
