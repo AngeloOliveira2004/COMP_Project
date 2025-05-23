@@ -133,8 +133,7 @@ public class MethodVerification extends AnalysisVisitor {
 
              }
 
-             // Check if the last argument is vararg
-             boolean isLastVararg = parametersMethod.getLast().getType().get("vararg").equals("true");
+             boolean isLastVararg = !parametersMethod.isEmpty() && parametersMethod.getLast().getType().get("vararg").equals("true");
 
              if(isLastVararg){
 

@@ -75,6 +75,13 @@ public class ExpressionPass  extends AnalysisVisitor {
     }
 
     private Void visitBinaryOp(JmmNode jmmNode, SymbolTable symbolTable) {
+
+        if(jmmNode.hasAttribute("isVisited")) {
+            return null;
+        }
+
+        jmmNode.put("isVisited", "true");
+
         JmmNode leftNode = jmmNode.getChild(0);
         JmmNode rightNode = jmmNode.getChild(1);
         String operator = jmmNode.get("op");
@@ -87,6 +94,7 @@ public class ExpressionPass  extends AnalysisVisitor {
         } else {
             if(!visitedNodes.contains(leftNode)) {
                 setNodeType(leftNode, symbolTable);
+                System.out.println("entrei esquerda");
             }
         }
 
@@ -99,6 +107,7 @@ public class ExpressionPass  extends AnalysisVisitor {
 
             if(!visitedNodes.contains(rightNode)) {
                 setNodeType(rightNode, symbolTable);
+                System.out.println("entrei direita");
             }
         }
 
@@ -323,6 +332,7 @@ public class ExpressionPass  extends AnalysisVisitor {
                  * */
                 if(!doesMethodExist) {
                     //Check if there is superclass
+                    System.out.println("if");
                     boolean doesSuperClassExist = !symbolTable.getSuper().isEmpty();
 
                     //fetch the type of the variable calling the method
@@ -440,34 +450,13 @@ public class ExpressionPass  extends AnalysisVisitor {
                     }
                 }else{
 
-                    //check if the parent method is not a prohibited one
-
-                    if(  !(node.getParent().getKind().equals(Kind.ARRAY_ASSIGN_STMT.toString())
-                            || node.getParent().getKind().equals(Kind.EXPR_STMT.toString())
-                            || node.getParent().getKind().equals(Kind.ASSIGN_STMT.toString())
-                            || node.getParent().getKind().equals(Kind.RETURN_STMT.toString())
-                            || node.getParent().getKind().equals(Kind.ARRAY_ACCESS.toString())
-                    ))
-                    {
-                        addReport(
-                                Report.newError(
-                                        Stage.SEMANTIC,
-                                        node.getLine(),
-                                        node.getColumn(),
-                                        "Imported call not supported when parent is of kind: " + node.getParent().getKind(),
-                                        null)
-                        );
-                        node.putObject("type", new Type("error" , false));
-                        return ;
-                    }
-
+                    System.out.println("else");
                     //method exists therefore fetch the return type of the function and assign it to the node
                     Type returnType = symbolTable.getReturnType(methodBeingCalledName);
 
                     if(!returnType.getName().equals("void")){
                         node.putObject("type", returnType);
                     }else{
-
                         addReport(
                                 Report.newError(
                                         Stage.SEMANTIC,

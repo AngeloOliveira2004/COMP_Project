@@ -36,7 +36,7 @@ public class LivenessAnalysis {
         // Initialize maps
         for (Instruction instruction : method.getInstructions()) {
             def.put(instruction, getDefMapping(instruction, method.getVarTable()));
-            use.put(instruction, getUseMapping(instruction));
+            use.put(instruction, getUseMapping(instruction,method));
             in.put(instruction, new HashSet<>());
             out.put(instruction, new HashSet<>());
         }
@@ -129,7 +129,7 @@ public class LivenessAnalysis {
         return new HashSet<>();
     }
 
-    public HashSet<String> getUseMapping(Instruction instruction){
+    public HashSet<String> getUseMapping(Instruction instruction, Method method){
         // The use set contains the variables that are used in the instruction , which means that this can happen in any instruction
         // Which means we will have to handle all the instructions in here ; _ ;
         // Oh nevermind , we don't need to visit GOTO instruction since it doesn't use any variables , just change control flow
@@ -142,7 +142,7 @@ public class LivenessAnalysis {
             case InstructionType.ASSIGN:
                 // In case of an assignment , should only verify if the variables of the expr on the right side of the assignment are used
                 AssignInstruction currentInstruction = (AssignInstruction) instruction;
-                operands = getUseMapping(currentInstruction.getRhs());
+                operands = getUseMapping(currentInstruction.getRhs(),method);
                 break;
 
             case InstructionType.CALL: // Review this case later
@@ -158,7 +158,10 @@ public class LivenessAnalysis {
                 if (callInstruction.getCaller() instanceof Operand && !ClassType.is(callInstruction.getCaller().getType(), ClassKind.CLASS) &&
                         !ClassType.is(callInstruction.getCaller().getType(), ClassKind.THIS)) {
                     String operandString = ((Operand) callInstruction.getCaller()).getName();
-                    operands.add(operandString);
+
+                    if(!isParameter(method, operandString)){
+                        operands.add(operandString);
+                    }
                 }
 
                 if(!argumentsCall.isEmpty()){
@@ -166,14 +169,18 @@ public class LivenessAnalysis {
                     // Add the first argument if it is an operand if not can , be a case of a literal
                     if(argumentsCall.getFirst() instanceof Operand){
                         String operandString = ((Operand) argumentsCall.getFirst()).getName();
-                        operands.add(operandString);
+                        if(!isParameter(method, operandString)){
+                            operands.add(operandString);
+                        }
                     }
 
                     // Add the rest of the arguments , separated this call since I think that might have to add some cases later
                     for(var operand: argumentsCall.subList(1, argumentsCall.size())){
                         if(operand instanceof Operand){
                             String operandString = ((Operand) operand).getName();
-                            operands.add(operandString);
+                            if(!isParameter(method, operandString)){
+                                operands.add(operandString);
+                            }
                         }
                     }
                 }
@@ -187,7 +194,9 @@ public class LivenessAnalysis {
                 for(var operand: branchInstruction.getOperands()){
                     if(operand instanceof Operand){
                         String operandString = ((Operand) operand).getName();
-                        operands.add(operandString);
+                        if(!isParameter(method, operandString)){
+                            operands.add(operandString);
+                        }
                     }
                 }
 
@@ -204,7 +213,9 @@ public class LivenessAnalysis {
                     Element operand = optionalOperand.get();
                     if (operand instanceof Operand op) {
                         String operandString = op.getName();
-                        operands.add(operandString);
+                        if(!isParameter(method, operandString)){
+                            operands.add(operandString);
+                        }
                     }
                 }
 
@@ -218,7 +229,9 @@ public class LivenessAnalysis {
                 // The first operand is a this , and the second is the field , so we only need to add it to the use set , only if the second operand is not a literal
                 if(operand instanceof Operand){
                     String operandString = ((Operand) operand).getName();
-                    operands.add(operandString);
+                    if(!isParameter(method, operandString)){
+                        operands.add(operandString);
+                    }
                 }
                 break;
 
@@ -229,7 +242,9 @@ public class LivenessAnalysis {
 
                 if(unaryOperand instanceof Operand){
                     String operandString = ((Operand) unaryOperand).getName();
-                    operands.add(operandString);
+                    if(!isParameter(method, operandString)){
+                        operands.add(operandString);
+                    }
                 }
 
                 break;
@@ -242,7 +257,9 @@ public class LivenessAnalysis {
                     for(var binaryOperand : binaryOpInstruction.getOperands()){
                         if(binaryOperand instanceof Operand){
                             String operandString = ((Operand) binaryOperand).getName();
-                            operands.add(operandString);
+                            if(!isParameter(method, operandString)){
+                                operands.add(operandString);
+                            }
                         }
                     }
                 }
@@ -256,7 +273,9 @@ public class LivenessAnalysis {
                 var singleOperand = singleOpInstruction.getSingleOperand();
                 if(singleOperand instanceof Operand){
                     String operandString = ((Operand) singleOperand).getName();
-                    operands.add(operandString);
+                    if(!isParameter(method, operandString)){
+                        operands.add(operandString);
+                    }
                 }
 
                 break;
@@ -277,6 +296,18 @@ public class LivenessAnalysis {
             System.out.println("  OUT: " + out.get(inst));
             System.out.println();
         }
+    }
+
+
+    public boolean isParameter(Method method, String varName) {
+        // Check if the variable is a parameter of the method
+        for (var param : method.getParams()) {
+            if (param instanceof Operand operand && operand.getName().equals(varName)) {
+                return true;
+            }
+        }
+        return false;
+
     }
 
 

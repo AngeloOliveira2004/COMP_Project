@@ -194,9 +194,18 @@ public class JasminGenerator {
             code.append(loadArrayVariable(arrayOperand));
 
             var index = assign.getRhs();
+        }else{
+            // generate code for loading what's on the left
+            code.append(apply(assign.getDest()));
         }
 
-        // generate code for loading what's on the right
+        var codeRhs = apply(assign.getRhs());
+
+        // Check if we are dealing with an iinc instruction, if we are we do not need to load nothing , just use the instruction directly
+        if(codeRhs.startsWith("iinc")){
+            return codeRhs;
+        }
+
         code.append(apply(assign.getRhs()));
 
         // store value in the stack in destination

@@ -72,7 +72,6 @@ public class Launcher {
 
         ollirResult = optimize.optimize(ollirResult);
 
-
         // Code generation stage
         JasminBackendImpl jasminGen = new JasminBackendImpl();
         JasminResult jasminResult = jasminGen.toJasmin(ollirResult);
