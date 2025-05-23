@@ -1,10 +1,7 @@
 package pt.up.fe.comp2025.backend;
 
 import org.specs.comp.ollir.*;
-import org.specs.comp.ollir.inst.AssignInstruction;
-import org.specs.comp.ollir.inst.BinaryOpInstruction;
-import org.specs.comp.ollir.inst.ReturnInstruction;
-import org.specs.comp.ollir.inst.SingleOpInstruction;
+import org.specs.comp.ollir.inst.*;
 import org.specs.comp.ollir.tree.TreeNode;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp.jmm.report.Report;
@@ -56,7 +53,13 @@ public class JasminGenerator {
         generators.put(Operand.class, this::generateOperand);
         generators.put(BinaryOpInstruction.class, this::generateBinaryOp);
         generators.put(ReturnInstruction.class, this::generateReturn);
+        // generators.put(CallInstruction.class, this::generateCall);
+        generators.put(UnaryOpInstruction.class, this::generateUnaryOp);
+        // generators.put(CondBranchInstruction.class, this::generateCondBranch);
+        // generators.put(GotoInstruction.class, this::generateGoto);
     }
+
+
 
     private String apply(TreeNode node) {
         var code = new StringBuilder();
@@ -265,8 +268,7 @@ public class JasminGenerator {
 
         switch (type) {
             case "INT32", "BOOLEAN" -> instruction = "iload";
-            case "STRING[]", "STRING", "INT32[]", "OBJECTREF", "THIS" -> instruction = "aload";
-            default -> throw new IllegalArgumentException("Unsupported operand type: " + type);
+            default -> instruction = "aload";
         }
 
         return instruction + "_" + index + NL;
@@ -280,7 +282,7 @@ public class JasminGenerator {
         var right = binaryOp.getRightOperand();
 
         // Only consider INT32 , for this case
-        if (left.getType().toString().equals("INT32") && (binaryOp.getOperation().getOpType() == OperationType.ADD || binaryOp.getOperation().getOpType() == OperationType.SUB)) {
+        if ((left.getType().toString().equals("INT32") || right.getType().toString().equals("INT32")) && (binaryOp.getOperation().getOpType() == OperationType.ADD || binaryOp.getOperation().getOpType() == OperationType.SUB)) {
 
             // Check for iinc pattern: variable + constant
             if (left instanceof Operand && right instanceof LiteralElement) {
@@ -320,15 +322,24 @@ public class JasminGenerator {
         code.append(apply(right));
 
         // verify operation type
-        var op = switch (binaryOp.getOperation().getOpType()) {
-            case ADD -> "add";
-            case SUB -> "sub";
-            case MUL -> "mul";
-            case DIV -> "div";
-            case AND -> "and";
-            case OR -> "or";
-            default -> throw new NotImplementedException(binaryOp.getOperation().getOpType());
-        };
+        String op;
+        switch (binaryOp.getOperation().getOpType()) {
+            case ADD:
+                op = "add";
+                break;
+            case SUB:
+                op = "sub";
+                break;
+            case MUL:
+                op = "mul";
+                break;
+            case DIV:
+                op = "div";
+                break;
+            default:
+                code.append(generateOtherBinaryOps(binaryOp));
+                return code.toString();
+        }
 
         // TODO: Hardcoded for int type, needs to be expanded
         var typePrefix = "i";
@@ -338,10 +349,47 @@ public class JasminGenerator {
         return code.toString();
     }
 
+    private String generateOtherBinaryOps(BinaryOpInstruction binaryOp) {
+        // Start with the operation
+        var code = new StringBuilder();
+        int currentBinaryCounter = types.getCurrentBinaryCounter();
+
+        switch (binaryOp.getOperation().getOpType()){
+            case LTH -> code.append("if_icmplt "); // <
+            case GTH -> code.append("if_icmpgt "); // >
+            case EQ -> code.append("if_icmpeq "); // ==
+            case NEQ -> code.append("if_icmpne "); // !=
+            case LTE -> code.append("if_icmple "); // <=
+            case GTE -> code.append("if_icmpge "); // >=
+            default -> throw new NotImplementedException(binaryOp.getOperation().getOpType());
+        }
+
+        code.append("j_true_").append(currentBinaryCounter).append(NL)
+            .append("iconst_0").append(NL) // If the condition is false, we put 0
+            .append("goto j_end_").append(currentBinaryCounter).append(NL)
+            .append("j_true_").append(currentBinaryCounter).append(":").append(NL)
+            .append("iconst_1").append(NL) // If the condition is true, we put 1
+            .append("j_end_").append(currentBinaryCounter).append(":").append(NL);
+
+        return code.toString();
+
+    }
+
+    private String generateUnaryOp(UnaryOpInstruction unaryOpInstruction) {
+        var code = new StringBuilder();
+
+        // Load value
+        code.append(apply(unaryOpInstruction.getOperand()));
+
+        code.append("ixor").append(NL); // XOR with -1
+
+        return code.toString();
+    }
+
     private String generateReturn(ReturnInstruction returnInst) {
         var code = new StringBuilder();
 
-        var returnType = currentMethod.getReturnType().toString();
+        var returnType = returnInst.getReturnType().toString();
 
         // If the return values has an operand and is not empty it should be also added to the code
         if(returnInst.getOperand().isPresent()){
@@ -351,8 +399,10 @@ public class JasminGenerator {
 
         if(returnType.equals("VOID")){
             code.append("return").append(NL); // In case the return type is void we put "return"
+        }else if(returnType.equals("INT32") || returnType.equals("BOOLEAN")){
+            code.append("ireturn").append(NL); //The case where i return an int or a boolean
         }else{
-            code.append("ireturn").append(NL); //The other case types
+            code.append("areturn").append(NL); //The other case types
         }
 
         return code.toString();
@@ -367,15 +417,20 @@ public class JasminGenerator {
         String storeInstr;
         switch (type) {
             case "INT32", "BOOLEAN":
-                storeInstr = (regNum <= 3) ? "istore_" + regNum : "istore " + regNum;
+                storeInstr = "istore_" + regNum;
                 break;
             default:
-                storeInstr = (regNum <= 3) ? "astore_" + regNum : "astore " + regNum;
+                storeInstr = "astore_" + regNum;
                 break;
         }
 
         return storeInstr;
 
+    }
+
+    private String generateCall(CallInstruction callInstruction) {
+
+        return "";
     }
 
 }

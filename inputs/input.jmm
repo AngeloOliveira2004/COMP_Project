@@ -1,24 +1,8 @@
+import C.B.A;
 class HelloWorld {
 
-    public int foo(int g){
-        int a;
-        int b;
-        int c;
-        int d;
-        a = 0;
-        b = g;
-        c = a + b;
-        d = g + c;
-        return 1;
-    }
-
-    public int master(HelloWorld a, HelloWorld b, HelloWorld c, HelloWorld d){
-        int e;
-        e = a.master(a,b,c,d) + b.master(a,b,c,d) + c.master(a,b,c,d) + d.master(a,b,c,d);
-        return e;
-    }
-
-    public static void main(String[] a){
-
+    public static void main(String[] args) {
+        boolean a;
+        a = 5 < 6;
     }
 }
