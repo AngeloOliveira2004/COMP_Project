@@ -34,6 +34,9 @@ public class CollapseExtraExpressions extends PostorderJmmVisitor<Void,Void> {
         switch(op){
             case "++" , "--" ->  caseType = 1;
             case "+=" , "-=" , "*=" , "/=" -> caseType = 2;
+            default -> {
+                return null;
+            }
         }
 
         List<String> hierarchy = new ArrayList<>();
@@ -73,7 +76,7 @@ public class CollapseExtraExpressions extends PostorderJmmVisitor<Void,Void> {
 
             node.replace(assignment);
 
-        }else {
+        }else if(caseType == 2){
             var nodeRawLeft = node.getChildren().get(0);
             var nodeRawRight = node.getChildren().get(1);
 

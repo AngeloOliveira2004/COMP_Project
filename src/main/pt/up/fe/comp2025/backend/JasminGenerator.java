@@ -12,6 +12,7 @@ import pt.up.fe.specs.util.utilities.StringLines;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -58,13 +59,18 @@ public class JasminGenerator {
         generators.put(UnaryOpInstruction.class, this::generateUnaryOp);
         generators.put(PutFieldInstruction.class, this::generatePutField);
         generators.put(GetFieldInstruction.class, this::generateGetField);
-        generators.put(CondBranchInstruction.class, this::generateCondBranch);
         generators.put(GotoInstruction.class, this::generateGoto);
+        generators.put(SingleOpCondInstruction.class, this::generateSingleOpCondInstruction);
+        generators.put(OpCondInstruction.class, this::generateOpCondInstruction);
     }
 
-    private String generateCondBranch(CondBranchInstruction branchInstruction) {
+    private String generateSingleOpCondInstruction(SingleOpCondInstruction instruction) {
 
         StringBuilder code = new StringBuilder();
+
+        code.append(apply(instruction.getCondition()));
+
+        code.append("ifne ").append(instruction.getLabel()).append(NL);
 
         return code.toString();
     }
@@ -72,6 +78,19 @@ public class JasminGenerator {
     private String generateGoto(GotoInstruction gotoInstruction) {
 
         StringBuilder code = new StringBuilder();
+
+        code.append("goto ").append(gotoInstruction.getLabel()).append(NL);
+
+        return code.toString();
+    }
+
+    private String generateOpCondInstruction(OpCondInstruction instruction) {
+
+        StringBuilder code = new StringBuilder();
+
+        code.append(apply(instruction.getCondition()));
+
+        code.append("ifne ").append(instruction.getLabel()).append(NL);
 
         return code.toString();
     }
@@ -230,6 +249,10 @@ public class JasminGenerator {
         code.append(TAB).append(".limit locals ").append(types.getLimitLocals(method)).append(NL);
 
         for (var inst : method.getInstructions()) {
+            method.getLabels().entrySet().stream()
+                    .filter(entry -> entry.getValue().equals(inst))
+                    .findFirst()
+                    .ifPresent(entry -> code.append(entry.getKey()).append(":").append(NL));
             var instCode = StringLines.getLines(apply(inst)).stream()
                     .collect(Collectors.joining(NL + TAB, TAB, NL));
             code.append(instCode);
@@ -239,7 +262,6 @@ public class JasminGenerator {
 
         // unset method
         currentMethod = null;
-        //System.out.println("ENDING METHOD " + method.getMethodName());
         return code.toString();
     }
 
@@ -425,7 +447,6 @@ public class JasminGenerator {
             .append("j_end_").append(currentBinaryCounter).append(":").append(NL);
 
         return code.toString();
-
     }
 
     private String generateUnaryOp(UnaryOpInstruction unaryOpInstruction) {
