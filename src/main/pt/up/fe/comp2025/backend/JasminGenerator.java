@@ -53,7 +53,7 @@ public class JasminGenerator {
         generators.put(Operand.class, this::generateOperand);
         generators.put(BinaryOpInstruction.class, this::generateBinaryOp);
         generators.put(ReturnInstruction.class, this::generateReturn);
-        // generators.put(CallInstruction.class, this::generateCall);
+        generators.put(CallInstruction.class, this::generateCall);
         generators.put(UnaryOpInstruction.class, this::generateUnaryOp);
         // generators.put(CondBranchInstruction.class, this::generateCondBranch);
         // generators.put(GotoInstruction.class, this::generateGoto);
@@ -419,7 +419,47 @@ public class JasminGenerator {
 
     private String generateCall(CallInstruction callInstruction) {
 
-        return "";
+        StringBuilder code = new StringBuilder();
+
+        String invokationKind = callInstruction.getInvocationKind();
+
+        if(invokationKind.equalsIgnoreCase("arraylength")){
+            code.append(apply(callInstruction.getCaller()));
+            code.append(invokationKind.toLowerCase()).append(NL);
+
+            return code.toString();
+        }
+
+        LiteralElement element = (LiteralElement) callInstruction.getMethodName();
+
+        String methodName = element.getLiteral() + "(";
+
+        String functionName = callInstruction.getCaller().toString();
+        int firstParenthesis = functionName.lastIndexOf('(');
+        int secondParenthesis = functionName.lastIndexOf(')');
+        functionName = functionName.substring(firstParenthesis+1, secondParenthesis);
+
+        functionName = types.getFullImportName(functionName) + "/";
+
+        String returnType = callInstruction.getReturnType().toString();
+
+        returnType = types.toJasminType(returnType);
+
+        //Verify if exist arguments
+        StringBuilder argumentNames = new StringBuilder();
+
+        for(var argument : callInstruction.getArguments()) {
+            String type = types.toJasminType(argument.getType().toString());
+            argumentNames.append(type);
+        }
+
+        if(!invokationKind.equalsIgnoreCase("invokestatic")){
+            code.append(apply(callInstruction.getCaller()));
+        }
+
+        code.append(invokationKind.toLowerCase()).append(" ").append(functionName).append(methodName).append(argumentNames).append(")").append(returnType).append(NL);
+
+        return code.toString();
     }
 
 }

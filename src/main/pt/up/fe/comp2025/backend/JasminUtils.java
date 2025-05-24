@@ -80,6 +80,16 @@ public class JasminUtils {
         };
     }
 
+    public String getFullImportName(String variableName){
+        for(var importEntry : ollirResult.getOllirClass().getImports()){
+            if(importEntry.endsWith(variableName)){
+                return importEntry.replace('.', '/');
+            }
+        }
+
+        return variableName;
+    }
+
     public int getCurrentBinaryCounter(){
         return currentBinaryCounter++;
     }
