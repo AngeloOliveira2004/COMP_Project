@@ -494,6 +494,7 @@ public class JasminGenerator {
 
         StringBuilder argumentTypes = new StringBuilder();
         for (var arg : callInstruction.getArguments()) {
+            code.append(apply(arg));
             argumentTypes.append(types.toJasminType(arg.getType().toString()));
         }
 
@@ -512,18 +513,21 @@ public class JasminGenerator {
         LiteralElement element = (LiteralElement) callInstruction.getMethodName();
         String methodName = element.getLiteral();
 
-        Operand operandCall = (Operand) callInstruction.getCaller();
-        String className = types.getFullImportName(operandCall.getName());
+        String operandString = callInstruction.getCaller().getType().toString();
+        String className = types.getFullImportName(types.getTextObjectRef(operandString));
+
 
         String returnType = types.toJasminType(callInstruction.getReturnType().toString());
 
-        StringBuilder argumentTypes = new StringBuilder();
-        for (var arg : callInstruction.getArguments()) {
-            argumentTypes.append(types.toJasminType(arg.getType().toString()));
-        }
 
         // Load the caller object
         code.append(apply(callInstruction.getCaller()));
+
+        StringBuilder argumentTypes = new StringBuilder();
+        for (var arg : callInstruction.getArguments()) {
+            code.append(apply(arg));
+            argumentTypes.append(types.toJasminType(arg.getType().toString()));
+        }
 
         code.append("invokevirtual ")
                 .append(className).append("/")
@@ -541,8 +545,8 @@ public class JasminGenerator {
         code.append(apply(callInstruction.getCaller()));
 
         Operand operandCall = (Operand) callInstruction.getCaller();
-        String importName = types.toJasminType(operandCall.getType().toString());
-        importName = importName.substring(1, importName.length() - 1); // Remove 'L' and ';'
+        String importName = types.getFullImportName(types.getTextObjectRef(operandCall.getType().toString()));
+
 
         code.append("invokenonvirtual ")
                 .append(importName).append("/<init>()V").append(NL);

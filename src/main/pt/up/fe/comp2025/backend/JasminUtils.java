@@ -33,8 +33,11 @@ public class JasminUtils {
     public String toJasminType(String typeName) {
 
         // Check if the type is a object reference if it is we might need to send the the path to the import
-        if(typeName.startsWith("OBJECTREF(") && typeName.endsWith(")")){
-            String importName = typeName.substring(10, typeName.length() - 1);
+        if(typeName.contains("(") && typeName.endsWith(")")){
+            int start = typeName.indexOf('(');
+            int end = typeName.lastIndexOf(')');
+
+            String importName = typeName.substring(start + 1, end);
 
             for(var importEntry : ollirResult.getOllirClass().getImports()){
                 if(importEntry.endsWith(importName)){
@@ -42,6 +45,7 @@ public class JasminUtils {
                 }
             }
 
+            return importName;
         }
 
         return switch (typeName) {
@@ -56,27 +60,28 @@ public class JasminUtils {
     }
 
     public int getLimitLocals(Method method){
-        Set<Integer> locals = new HashSet<>();
-        locals.add(0); // base case for the method
+        int max = 0;
 
         for(var variable : method.getVarTable().values()){
-            locals.add(variable.getVirtualReg());
+            if(max < variable.getVirtualReg()){
+                max = variable.getVirtualReg();
+            }
         }
 
-        return locals.size();
+        return max + 1; // +1 because the locals are 0-indexed
     }
 
     public String getStoreInstruction(String typeName, int registerIndex) {
         return switch (typeName) {
-            case "INT32", "BOOLEAN" -> registerIndex < 3 ? "istore_" : "istore ";
-            default -> registerIndex < 3 ? "astore_" : "astore ";
+            case "INT32", "BOOLEAN" -> registerIndex < 4 ? "istore_" : "istore ";
+            default -> registerIndex < 4 ? "astore_" : "astore ";
         };
     }
 
     public String getLoadInstruction(String typeName, int registerIndex) {
         return switch (typeName) {
-            case "INT32", "BOOLEAN" -> registerIndex < 3 ? "iload_" : "iload ";
-            default -> registerIndex < 3 ? "aload_" : "aload ";
+            case "INT32", "BOOLEAN" -> registerIndex < 4 ? "iload_" : "iload ";
+            default -> registerIndex < 4 ? "aload_" : "aload ";
         };
     }
 
@@ -93,4 +98,12 @@ public class JasminUtils {
     public int getCurrentBinaryCounter(){
         return currentBinaryCounter++;
     }
+
+    public String getTextObjectRef(String objectRef) {
+        int start = objectRef.indexOf('(');
+        int end = objectRef.lastIndexOf(')');
+
+        return objectRef.substring(start + 1, end);
+    }
+
 }
