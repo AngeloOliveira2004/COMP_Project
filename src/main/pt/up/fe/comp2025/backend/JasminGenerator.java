@@ -173,10 +173,13 @@ public class JasminGenerator {
         var className = ollirResult.getOllirClass().getClassName();
         code.append(".class ").append(className).append(NL).append(NL);
 
-        // TODO: When you support 'extends', this must be updated
+        var superClass = classUnit.getSuperClass();
         var fullSuperClass = "java/lang/Object";
 
-        code.append(".super ").append(fullSuperClass).append(NL);
+        if(superClass != null){
+            fullSuperClass = types.getFullImportName(superClass);
+            code.append(".super ").append(fullSuperClass).append(NL).append(NL);
+        }
 
         // generate a single constructor method
         var defaultConstructor = """

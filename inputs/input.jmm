@@ -1,6 +1,7 @@
 import ioPlus;
+import A.B.C;
 
-class IfWhileNested {
+class IfWhileNested extends C {
 
 
     public int func(int a){
