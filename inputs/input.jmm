@@ -5,9 +5,9 @@ class HelloWorld {
 
     public int fee(){
 
-        int a;
+        //int a;
 
-        a = (5 * 2) - 17;
+        //a = (5 * 2) - 17;
 
 
         return 1;
@@ -26,16 +26,16 @@ class HelloWorld {
         D method2;
         HelloWorld b;
         int c;
-        b = this;
-        c = 5;
+        //b = this;
+        //c = 5;
 
-        a[0] = this.fee();
-        a[0] = method.foo(method , a);
-        a[0] = method2.foo();
-        a[0] = this.fee();
-        c = z.length;
+        //a[0] = this.fee();
+        //a[0] = method.foo(method , a);
+        //a[0] = method2.foo();
+        //a[0] = this.fee();
+        //c = z.length;
 
-        //c = A.foo();
+        c = A.foo();
 
         return 2;
     }

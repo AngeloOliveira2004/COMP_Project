@@ -332,7 +332,6 @@ public class ExpressionPass  extends AnalysisVisitor {
                  * */
                 if(!doesMethodExist) {
                     //Check if there is superclass
-                    System.out.println("if");
                     boolean doesSuperClassExist = !symbolTable.getSuper().isEmpty();
 
                     //fetch the type of the variable calling the method
@@ -356,7 +355,9 @@ public class ExpressionPass  extends AnalysisVisitor {
                      * */
                     String callerName = node.get("caller");
 
-                    boolean isImportedMethodCalling = symbolTable.getImports().contains("[" + callerName + "]");
+                    boolean isImportedMethodCalling = symbolTable.getImports().contains("[" + callerName + "]") ||
+                            symbolTable.getImports().stream()
+                                    .anyMatch(imp -> imp.endsWith(callerName + ']'));
 
                     /** If the method is either imported or part of the extended class we just assume the type that we need
                      *  However method calls can only happen inside :
