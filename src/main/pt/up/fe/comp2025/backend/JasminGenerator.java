@@ -178,8 +178,9 @@ public class JasminGenerator {
 
         if(superClass != null){
             fullSuperClass = types.getFullImportName(superClass);
-            code.append(".super ").append(fullSuperClass).append(NL).append(NL);
         }
+
+        code.append(".super ").append(fullSuperClass).append(NL).append(NL);
 
         // generate a single constructor method
         var defaultConstructor = """
