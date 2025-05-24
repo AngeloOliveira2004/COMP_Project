@@ -1,18 +1,32 @@
-import C.B.A;
-import D;
-class HelloWorld {
+import ioPlus;
+
+class IfWhileNested {
 
 
-    public int fee(){
+    public int func(int a){
+        int i;
+        boolean flag;
 
-        int a;
+        flag = true;
+        i = 0;
+        while (i < a) {
+            if(flag){
+				ioPlus.printResult(1);
+			} else {
+				ioPlus.printResult(2);
+			}
 
-        while(a < 0){
-            a = a -1;
-        }
+			flag = !flag;
+			i = i + 1;
+		}
 
-        a = (5 * 2) + 7;
-
-        return a;
+        return 1;
     }
+
+	public static void main(String[] args) {
+        IfWhileNested d;
+        int a;
+        d = new IfWhileNested();
+        a = d.func(3);
+	}
 }
