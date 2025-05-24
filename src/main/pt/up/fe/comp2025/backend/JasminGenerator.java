@@ -58,8 +58,22 @@ public class JasminGenerator {
         generators.put(UnaryOpInstruction.class, this::generateUnaryOp);
         generators.put(PutFieldInstruction.class, this::generatePutField);
         generators.put(GetFieldInstruction.class, this::generateGetField);
-        // generators.put(CondBranchInstruction.class, this::generateCondBranch);
-        // generators.put(GotoInstruction.class, this::generateGoto);
+        generators.put(CondBranchInstruction.class, this::generateCondBranch);
+        generators.put(GotoInstruction.class, this::generateGoto);
+    }
+
+    private String generateCondBranch(CondBranchInstruction branchInstruction) {
+
+        StringBuilder code = new StringBuilder();
+
+        return code.toString();
+    }
+
+    private String generateGoto(GotoInstruction gotoInstruction) {
+
+        StringBuilder code = new StringBuilder();
+
+        return code.toString();
     }
 
     private String generateGetField(GetFieldInstruction getFieldInstruction) {
