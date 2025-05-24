@@ -1,6 +1,7 @@
 import C.B.A;
 import D;
 class HelloWorld {
+    boolean j;
 
 
     public int fee(){
@@ -20,22 +21,20 @@ class HelloWorld {
 
 
     public int main2() {
-        int[] a;
         int[] z;
-        A method;
+        boolean k;
+        A a;
         D method2;
         HelloWorld b;
         int c;
-        //b = this;
-        //c = 5;
 
-        //a[0] = this.fee();
-        //a[0] = method.foo(method , a);
-        //a[0] = method2.foo();
-        //a[0] = this.fee();
-        //c = z.length;
+        // k = j;
 
-        c = A.foo();
+        // j = false;
+
+        z = new int[5];
+
+
 
         return 2;
     }

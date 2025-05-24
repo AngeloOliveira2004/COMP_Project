@@ -3,6 +3,7 @@ package pt.up.fe.comp2025.backend;
 import org.specs.comp.ollir.*;
 import org.specs.comp.ollir.inst.*;
 import org.specs.comp.ollir.tree.TreeNode;
+import org.specs.comp.ollir.type.Type;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.specs.util.classmap.FunctionClassMap;
@@ -55,8 +56,53 @@ public class JasminGenerator {
         generators.put(ReturnInstruction.class, this::generateReturn);
         generators.put(CallInstruction.class, this::generateCall);
         generators.put(UnaryOpInstruction.class, this::generateUnaryOp);
+        generators.put(PutFieldInstruction.class, this::generatePutField);
+        generators.put(GetFieldInstruction.class, this::generateGetField);
         // generators.put(CondBranchInstruction.class, this::generateCondBranch);
         // generators.put(GotoInstruction.class, this::generateGoto);
+    }
+
+    private String generateGetField(GetFieldInstruction getFieldInstruction) {
+        StringBuilder code = new StringBuilder();
+
+        // Load the object from which we are getting the field
+        var object = getFieldInstruction.getObject();
+        code.append(apply(object));
+
+        String fieldName = getFieldInstruction.getField().getName();
+        String className = ollirResult.getOllirClass().getClassName();
+
+        Type fieldType = getFieldInstruction.getField().getType();
+        String fieldTypeJasmin = types.toJasminType(fieldType.toString());
+
+        // Generate the putfield instruction
+        code.append("getfield ").append(className).append("/").append(fieldName).append(" ").append(fieldTypeJasmin).append(NL);
+
+        return code.toString();
+    }
+
+    private String generatePutField(PutFieldInstruction putFieldInstruction) {
+        StringBuilder code = new StringBuilder();
+
+        // Load the object from which we are getting the field
+        var object = putFieldInstruction.getObject();
+        code.append(apply(object));
+
+        // Load the value to be put in the field
+        code.append(apply(putFieldInstruction.getValue()));
+
+        // Get the field name and class name
+        String fieldName = putFieldInstruction.getField().getName();
+        String className = ollirResult.getOllirClass().getClassName();
+
+
+        Type fieldType = putFieldInstruction.getField().getType();
+        String fieldTypeJasmin = types.toJasminType(fieldType.toString());
+
+        // Generate the putfield instruction
+        code.append("putfield ").append(className).append("/").append(fieldName).append(" ").append(fieldTypeJasmin).append(NL);
+
+        return code.toString();
     }
 
     private String apply(TreeNode node) {
@@ -185,8 +231,6 @@ public class JasminGenerator {
 
     private String generateAssign(AssignInstruction assign) {
         var code = new StringBuilder();
-
-        code.append((apply(assign.getDest()))); // Operand so must do different things if it's an array or not
 
         var codeRhs = apply(assign.getRhs());
 
@@ -418,48 +462,103 @@ public class JasminGenerator {
     }
 
     private String generateCall(CallInstruction callInstruction) {
+        String invocationKind = callInstruction.getInvocationKind().toLowerCase();
 
+        return switch (invocationKind) {
+            case "arraylength" -> generateCallArrayLength( (ArrayLengthInstruction) callInstruction);
+            case "invokestatic" -> generateCallStatic( (InvokeStaticInstruction) callInstruction);
+            case "invokevirtual" -> generateCallVirtual( (InvokeVirtualInstruction) callInstruction);
+            case "invokespecial" -> generateCallSpecial( (InvokeSpecialInstruction) callInstruction);
+            case "new" -> generateCallNew((NewInstruction) callInstruction);
+            default -> throw new UnsupportedOperationException("Unsupported invocation kind: " + invocationKind);
+        };
+    }
+
+    private String generateCallArrayLength(ArrayLengthInstruction callInstruction) {
+        StringBuilder code = new StringBuilder();
+        code.append(apply(callInstruction.getCaller()));
+        code.append("arraylength").append(NL);
+        return code.toString();
+    }
+
+    private String generateCallStatic(InvokeStaticInstruction callInstruction) {
         StringBuilder code = new StringBuilder();
 
-        String invokationKind = callInstruction.getInvocationKind();
-
-        if(invokationKind.equalsIgnoreCase("arraylength")){
-            code.append(apply(callInstruction.getCaller()));
-            code.append(invokationKind.toLowerCase()).append(NL);
-
-            return code.toString();
-        }
-
         LiteralElement element = (LiteralElement) callInstruction.getMethodName();
+        String methodName = element.getLiteral();
 
-        String methodName = element.getLiteral() + "(";
+        Operand operandCall = (Operand) callInstruction.getCaller();
+        String className = types.getFullImportName(operandCall.getName());
 
-        String functionName = callInstruction.getCaller().toString();
-        int firstParenthesis = functionName.lastIndexOf('(');
-        int secondParenthesis = functionName.lastIndexOf(')');
-        functionName = functionName.substring(firstParenthesis+1, secondParenthesis);
+        String returnType = types.toJasminType(callInstruction.getReturnType().toString());
 
-        functionName = types.getFullImportName(functionName) + "/";
-
-        String returnType = callInstruction.getReturnType().toString();
-
-        returnType = types.toJasminType(returnType);
-
-        //Verify if exist arguments
-        StringBuilder argumentNames = new StringBuilder();
-
-        for(var argument : callInstruction.getArguments()) {
-            String type = types.toJasminType(argument.getType().toString());
-            argumentNames.append(type);
+        StringBuilder argumentTypes = new StringBuilder();
+        for (var arg : callInstruction.getArguments()) {
+            argumentTypes.append(types.toJasminType(arg.getType().toString()));
         }
 
-        if(!invokationKind.equalsIgnoreCase("invokestatic")){
-            code.append(apply(callInstruction.getCaller()));
-        }
-
-        code.append(invokationKind.toLowerCase()).append(" ").append(functionName).append(methodName).append(argumentNames).append(")").append(returnType).append(NL);
+        code.append("invokestatic ")
+                .append(className).append("/")
+                .append(methodName)
+                .append("(").append(argumentTypes).append(")")
+                .append(returnType).append(NL);
 
         return code.toString();
     }
 
+    private String generateCallVirtual(InvokeVirtualInstruction callInstruction) {
+        StringBuilder code = new StringBuilder();
+
+        LiteralElement element = (LiteralElement) callInstruction.getMethodName();
+        String methodName = element.getLiteral();
+
+        Operand operandCall = (Operand) callInstruction.getCaller();
+        String className = types.getFullImportName(operandCall.getName());
+
+        String returnType = types.toJasminType(callInstruction.getReturnType().toString());
+
+        StringBuilder argumentTypes = new StringBuilder();
+        for (var arg : callInstruction.getArguments()) {
+            argumentTypes.append(types.toJasminType(arg.getType().toString()));
+        }
+
+        // Load the caller object
+        code.append(apply(callInstruction.getCaller()));
+
+        code.append("invokevirtual ")
+                .append(className).append("/")
+                .append(methodName)
+                .append("(").append(argumentTypes).append(")")
+                .append(returnType).append(NL);
+
+        return code.toString();
+    }
+
+    private String generateCallSpecial(InvokeSpecialInstruction callInstruction) {
+        StringBuilder code = new StringBuilder();
+
+        // Load the caller (for constructor call like new X(); invokespecial <init>)
+        code.append(apply(callInstruction.getCaller()));
+
+        Operand operandCall = (Operand) callInstruction.getCaller();
+        String importName = types.toJasminType(operandCall.getType().toString());
+        importName = importName.substring(1, importName.length() - 1); // Remove 'L' and ';'
+
+        code.append("invokenonvirtual ")
+                .append(importName).append("/<init>()V").append(NL);
+
+        return code.toString();
+    }
+
+    private String generateCallNew(NewInstruction callInstruction) {
+
+        Operand operandCall = (Operand) callInstruction.getCaller();
+
+        if(operandCall.getName().equals("array")){
+            return apply(callInstruction.getArguments().getFirst()) + "newarray int" + NL;
+        }else{
+            String className = types.getFullImportName(operandCall.getName());
+            return "new " + className + NL;
+        }
+    }
 }
