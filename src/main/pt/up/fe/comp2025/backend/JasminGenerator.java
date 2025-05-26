@@ -46,6 +46,8 @@ public class JasminGenerator {
 
         types = new JasminUtils(ollirResult);
 
+        types.resetStackCounter();
+
         this.generators = new FunctionClassMap<>();
         generators.put(ClassUnit.class, this::generateClassUnit);
         generators.put(Method.class, this::generateMethod);
@@ -181,6 +183,17 @@ public class JasminGenerator {
         }
 
         code.append(".super ").append(fullSuperClass).append(NL).append(NL);
+
+        // generate fields
+        for (var field : classUnit.getFields()) {
+            String fieldName = field.getFieldName();
+            String fieldType = types.toJasminType(field.getFieldType().toString());
+            String fieldModifier = types.getModifier(field.getFieldAccessModifier());
+
+            code.append(".field ").append(fieldModifier).append("'").append(fieldName).append("'").append(" ").append(fieldType).append(NL);
+        }
+
+        code.append(NL);
 
         // generate a single constructor method
         var defaultConstructor = """
@@ -338,7 +351,7 @@ public class JasminGenerator {
 
         var reg = currentMethod.getVarTable().get(operand.getName());
         int index = reg.getVirtualReg();
-        String type = operand.getType().toString();
+        String type = reg.getVarType().toString();
 
         String instruction;
 

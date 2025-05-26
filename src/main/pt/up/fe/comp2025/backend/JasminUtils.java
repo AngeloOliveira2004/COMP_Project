@@ -17,6 +17,8 @@ public class JasminUtils {
 
     private int currentBinaryCounter;
 
+    private int stackCounter = 0;
+
     public JasminUtils(OllirResult ollirResult) {
         // Can be useful to have if you expand this class with more methods
         this.ollirResult = ollirResult;
@@ -105,5 +107,22 @@ public class JasminUtils {
 
         return objectRef.substring(start + 1, end);
     }
+
+    public int getStackCounter() {
+        return stackCounter;
+    }
+
+    public void resetStackCounter() {
+        this.stackCounter = 0;
+    }
+
+    public void pushStackCounter(int increment) {
+        this.stackCounter += increment;
+    }
+
+    public void popStackCounter(int decrement) {
+        this.stackCounter -= decrement;
+    }
+
 
 }
