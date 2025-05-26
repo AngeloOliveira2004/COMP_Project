@@ -75,7 +75,7 @@ import static pt.up.fe.comp2025.ast.Kind.*;
             callArgs.append(", ").append(argResult.getCode());
         }
 
-
+        System.out.println(node.toString());
         var methodName = node.get("value");
         var methodType = ollirTypes.toOllirType(types.getExprType(node));
 

@@ -148,6 +148,8 @@ public class IfAndWhileAndExpressionPass extends AnalysisVisitor {
 
         }
 
+        new ExpressionPass().setNodeType(expressionNode , symbolTable);
+
         return null;
     }
 }
