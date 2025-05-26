@@ -317,7 +317,14 @@ public class JasminGenerator {
 
         String storeInstr;
 
-        if(operand instanceof ArrayOperand) {
+        if(operand instanceof ArrayOperand arrayOperand) {
+            String arrayName = arrayOperand.getName();
+            String indexCode = apply(arrayOperand.getIndexOperands().get(0));
+
+            int arrayReg = currentMethod.getVarTable().get(arrayName).getVirtualReg();
+
+            code.insert(0, indexCode);
+            code.insert(0, "aload " + arrayReg + NL);
             // This is for the int array operand
             storeInstr = "iastore ";
             code.append(storeInstr).append(NL);
@@ -370,6 +377,7 @@ public class JasminGenerator {
 
         if(operand instanceof ArrayOperand arrayOperand){
             code.append(apply(arrayOperand.getIndexOperands().getFirst()));
+            code.append("iaload").append(NL);
         }
 
         return code.toString();
