@@ -273,6 +273,15 @@ public class JasminGenerator {
             var instCode = StringLines.getLines(apply(inst)).stream()
                     .collect(Collectors.joining(NL + TAB, TAB, NL));
             code.append(instCode);
+
+            if(inst.getInstType().equals(InstructionType.CALL)){
+                CallInstruction callInstruction = (CallInstruction) inst;
+                if(!callInstruction.getReturnType().toString().equals("VOID")){
+                    // If the call instruction is a void method we pop the stack
+                    code.append(TAB).append("pop").append(NL);
+                }
+            }
+
         }
 
         code.append(".end method\n");
@@ -471,6 +480,8 @@ public class JasminGenerator {
 
         // Load value
         code.append(apply(unaryOpInstruction.getOperand()));
+
+        code.append("iconst_1").append(NL); // Load 1 to the stack
 
         code.append("ixor").append(NL); // XOR with -1
 
