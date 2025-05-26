@@ -234,7 +234,8 @@ public class JasminGenerator {
         // set method
         currentMethod = method;
 
-        var code = new StringBuilder();
+        StringBuilder code = new StringBuilder();
+        StringBuilder initialCode = new StringBuilder();
 
         // calculate modifier
         var modifier = types.getModifier(method.getMethodAccessModifier());
@@ -257,21 +258,26 @@ public class JasminGenerator {
         var returnType = types.toJasminType(method.getReturnType().toString());
 
         // generate method signature : .method <PUBLIC,PRIVATE,PROTECTED> <STATIC> ([ARGS])? ([RETURN])
-        code.append("\n.method ").append(modifier)
+        initialCode.append("\n.method ").append(modifier)
                 .append(methodName)
                 .append("(" + params + ")" + returnType).append(NL);
-
-        // Add limits
-        code.append(TAB).append(".limit stack 99").append(NL); // Like this for now , might need to discover how stack works later on
-        code.append(TAB).append(".limit locals ").append(types.getLimitLocals(method)).append(NL);
 
         for (var inst : method.getInstructions()) {
             method.getLabels().entrySet().stream()
                     .filter(entry -> entry.getValue().equals(inst))
                     .findFirst()
                     .ifPresent(entry -> code.append(entry.getKey()).append(":").append(NL));
-            var instCode = StringLines.getLines(apply(inst)).stream()
+            String instCode = StringLines.getLines(apply(inst)).stream()
                     .collect(Collectors.joining(NL + TAB, TAB, NL));
+
+            String[] instructionLines = instCode.split("\\r?\\n");
+            for (String line : instructionLines) {
+                String trimmed = line.trim();
+                if (!trimmed.isEmpty()) {
+                    types.updateStack(trimmed);  // Update per instruction
+                }
+            }
+
             code.append(instCode);
 
             if(inst.getInstType().equals(InstructionType.CALL)){
@@ -281,14 +287,20 @@ public class JasminGenerator {
                     code.append(TAB).append("pop").append(NL);
                 }
             }
-
         }
 
         code.append(".end method\n");
 
+        // Add limits
+        initialCode.append(TAB).append(".limit stack ").append(types.getMaxStackCounter()).append(NL); // Like this for now , might need to discover how stack works later on
+        initialCode.append(TAB).append(".limit locals ").append(types.getLimitLocals(method)).append(NL);
+
+
+        initialCode.append(code);
+
         // unset method
         currentMethod = null;
-        return code.toString();
+        return  initialCode.toString();
     }
 
     private String generateAssign(AssignInstruction assign) {
