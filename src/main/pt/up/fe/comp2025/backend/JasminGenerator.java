@@ -165,7 +165,6 @@ public class JasminGenerator {
     }
 
     public String build() {
-
         // This way, build is idempotent
         if (code == null) {
             code = apply(ollirResult.getOllirClass());
@@ -173,7 +172,6 @@ public class JasminGenerator {
 
         return code;
     }
-
 
     private String generateClassUnit(ClassUnit classUnit) {
 
@@ -315,17 +313,14 @@ public class JasminGenerator {
     private String generateAssign(AssignInstruction assign) {
         var code = new StringBuilder();
 
-
         // store value in the stack in destination
         var lhs = assign.getDest();
-
 
         if (!(lhs instanceof Operand)) {
             throw new NotImplementedException(lhs.getClass());
         }
 
         var operand = (Operand) lhs;
-
 
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
@@ -481,7 +476,6 @@ public class JasminGenerator {
                 return code.toString();
         }
 
-        // TODO: Hardcoded for int type, needs to be expanded
         var typePrefix = "i";
 
         code.append(typePrefix + op).append(NL);

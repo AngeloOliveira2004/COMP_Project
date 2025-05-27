@@ -82,45 +82,9 @@ public class JasminUtils {
         }
     }
 
-
     public void resetStackCounter() {
         this.maxStackCounter = 0;
         this.stackCounter = 0;
-    }
-
-    public static int getStackIncrement(String opcode) {
-        String[] pushPrefixes = {
-                "iconst_", "bipush", "sipush", "ldc",
-                "iload", "aload",
-                "getstatic", "getfield",
-                "aaload", "iaload",
-                "new", "newarray",
-        };
-
-        for (String prefix : pushPrefixes) {
-            if (opcode.startsWith(prefix)) {
-                return 1;
-            }
-        }
-
-        return 0;
-    }
-
-    public static int getStackDecrement(String opcode) {
-        String[] popPrefixes = {
-                "istore", "astore",
-                "iadd", "isub", "imul", "idiv", "irem", "ineg",
-                "pop", "pop2", "swap", "putfield", "putstatic",
-                "iinc"
-        };
-
-        for (String prefix : popPrefixes) {
-            if (opcode.startsWith(prefix)) {
-                return -1;
-            }
-        }
-
-        return 0;
     }
 
     public String getStoreInstruction(String typeName, int registerIndex) {
@@ -174,10 +138,12 @@ public class JasminUtils {
         if (opcode.startsWith("istore") || opcode.startsWith("astore")) {
             return -1;
         }
+
         // Check known effects
         switch (opcode) {
             case "dup":
             case "new":
+            case "iconst_":
             case "bipush":
                 return 1;
 
@@ -220,7 +186,6 @@ public class JasminUtils {
         }
     }
 
-
     private int handleInvoke(String[] parts, boolean includeThis) {
         if (parts.length < 2) return 0;
 
@@ -258,8 +223,4 @@ public class JasminUtils {
 
         return -args - (includeThis ? 1 : 0) + ret;
     }
-
-
-
-
 }
