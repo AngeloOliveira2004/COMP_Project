@@ -168,61 +168,38 @@ public class JasminUtils {
         if (parts.length == 0) return 0;
 
         String opcode = parts[0];
-
+        if (opcode.startsWith("iconst")|| opcode.startsWith("iload") || opcode.startsWith("aload")){
+            return 1;
+        }
+        if (opcode.startsWith("istore") || opcode.startsWith("astore")) {
+            return -1;
+        }
         // Check known effects
         switch (opcode) {
-            case "iconst_0":
-            case "iconst_1":
-            case "iconst_2":
-            case "iconst_3":
-            case "iconst_4":
-            case "iconst_5":
+            case "dup":
+            case "new":
             case "bipush":
-            case "iload":
-            case "iload_0":
-            case "iload_1":
-            case "iload_2":
-            case "iload_3":
-            case "aload_0":
-            case "aload_1":
-            case "aload_2":
-            case "aload_3":
-            case "aload":
                 return 1;
-
-            case "istore":
-            case "istore_0":
-            case "istore_1":
-            case "istore_2":
-            case "istore_3":
-            case "astore":
-            case "astore_0":
-            case "astore_1":
-            case "astore_2":
-            case "astore_3":
-            case "pop":
-                return -1;
-            case "if_icmplt":
-                return -2;
 
             case "iadd":
             case "isub":
             case "imul":
             case "idiv":
-                return -1;
-
-            case "iastore":
-                return -3; // Pops arrayref, index, value
-
             case "iaload":
             case "ixor":
             case "ifne":
-                return -1; // Pops arrayref, index → pushes value
+            case "pop":
+            case "ireturn":
+            case "areturn":
+                return -1;
 
-            case "dup":
-            case "new":
-                return 1;
+            case "if_icmplt":
+                return -2;
 
+            case "iastore":
+                return -3;
+
+            case "return" :
             case "iinc":
             case "goto":
             case "arraylength":
@@ -231,17 +208,11 @@ public class JasminUtils {
                 return 0;
 
             case "invokestatic":
-                return handleInvoke(parts, false);// Handle with descriptor
+                return handleInvoke(parts, false);
 
             case "invokenonvirtual":
             case "invokevirtual":
                 return handleInvoke(parts, true);
-            case "return":
-                return 0;
-
-            case "ireturn":
-            case "areturn":
-                return -1;
 
             default:
                 System.out.println("Warning: Unknown opcode: " + opcode);
