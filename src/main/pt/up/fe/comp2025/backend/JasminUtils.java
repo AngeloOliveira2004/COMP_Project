@@ -74,31 +74,14 @@ public class JasminUtils {
         return max + 1; // +1 because the locals are 0-indexed
     }
 
-    public void updateStack(String instructions) {
-        // Split by lines (in case you passed a multi-line string)
-        String[] lines = instructions.split("\\r?\\n");
-
-        for (String line : lines) {
-            line = line.trim();
-
-            if (line.isEmpty()) continue;
-
-            // Split line into opcode + possible arguments
-            String[] tokens = line.split("\\s+");
-            String opcode = tokens[0];  // The instruction name
-
-            //Verify if there is an increment in the stack
-            int stackEffect = getStackIncrement(opcode);
-
-            //If the instruction does not cause an increment on the stack, check if it causes a decrement
-            if (stackEffect == 0) {
-                stackEffect = getStackDecrement(opcode);
-            }
-
-            stackCounter += stackEffect;
-            maxStackCounter = Math.max(maxStackCounter, stackCounter);
+    public void updateStack(String instruction) {
+        int effect = getStackEffect(instruction);
+        stackCounter += effect;
+        if (stackCounter > maxStackCounter) {
+            maxStackCounter = stackCounter;
         }
     }
+
 
     public void resetStackCounter() {
         this.maxStackCounter = 0;
@@ -178,5 +161,134 @@ public class JasminUtils {
     public int getMaxStackCounter(){
         return maxStackCounter;
     }
+
+    public int getStackEffect(String instruction) {
+        // Simplify to first token
+        String[] parts = instruction.trim().split("\\s+");
+        if (parts.length == 0) return 0;
+
+        String opcode = parts[0];
+
+        // Check known effects
+        switch (opcode) {
+            case "iconst_0":
+            case "iconst_1":
+            case "iconst_2":
+            case "iconst_3":
+            case "iconst_4":
+            case "iconst_5":
+            case "bipush":
+            case "iload":
+            case "iload_0":
+            case "iload_1":
+            case "iload_2":
+            case "iload_3":
+            case "aload_0":
+            case "aload_1":
+            case "aload_2":
+            case "aload_3":
+            case "aload":
+                return 1;
+
+            case "istore":
+            case "istore_0":
+            case "istore_1":
+            case "istore_2":
+            case "istore_3":
+            case "astore":
+            case "astore_0":
+            case "astore_1":
+            case "astore_2":
+            case "astore_3":
+            case "pop":
+                return -1;
+            case "if_icmplt":
+                return -2;
+
+            case "iadd":
+            case "isub":
+            case "imul":
+            case "idiv":
+                return -1;
+
+            case "iastore":
+                return -3; // Pops arrayref, index, value
+
+            case "iaload":
+            case "ixor":
+            case "ifne":
+                return -1; // Pops arrayref, index → pushes value
+
+            case "dup":
+            case "new":
+                return 1;
+
+            case "iinc":
+            case "goto":
+            case "arraylength":
+            case "newarray":
+            case "swap":
+                return 0;
+
+            case "invokestatic":
+                return handleInvoke(parts, false);// Handle with descriptor
+
+            case "invokenonvirtual":
+            case "invokevirtual":
+                return handleInvoke(parts, true);
+            case "return":
+                return 0;
+
+            case "ireturn":
+            case "areturn":
+                return -1;
+
+            default:
+                System.out.println("Warning: Unknown opcode: " + opcode);
+                return 0; // fallback
+        }
+    }
+
+
+    private int handleInvoke(String[] parts, boolean includeThis) {
+        if (parts.length < 2) return 0;
+
+        String descriptor = parts[1]; // e.g., MyClass/myMethod(II)I
+        int args = 0;
+        int ret = 0;
+
+        String sig = descriptor.substring(descriptor.indexOf('(') + 1, descriptor.indexOf(')'));
+        for (int i = 0; i < sig.length(); i++) {
+            char ch = sig.charAt(i);
+            if (ch == 'I' || ch == 'Z' || ch == 'B' || ch == 'C' || ch == 'S' || ch == 'F') {
+                args += 1;
+            } else if (ch == 'J' || ch == 'D') {
+                args += 2;
+            } else if (ch == 'L') {
+                args += 1;
+                while (sig.charAt(i) != ';') i++;
+            } else if (ch == '[') {
+                args += 1;
+                while (sig.charAt(i) == '[') i++;
+                if (sig.charAt(i) == 'L') {
+                    while (sig.charAt(i) != ';') i++;
+                }
+            }
+        }
+
+        String retType = descriptor.substring(descriptor.indexOf(')') + 1);
+        if (retType.equals("V")) {
+            ret = 0;
+        } else if (retType.equals("J") || retType.equals("D")) {
+            ret = 2;
+        } else {
+            ret = 1;
+        }
+
+        return -args - (includeThis ? 1 : 0) + ret;
+    }
+
+
+
 
 }

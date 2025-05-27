@@ -238,6 +238,7 @@ public class JasminGenerator {
         // <code>
         // .end method
 
+        types.resetStackCounter();
         //System.out.println("STARTING METHOD " + method.getMethodName());
         // set method
         currentMethod = method;
@@ -281,8 +282,8 @@ public class JasminGenerator {
             String[] instructionLines = instCode.split("\\r?\\n");
             for (String line : instructionLines) {
                 String trimmed = line.trim();
-                if (!trimmed.isEmpty()) {
-                    types.updateStack(trimmed);  // Update per instruction
+                if (!trimmed.isEmpty() && !trimmed.endsWith(":") && !trimmed.startsWith(";")) {
+                    types.updateStack(trimmed);
                 }
             }
 
