@@ -33,6 +33,10 @@ public class JasminGenerator {
 
     Method currentMethod;
 
+    boolean hasIaLoad = true;
+
+    boolean canBeiinc = false;
+
     private final JasminUtils types;
 
     private final FunctionClassMap<TreeNode, String> generators;
@@ -45,6 +49,10 @@ public class JasminGenerator {
         currentMethod = null;
 
         types = new JasminUtils(ollirResult);
+
+        hasIaLoad = true;
+
+        canBeiinc = false;
 
         types.resetStackCounter();
 
@@ -306,17 +314,10 @@ public class JasminGenerator {
     private String generateAssign(AssignInstruction assign) {
         var code = new StringBuilder();
 
-        var codeRhs = apply(assign.getRhs());
-
-        // Check if we are dealing with an iinc instruction, if we are we do not need to load nothing , just use the instruction directly
-        if(codeRhs.startsWith("iinc")){
-            return codeRhs;
-        }
-
-        code.append(codeRhs);
 
         // store value in the stack in destination
         var lhs = assign.getDest();
+
 
         if (!(lhs instanceof Operand)) {
             throw new NotImplementedException(lhs.getClass());
@@ -324,16 +325,40 @@ public class JasminGenerator {
 
         var operand = (Operand) lhs;
 
+
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
 
+        if(assign.getRhs().getInstType().equals(InstructionType.BINARYOPER)){
+            // If the right-hand side is a binary operation, we can check if it is an iinc pattern
+            BinaryOpInstruction binaryOp = (BinaryOpInstruction) assign.getRhs();
+            boolean isleftVariable = binaryOp.getLeftOperand() instanceof Operand op && currentMethod.getVarTable().get(op.getName()).getVirtualReg() == reg.getVirtualReg();
+            boolean isRightVariable = binaryOp.getRightOperand() instanceof Operand op && currentMethod.getVarTable().get(op.getName()).getVirtualReg() == reg.getVirtualReg();
+            if(isleftVariable || isRightVariable){
+                canBeiinc = true;
+            }
+        }
+
+        var codeRhs = apply(assign.getRhs());
+
+        // Check if we are dealing with an iinc instruction, if we are we do not need to load nothing , just use the instruction directly
+        if(codeRhs.startsWith("iinc")){
+            canBeiinc = false;
+            return codeRhs;
+        }
+
+
         String storeInstr;
 
-        if(operand instanceof ArrayOperand) {
-            // This is for the int array operand
-            storeInstr = "iastore ";
-            code.append(storeInstr).append(NL);
+        if(operand instanceof ArrayOperand arrayOperand) {
+            this.hasIaLoad = false;
+            code.append(apply(lhs));
+            this.hasIaLoad = true;
+            code.append(codeRhs);
+            code.append("iastore").append(NL); // Store the array element
+
         }else{
+            code.append(codeRhs);
             storeInstr = types.getStoreInstruction(operand.getType().toString(), reg.getVirtualReg());
             code.append(storeInstr).append(reg.getVirtualReg()).append(NL);
         }
@@ -382,6 +407,7 @@ public class JasminGenerator {
 
         if(operand instanceof ArrayOperand arrayOperand){
             code.append(apply(arrayOperand.getIndexOperands().getFirst()));
+            if(this.hasIaLoad) code.append("iaload").append(NL); // Load the array element
         }
 
         return code.toString();
@@ -395,7 +421,7 @@ public class JasminGenerator {
         var right = binaryOp.getRightOperand();
 
         // Only consider INT32 , for this case
-        if ((left.getType().toString().equals("INT32") || right.getType().toString().equals("INT32")) && (binaryOp.getOperation().getOpType() == OperationType.ADD || binaryOp.getOperation().getOpType() == OperationType.SUB)) {
+        if ((left.getType().toString().equals("INT32") || right.getType().toString().equals("INT32")) && (binaryOp.getOperation().getOpType() == OperationType.ADD || binaryOp.getOperation().getOpType() == OperationType.SUB) && this.canBeiinc) {
 
             // Check for iinc pattern: variable + constant
             if (left instanceof Operand && right instanceof LiteralElement) {
