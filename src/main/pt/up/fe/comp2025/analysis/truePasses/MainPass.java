@@ -40,8 +40,6 @@ public class MainPass extends AnalysisVisitor {
                                         null)
                         );
                     }
-
-
                 }else if (child.getKind().equals(Kind.ASSIGN_STMT.toString())) {
                     String assigned = child.get("value");
                     for (Symbol field: symbolTable.getFields()){
