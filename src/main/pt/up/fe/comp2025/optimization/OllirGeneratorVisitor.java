@@ -120,19 +120,23 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         // statement has type of lhs
         var left = node.get("value");
 
+        var leftUpdated = left;
+
+        if(leftUpdated.startsWith("$")) leftUpdated = "\"" + leftUpdated + "\"";
+
         // see if variable is local/param or a field , if field must append something along the lines off : putfield(this, i.i32, 1.i32).V;
 
         var varTypeOllir = ollirTypes.toOllirType(types.getExprType(node));
 
         if(!types.isLocalOrParam(left, types.getMethodNameByChild(node))){
             code.append("putfield(this, ")
-                    .append(left)
+                    .append(leftUpdated)
                     .append(varTypeOllir)
                     .append(", ")
                     .append(rhs.getCode())
                     .append(").V").append(END_STMT);
         }else{
-            code.append(left)
+            code.append(leftUpdated)
                     .append(varTypeOllir)
                     .append(SPACE)
                     .append(ASSIGN)

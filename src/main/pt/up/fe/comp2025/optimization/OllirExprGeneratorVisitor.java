@@ -409,6 +409,10 @@ import static pt.up.fe.comp2025.ast.Kind.*;
 
         // See if is a local variable , a field or a static method
 
+        var correctedName = node.get("name");
+
+        if(correctedName.startsWith("$")) correctedName = "\"" + correctedName + "\"";
+
         var methodDecl = types.getMethodNameByChild(node);
 
         var isLocalOrParam = types.isLocalOrParam(node.get("name"), methodDecl);
@@ -422,15 +426,14 @@ import static pt.up.fe.comp2025.ast.Kind.*;
 
         if(node.getParent().getKind().equals("MethodCall") && jmmSymbolTable.getVariableAssignedType(node.get("name"), methodDecl).getName().equals("error")
             && node.getParent().getChild(0).getIndexOfSelf() == node.getIndexOfSelf()){
-            return new OllirExprResult(node.get("name"));
+            return new OllirExprResult(correctedName);
         }
 
         if(isLocalOrParam){
-            var id = node.get("name");
             Type type = types.getExprType(node);
             String ollirType = ollirTypes.toOllirType(type);
 
-            return new OllirExprResult(id + ollirType);
+            return new OllirExprResult(correctedName + ollirType);
 
         }else{
 
@@ -447,7 +450,7 @@ import static pt.up.fe.comp2025.ast.Kind.*;
                     .append(nextTempType)
                     .append(SPACE)
                     .append("getfield(this, ")
-                    .append(node.get("name"))
+                    .append(correctedName)
                     .append(nextTempType)
                     .append(")")
                     .append(nextTempType)
