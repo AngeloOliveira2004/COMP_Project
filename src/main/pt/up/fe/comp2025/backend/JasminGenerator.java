@@ -489,26 +489,76 @@ public class JasminGenerator {
     }
 
     private String generateOtherBinaryOps(BinaryOpInstruction binaryOp) {
-        // Start with the operation
         var code = new StringBuilder();
         int currentBinaryCounter = types.getCurrentBinaryCounter();
 
-        switch (binaryOp.getOperation().getOpType()){
-            case LTH -> code.append("if_icmplt "); // <
-            case GTH -> code.append("if_icmpgt "); // >
-            case EQ -> code.append("if_icmpeq "); // ==
-            case NEQ -> code.append("if_icmpne "); // !=
-            case LTE -> code.append("if_icmple "); // <=
-            case GTE -> code.append("if_icmpge "); // >=
+        var left = binaryOp.getLeftOperand();
+        var right = binaryOp.getRightOperand();
+
+        // Check if right operand is 0 -> in order to use more efficient stack ops
+        boolean rightIsZero = right instanceof LiteralElement && "0".equals(((LiteralElement) right).getLiteral());
+        boolean leftIsZero = left instanceof LiteralElement && "0".equals(((LiteralElement) left).getLiteral());
+
+        switch (binaryOp.getOperation().getOpType()) {
+            case LTH -> {
+                if (rightIsZero) {
+                    code.append("iflt ");
+                } else if (leftIsZero) {
+                    code.append("ifgt ");
+                } else {
+                    code.append("if_icmplt ");
+                }
+            }
+            case GTH -> {
+                if (rightIsZero) {
+                    code.append("ifgt ");
+                } else if (leftIsZero) {
+                    code.append("iflt ");
+                } else {
+                    code.append("if_icmpgt ");
+                }
+            }
+            case EQ -> {
+                if (rightIsZero || leftIsZero) {
+                    code.append("ifeq ");
+                } else {
+                    code.append("if_icmpeq ");
+                }
+            }
+            case NEQ -> {
+                if (rightIsZero || leftIsZero) {
+                    code.append("ifne ");
+                } else {
+                    code.append("if_icmpne ");
+                }
+            }
+            case LTE -> {
+                if (rightIsZero) {
+                    code.append("ifle ");
+                } else if (leftIsZero) {
+                    code.append("ifge ");
+                } else {
+                    code.append("if_icmple ");
+                }
+            }
+            case GTE -> {
+                if (rightIsZero) {
+                    code.append("ifge ");
+                } else if (leftIsZero) {
+                    code.append("ifle ");
+                } else {
+                    code.append("if_icmpge ");
+                }
+            }
             default -> throw new NotImplementedException(binaryOp.getOperation().getOpType());
         }
 
         code.append("j_true_").append(currentBinaryCounter).append(NL)
-            .append("iconst_0").append(NL) // If the condition is false, we put 0
-            .append("goto j_end_").append(currentBinaryCounter).append(NL)
-            .append("j_true_").append(currentBinaryCounter).append(":").append(NL)
-            .append("iconst_1").append(NL) // If the condition is true, we put 1
-            .append("j_end_").append(currentBinaryCounter).append(":").append(NL);
+                .append("iconst_0").append(NL)
+                .append("goto j_end_").append(currentBinaryCounter).append(NL)
+                .append("j_true_").append(currentBinaryCounter).append(":").append(NL)
+                .append("iconst_1").append(NL)
+                .append("j_end_").append(currentBinaryCounter).append(":").append(NL);
 
         return code.toString();
     }
