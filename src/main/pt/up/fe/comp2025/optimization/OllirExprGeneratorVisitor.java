@@ -388,6 +388,15 @@ import static pt.up.fe.comp2025.ast.Kind.*;
         computation.append(lhs.getComputation());
         computation.append(rhs.getComputation());
 
+        if (node.getParent().getKind().equals(ASSIGN_STMT.toString())){
+            StringBuilder temp = new StringBuilder();
+            Type type = types.getExprType(node);
+            temp.append(lhs.getCode()).append(SPACE).append(node.get("op")).append(ollirTypes.toOllirType(type)).append(SPACE)
+                    .append(rhs.getCode());
+
+            return new OllirExprResult(temp.toString(), computation.toString());
+        }
+
         // code to compute self
         Type resType = node.getObject("type",Type.class);
         String resOllirType = ollirTypes.toOllirType(resType);
