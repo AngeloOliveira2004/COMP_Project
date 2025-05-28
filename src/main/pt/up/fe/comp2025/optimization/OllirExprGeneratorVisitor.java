@@ -472,60 +472,66 @@ import static pt.up.fe.comp2025.ast.Kind.*;
     }
 
     private OllirExprResult visitLogicalAndOr(JmmNode node, Void unused) {
-
         boolean isAnd = node.getKind().equals(Kind.LOGICAL_AND.toString());
 
         var lhs = visit(node.getChild(0));
 
         StringBuilder computation = new StringBuilder();
-
-        // code to compute the children
         computation.append(lhs.getComputation());
 
-        // Goto label for then and endif blocks
+        // Unique label/temporary indices
         int currentLabel = isAnd ? ollirTypes.nextAndTemp() : ollirTypes.nextOrTemp();
         int currentLabelIf = ollirTypes.nextLabelIf();
 
         String thenLabel = "then" + currentLabelIf;
         String endIfLabel = "endif" + currentLabelIf;
-        String andLabel = "andTmp" + currentLabel;
 
+        String resultLabel = (isAnd ? "andTmp" : "orTmp") + currentLabel;
 
-        // Append code for the first child (the condition)
+        // if (lhs) goto thenLabel;
         computation.append("if (")
-                .append(isAnd ? "" : "!")
                 .append(lhs.getCode())
                 .append(") goto ")
                 .append(thenLabel)
                 .append(";\n");
 
-        computation.append(andLabel)
-                .append(isAnd ? ".bool :=.bool 0.bool;\n" : ".bool :=.bool 1.bool;\n");
+        if (isAnd) {
+            // for AND: default to false
+            computation.append(resultLabel)
+                    .append(".bool :=.bool 0.bool;\n");
+        } else {
+            // for OR: default to rhs
+            var rhs = visit(node.getChild(1));
+            computation.append(rhs.getComputation());
+            computation.append(resultLabel)
+                    .append(".bool :=.bool ")
+                    .append(rhs.getCode())
+                    .append(";\n");
+        }
 
+        // jump to endif
         computation.append("goto ")
                 .append(endIfLabel)
                 .append(";\n");
 
-        computation.append(thenLabel)
-            .append(":\n");
+        // thenLabel block
+        computation.append(thenLabel).append(":\n");
 
-        var rhs = visit(node.getChild(1));
+        if (isAnd) {
+            var rhs = visit(node.getChild(1));
+            computation.append(rhs.getComputation());
+            computation.append(resultLabel)
+                    .append(".bool :=.bool ")
+                    .append(rhs.getCode())
+                    .append(";\n");
+        } else {
+            computation.append(resultLabel)
+                    .append(".bool :=.bool 1.bool;\n");
+        }
 
-        // code to compute the children
+        computation.append(endIfLabel).append(":\n");
 
-        computation.append(rhs.getComputation());
-
-        computation.append(andLabel)
-                .append(".bool :=.bool ")
-                .append(rhs.getCode())
-                .append(";\n");
-
-        computation.append(endIfLabel)
-                .append(":")
-                .append("\n");
-
-        return new OllirExprResult(andLabel + ".bool", computation);
-
+        return new OllirExprResult(resultLabel + ".bool", computation);
     }
 
     /**
