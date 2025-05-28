@@ -3,9 +3,8 @@ import Quicksort;
 
 class Lazysort extends Quicksort {
     public static void main(String[] a) {
-        int[] L;
         int i;
-        i = i+1+1+1+1+1+1+1+1;
+        i--;
     }
 
 }

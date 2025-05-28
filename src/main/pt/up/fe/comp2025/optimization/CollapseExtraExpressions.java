@@ -74,7 +74,21 @@ public class CollapseExtraExpressions extends PostorderJmmVisitor<Void,Void> {
             assignment.add(binaryOp);
             assignment.putObject("type", new Type("int", false));
 
-            node.replace(assignment);
+            // Issue found later that if it is not an ExprStmt, it will not be generate ollir correctly
+            if(node.getParent() != null) {
+                JmmNode parent = node.getParent();
+
+                // Only proceed if parent is ExprStmt
+                if (parent.getKind().equals("ExprStmt")) {
+                    // Replace the ExprStmt (parent) with the new AssignStmt
+                    parent.replace(assignment);
+                } else {
+                    // Fallback: Replace the current node only
+                    node.replace(assignment);
+                }
+            }else{
+                node.replace(assignment);
+            }
 
         }else if(caseType == 2){
             var nodeRawLeft = node.getChildren().get(0);
@@ -132,7 +146,23 @@ public class CollapseExtraExpressions extends PostorderJmmVisitor<Void,Void> {
             assignment.add(binaryOp);
 
             assignment.putObject("type", new Type("int", false));
-            node.replace(assignment);
+
+            // Issue found later that if it is not an ExprStmt, it will not be generate ollir correctly
+            if(node.getParent() != null) {
+                JmmNode parent = node.getParent();
+
+                // Only proceed if parent is ExprStmt
+                if (parent.getKind().equals("ExprStmt")) {
+                    // Replace the ExprStmt (parent) with the new AssignStmt
+                    parent.replace(assignment);
+                } else {
+                    // Fallback: Replace the current node only
+                    node.replace(assignment);
+                }
+            }else{
+                node.replace(assignment);
+            }
+
         }
         return null;
     }
