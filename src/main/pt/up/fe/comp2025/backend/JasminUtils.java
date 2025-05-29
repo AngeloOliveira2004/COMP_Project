@@ -141,10 +141,10 @@ public class JasminUtils {
 
         // Check known effects
         switch (opcode) {
-            case "dup":
             case "new":
-            case "iconst_":
             case "bipush":
+            case "sipush":
+            case "ldc":
                 return 1;
 
             case "iadd":
@@ -153,13 +153,23 @@ public class JasminUtils {
             case "idiv":
             case "iaload":
             case "ixor":
+            case "ifeq":
             case "ifne":
+            case "iflt":
+            case "ifge":
+            case "ifgt":
+            case "ifle":
             case "pop":
             case "ireturn":
             case "areturn":
                 return -1;
 
             case "if_icmplt":
+            case "if_icmpgt":
+            case "if_icmple":
+            case "if_icmpge":
+            case "if_icmpeq":
+            case "if_icmpne":
                 return -2;
 
             case "iastore":
@@ -170,7 +180,6 @@ public class JasminUtils {
             case "goto":
             case "arraylength":
             case "newarray":
-            case "swap":
                 return 0;
 
             case "invokestatic":
