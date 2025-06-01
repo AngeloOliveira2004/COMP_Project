@@ -14,8 +14,10 @@ Extras:
 
  - -= , += , *= , /=
  - == , != , >= , <= , >
- 
-   
+ - ++ , --
+
+
+
 ## Contributors
 
 - Ângelo Oliveira - up202207798 : 33%
